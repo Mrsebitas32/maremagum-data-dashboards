@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-share/
+share/
+*.log
+.DS_Store
+.env
+.env.*
