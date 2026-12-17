@@ -24,6 +24,7 @@ import {
   RELEVANCE_OPTIONS,
 } from '../utils/formatters';
 import { computeMedian } from '../utils/analytics';
+import ChartContextBadges from './ChartContextBadges';
 import { SocialIcon } from './SocialIcons';
 
 const NARRATIVE_CHOICES = [
@@ -223,13 +224,26 @@ export default function PostsTab({
     <div className="space-y-5">
       {/* Sample Coverage Disclosure Banner */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5E0EB] bg-white px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-2 text-[#635C72] dark:text-slate-300">
-          <Info className="h-4 w-4 shrink-0 text-[#008991]" />
-          <span>
-            <strong className="text-[#292035] dark:text-white">Muestra de destacadas:</strong>{' '}
-            {analytics.filteredPosts.length} publicaciones visibles sobre {formatExact(analytics.kpis.totalPosts)} registradas (cobertura del{' '}
-            <strong className="tabular-nums">{formatSharePct(analytics.sampleCoveragePct)}</strong>). El listado se ordena por rendimiento disponible.
-          </span>
+        <div className="flex flex-col gap-1 text-[#635C72] dark:text-slate-300">
+          <div className="flex items-center gap-2">
+            <Info className="h-4 w-4 shrink-0 text-[#008991]" />
+            <span>
+              <strong className="text-[#292035] dark:text-white">Muestra de destacadas:</strong>{' '}
+              {analytics.filteredPosts.length} publicaciones visibles sobre {formatExact(analytics.kpis.totalPosts)} registradas (cobertura del{' '}
+              <strong className="tabular-nums">{formatSharePct(analytics.sampleCoveragePct)}</strong>). En Instagram, los compartidos individuales llegan como ausentes (<code>—</code>) desde la fuente.
+            </span>
+          </div>
+          <ChartContextBadges
+            analytics={analytics}
+            extra={[
+              `Vista: ${granularityView === 'posts' ? 'Publicaciones' : 'Posts agrupados'}`,
+              brandFilter !== 'ALL' ? `Marca: ${BRAND_META[brandFilter]?.short || brandFilter}` : null,
+              networkFilter !== 'ALL' ? `Red: ${PLATFORM_META[networkFilter]?.label || networkFilter}` : null,
+              formatFilter !== 'ALL' ? `Formato: ${FORMAT_LABELS[formatFilter] || formatFilter}` : null,
+              narrativeFilter !== 'ALL' ? `Tema: ${narrativeFilter}` : null,
+              dateFilter ? `Fecha: ${dateFilter}` : null,
+            ]}
+          />
         </div>
 
         <div className="flex rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-1 text-xs font-bold dark:border-slate-800 dark:bg-slate-800">
@@ -252,7 +266,7 @@ export default function PostsTab({
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
-            Piezas agrupadas ({analytics.editorialPieces.length})
+            Posts agrupados ({analytics.editorialPieces.length})
           </button>
         </div>
       </div>
@@ -288,6 +302,16 @@ export default function PostsTab({
               <option value="views">Más reproducciones</option>
               <option value="recent">Más recientes</option>
             </select>
+
+            <input
+              type="date"
+              value={dateFilter}
+              min={analytics.startDate}
+              max={analytics.endDate}
+              aria-label="Filtrar por fecha exacta"
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] px-2.5 py-2 text-xs text-[#292035] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
 
             <div className="flex items-center rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-1 dark:border-slate-800 dark:bg-slate-800">
               <button
@@ -410,22 +434,13 @@ export default function PostsTab({
                 <option value="below">Por debajo de lo habitual</option>
               </select>
             )}
-
-            <input
-              type="date"
-              value={dateFilter}
-              min={analytics.startDate}
-              max={analytics.endDate}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] px-2.5 py-1 text-xs text-[#292035] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
           </div>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0EB] pt-2.5 text-xs text-[#635C72] dark:border-slate-800 dark:text-slate-400">
           <span>
             Mostrando <strong>{visibleItems.length}</strong> de <strong>{filteredItems.length}</strong>{' '}
-            {granularityView === 'pieces' ? 'piezas agrupadas' : 'publicaciones'} (
+            {granularityView === 'pieces' ? 'posts agrupados' : 'publicaciones'} (
             <strong className="tabular-nums text-[#682C7C] dark:text-teal-300">
               {formatExact(totalMatchingEng)}
             </strong>{' '}
@@ -492,7 +507,7 @@ export default function PostsTab({
                     <div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="rounded-md bg-[#682C7C]/10 px-2 py-0.5 font-bold text-[#682C7C] dark:bg-purple-500/20 dark:text-purple-200">
-                          #{idx + 1} · 1 pieza ({pc.versionCount} {pc.versionCount === 1 ? 'publicación' : 'publicaciones'})
+                          #{idx + 1} · 1 post ({pc.versionCount} {pc.versionCount === 1 ? 'publicación' : 'publicaciones'})
                         </span>
                         <span className="font-bold text-[#292035] dark:text-white">
                           {BRAND_META[pc.brand]?.short || pc.brand}

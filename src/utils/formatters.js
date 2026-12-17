@@ -65,6 +65,8 @@ export const BRAND_META = {
   },
 };
 
+export const SIERO_BRAND_KEY = 'Oficiales Sebastian Siero';
+
 export const BRAND_QUICK_GROUPS = [
   { id: 'ALL', label: 'Todas las marcas', brands: null },
   { id: 'SIERO', label: 'Oficiales de Siero', brands: ['Oficiales Sebastian Siero'] },

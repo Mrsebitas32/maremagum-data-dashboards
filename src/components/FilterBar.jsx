@@ -1,32 +1,30 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Calendar,
   CalendarRange,
-  Check,
   ChevronDown,
-  Filter,
+  ChevronUp,
+  Layers,
   RotateCcw,
-  Search,
   SlidersHorizontal,
+  UserMinus,
+  UserPlus,
 } from 'lucide-react';
 import {
   BRAND_META,
-  BRAND_QUICK_GROUPS,
   formatDateShort,
   PLATFORM_META,
+  SIERO_BRAND_KEY,
 } from '../utils/formatters';
 import { SocialIcon } from './SocialIcons';
 import BrandBadge from './BrandBadge';
 
 const PERIODS = [
-  { days: 7, label: '7 días' },
-  { days: 30, label: '30 días' },
-  { days: 90, label: '90 días' },
-];
-
-const EXTRA_PERIODS = [
-  { days: 180, label: '180 días' },
-  { days: 360, label: '360 días (1 año)' },
+  { days: 7, label: '7d' },
+  { days: 30, label: '30d' },
+  { days: 90, label: '90d' },
+  { days: 180, label: '180d' },
+  { days: 360, label: '1 año' },
 ];
 
 const PLATFORMS = ['ALL', 'facebook', 'instagram', 'tiktok', 'twitter'];
@@ -40,6 +38,7 @@ export default function FilterBar({
   setCustomEnd,
   minDate,
   maxDate,
+  dayCount,
   startDate,
   endDate,
   prevStartDate,
@@ -49,121 +48,90 @@ export default function FilterBar({
   setSelectedBrands,
   selectedPlatform,
   setSelectedPlatform,
-  contentScope,
-  setContentScope,
   brands = [],
   brandAvatars = {},
-  presentationMode = false,
+  themeAccent = '#662B81',
   onResetAll,
 }) {
   const [showCustomDates, setShowCustomDates] = useState(false);
-  const [brandPopoverOpen, setBrandPopoverOpen] = useState(false);
-  const [brandSearch, setBrandSearch] = useState('');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const popoverRef = useRef(null);
-
-  useEffect(() => {
-    const onDocClick = (e) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target)) {
-        setBrandPopoverOpen(false);
-      }
-    };
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setBrandPopoverOpen(false);
-        setShowCustomDates(false);
-      }
-    };
-    document.addEventListener('mousedown', onDocClick);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDocClick);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, []);
+  const [brandsOpen, setBrandsOpen] = useState(true);
 
   const activeSet = useMemo(() => {
     if (!selectedBrands || selectedBrands.length === 0) return null; // null = ALL
     return new Set(selectedBrands);
   }, [selectedBrands]);
 
-  const activeQuickGroupId = useMemo(() => {
-    if (!activeSet) return 'ALL';
-    for (const grp of BRAND_QUICK_GROUPS) {
-      if (!grp.brands) continue;
-      if (grp.brands.length === activeSet.size && grp.brands.every((b) => activeSet.has(b))) {
-        return grp.id;
-      }
-    }
-    return 'CUSTOM';
+  const sieroExcluded = useMemo(() => {
+    if (!activeSet) return false;
+    return !activeSet.has(SIERO_BRAND_KEY);
   }, [activeSet]);
 
-  const filteredBrandsForPopover = useMemo(() => {
-    const q = brandSearch.trim().toLowerCase();
-    return brands.filter((b) => {
-      if (!q) return true;
-      const meta = BRAND_META[b.name];
-      return `${b.name} ${meta?.short || ''}`.toLowerCase().includes(q);
-    });
-  }, [brands, brandSearch]);
-
-  const toggleSingleBrand = (brandName) => {
+  const toggleExcludeSiero = () => {
+    const allNames = brands.map((b) => b.name);
     if (!activeSet) {
-      // Transition from ALL -> select ONLY clicked brand
+      setSelectedBrands(allNames.filter((n) => n !== SIERO_BRAND_KEY));
+      return;
+    }
+    if (sieroExcluded) {
+      const next = new Set(activeSet);
+      next.add(SIERO_BRAND_KEY);
+      if (next.size >= allNames.length) setSelectedBrands(null);
+      else setSelectedBrands(Array.from(next));
+    } else {
+      const next = Array.from(activeSet).filter((n) => n !== SIERO_BRAND_KEY);
+      if (next.length === 0) {
+        setSelectedBrands(allNames.filter((n) => n !== SIERO_BRAND_KEY));
+      } else {
+        setSelectedBrands(next);
+      }
+    }
+  };
+
+  const toggleBrandCard = (brandName) => {
+    if (!activeSet) {
       setSelectedBrands([brandName]);
       return;
     }
-    const next = new Set(activeSet);
-    if (next.has(brandName)) next.delete(brandName);
-    else next.add(brandName);
-    if (next.size === 0 || next.size === brands.length) setSelectedBrands(null);
-    else setSelectedBrands(Array.from(next));
+    if (activeSet.size === 1 && activeSet.has(brandName)) {
+      setSelectedBrands(null);
+      return;
+    }
+    setSelectedBrands([brandName]);
   };
 
-  const brandSummaryLabel = useMemo(() => {
-    if (!activeSet) return `Marcas (${brands.length}) · Todas`;
-    if (activeQuickGroupId === 'NON_CORE') return 'Sin Siero ni Municipalidad (7)';
-    if (activeSet.size === 1) {
-      const only = Array.from(activeSet)[0];
-      return BRAND_META[only]?.short || only;
-    }
-    return `${activeSet.size} de ${brands.length} marcas`;
-  }, [activeSet, activeQuickGroupId, brands.length]);
-
-  const hasFilter =
-    Boolean(activeSet) ||
-    selectedPlatform !== 'ALL' ||
-    periodDays !== 30 ||
-    contentScope !== 'activity';
+  const hasFilter = Boolean(activeSet) || selectedPlatform !== 'ALL' || periodDays !== 30;
 
   return (
-    <div className="border-b border-[#E5E0EB] bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-2.5 sm:px-6">
-        {/* Row 1: Period + Networks + Scope + Comparison summary */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+    <div className="border-b border-slate-200/70 bg-white/90 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-900/90">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-2 sm:px-6">
+        {/* Row 1: Period + Networks (Clean Pro pills) + Date badge + Hide/Show Brands */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             {/* Period Presets */}
-            <div className="flex items-center gap-1 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-1 dark:border-slate-800 dark:bg-slate-800/70">
-              <Calendar className="ml-1.5 mr-0.5 h-3.5 w-3.5 text-[#635C72] dark:text-slate-400" />
+            <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
+              <Calendar className="ml-1.5 mr-1 h-4 w-4 text-slate-400" />
               {PERIODS.map((p) => {
                 const active = periodDays === p.days;
                 return (
                   <button
                     key={p.days}
+                    type="button"
                     onClick={() => {
                       setPeriodDays(p.days);
                       setShowCustomDates(false);
                     }}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    className={`rounded-xl px-3 py-1.5 font-display text-xs font-bold transition sm:text-sm ${
                       active
-                        ? 'bg-[#682C7C] text-white shadow-xs'
-                        : 'text-[#635C72] hover:bg-white hover:text-[#292035] dark:text-slate-300 dark:hover:bg-slate-700'
+                        ? 'text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                     }`}
+                    style={active ? { backgroundColor: themeAccent } : undefined}
                   >
                     {p.label}
                   </button>
                 );
               })}
+
               <button
                 type="button"
                 onClick={() => {
@@ -171,29 +139,23 @@ export default function FilterBar({
                   if (!customEnd) setCustomEnd(endDate);
                   setShowCustomDates((v) => !v);
                 }}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                  periodDays === 'custom' || periodDays > 90 || showCustomDates
-                    ? 'bg-[#008991] text-white shadow-xs'
-                    : 'text-[#635C72] hover:bg-white hover:text-[#292035] dark:text-slate-300 dark:hover:bg-slate-700'
+                className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-display text-xs font-bold transition sm:text-sm ${
+                  periodDays === 'custom' || showCustomDates
+                    ? 'bg-[#0092A4] text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                 }`}
               >
                 <CalendarRange className="h-3.5 w-3.5" />
-                <span>
-                  {periodDays === 'custom'
-                    ? 'Personalizado'
-                    : periodDays === 180
-                      ? '180 días'
-                      : periodDays >= 360
-                        ? '1 año'
-                        : 'Rango'}
-                </span>
-                <ChevronDown className={`h-3 w-3 transition-transform ${showCustomDates ? 'rotate-180' : ''}`} />
+                <span>Fechas</span>
+                <ChevronDown
+                  className={`h-3 w-3 transition-transform ${showCustomDates ? 'rotate-180' : ''}`}
+                />
               </button>
             </div>
 
-            {/* Social Network Selector */}
+            {/* Social Network Filter */}
             <div
-              className="flex items-center gap-1 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-1 dark:border-slate-800 dark:bg-slate-800/70"
+              className="flex items-center gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800"
               role="group"
               aria-label="Filtrar por red social"
             >
@@ -203,12 +165,14 @@ export default function FilterBar({
                   return (
                     <button
                       key={plat}
+                      type="button"
                       onClick={() => setSelectedPlatform('ALL')}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      className={`rounded-xl px-3.5 py-1.5 font-display text-xs font-bold transition sm:text-sm ${
                         active
-                          ? 'bg-[#682C7C] text-white shadow-xs'
-                          : 'text-[#635C72] hover:bg-white hover:text-[#292035] dark:text-slate-300 dark:hover:bg-slate-700'
+                          ? 'text-white shadow-sm'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                       }`}
+                      style={active ? { backgroundColor: themeAccent } : undefined}
                     >
                       Todas
                     </button>
@@ -218,18 +182,19 @@ export default function FilterBar({
                 return (
                   <button
                     key={plat}
+                    type="button"
                     onClick={() => setSelectedPlatform(active ? 'ALL' : plat)}
-                    title={meta.label}
-                    aria-label={meta.label}
-                    className={`flex h-7 w-8 items-center justify-center rounded-lg transition ${
+                    title={meta.label || plat}
+                    aria-label={meta.label || plat}
+                    className={`flex h-8 w-10 items-center justify-center rounded-xl transition ${
                       active
-                        ? 'bg-[#292035] text-white shadow-xs dark:bg-white dark:text-[#292035]'
-                        : 'hover:bg-white dark:hover:bg-slate-700'
+                        ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
+                        : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
                   >
                     <SocialIcon
                       platform={plat}
-                      className="h-4 w-4"
+                      className="h-4 w-4 sm:h-5 sm:w-5"
                       brandColor={!active}
                       color={active ? 'currentColor' : undefined}
                     />
@@ -237,276 +202,231 @@ export default function FilterBar({
                 );
               })}
             </div>
-
-            {/* Scope Toggle: Two Questions Clearly Separated */}
-            {!presentationMode && (
-              <div
-                className="hidden items-center gap-1 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-1 md:flex dark:border-slate-800 dark:bg-slate-800/70"
-                role="group"
-                aria-label="Alcance del análisis"
-              >
-                <button
-                  onClick={() => setContentScope('activity')}
-                  title="Todas las publicaciones registradas en las cuentas monitoreadas"
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                    contentScope === 'activity'
-                      ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
-                      : 'text-[#635C72] hover:text-[#292035] dark:text-slate-400'
-                  }`}
-                >
-                  Actividad de perfiles
-                </button>
-                <button
-                  onClick={() => setContentScope('pertinent')}
-                  title="Únicamente piezas etiquetadas como pertinentes a Siero o Santa Catarina Pinula"
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                    contentScope === 'pertinent'
-                      ? 'bg-[#008991] text-white shadow-xs'
-                      : 'text-[#635C72] hover:text-[#292035] dark:text-slate-400'
-                  }`}
-                >
-                  Sobre Siero o SCP
-                </button>
-              </div>
-            )}
-
-            {/* Mobile secondary filter toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E5E0EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#292035] sm:hidden dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              Filtros
-            </button>
           </div>
 
-          {/* Comparison summary + Reset */}
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#635C72] dark:text-slate-400">
-            <span className="tabular-nums">
-              <strong className="text-[#292035] dark:text-slate-200">
+          {/* Right side: Siero indicator if excluded + Date badge + Ocultar marcas + Restablecer */}
+          <div className="flex flex-wrap items-center gap-2">
+            {sieroExcluded && (
+              <button
+                type="button"
+                onClick={toggleExcludeSiero}
+                title="Haz clic para volver a incluir los 4 canales de Sebastián Siero"
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-400/50 transition hover:bg-amber-500/25 dark:text-amber-200"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Sin Sebastián Siero · Incluir</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowCustomDates((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs ring-1 ring-slate-200/80 transition hover:ring-[#0092A4]/50 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800"
+              title={
+                hasComparableHistory
+                  ? `Comparado contra ${formatDateShort(prevStartDate)} – ${formatDateShort(prevEndDate)}`
+                  : 'Sin histórico comparable completo'
+              }
+            >
+              <CalendarRange className="h-4 w-4 text-[#0092A4]" />
+              <span className="tabular-nums text-[13px] font-bold">
                 {formatDateShort(startDate)} – {formatDateShort(endDate)}
-              </strong>{' '}
-              ·{' '}
-              {hasComparableHistory
-                ? `vs. ${formatDateShort(prevStartDate)} – ${formatDateShort(prevEndDate)}`
-                : 'Sin histórico comparable'}
-            </span>
+              </span>
+              <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500 tabular-nums dark:bg-slate-800 dark:text-slate-300">
+                {dayCount} días
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBrandsOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs ring-1 ring-slate-200/80 transition hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#662B81] dark:text-purple-300" />
+              <span>{brandsOpen ? 'Ocultar marcas' : 'Mostrar marcas'}</span>
+              {brandsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
+
             {hasFilter && (
               <button
+                type="button"
                 onClick={onResetAll}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[#682C7C] hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-950/40"
+                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-bold text-[#662B81] transition hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-950/50"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3.5 w-3.5" />
                 Restablecer
               </button>
             )}
           </div>
         </div>
 
-        {/* Custom Range Drawer */}
+        {/* Expandable Custom Date Range Panel */}
         {showCustomDates && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#008991]/35 bg-[#F7F6FA] p-2.5 dark:border-teal-700/50 dark:bg-slate-800/80">
-            <div className="flex flex-wrap items-center gap-2">
-              {EXTRA_PERIODS.map((ep) => (
-                <button
-                  key={ep.days}
-                  onClick={() => {
-                    setPeriodDays(ep.days);
-                    setShowCustomDates(false);
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-[#0092A4]/30 dark:bg-slate-900 dark:ring-[#00C2D6]/30">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <label htmlFor="date-from" className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Desde
+                </label>
+                <input
+                  id="date-from"
+                  type="date"
+                  min={minDate}
+                  max={customEnd || maxDate}
+                  value={customStart || startDate}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    setCustomStart(e.target.value);
+                    if (!customEnd) setCustomEnd(endDate || maxDate);
+                    setPeriodDays('custom');
                   }}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                    periodDays === ep.days
-                      ? 'bg-[#008991] text-white'
-                      : 'bg-white text-[#635C72] ring-1 ring-[#E5E0EB] hover:text-[#292035] dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
-                  }`}
-                >
-                  {ep.label}
-                </button>
-              ))}
-              <div className="mx-1 h-4 w-px bg-[#E5E0EB] dark:bg-slate-700" />
-              <label htmlFor="date-from" className="text-xs font-semibold text-[#635C72] dark:text-slate-300">
-                Desde
-              </label>
-              <input
-                id="date-from"
-                type="date"
-                min={minDate}
-                max={customEnd || maxDate}
-                value={customStart || startDate}
-                onChange={(e) => {
-                  if (!e.target.value) return;
-                  setCustomStart(e.target.value);
-                  if (!customEnd) setCustomEnd(endDate || maxDate);
-                  setPeriodDays('custom');
-                }}
-                className="rounded-lg border border-[#E5E0EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#292035] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              />
-              <label htmlFor="date-to" className="text-xs font-semibold text-[#635C72] dark:text-slate-300">
-                Hasta
-              </label>
-              <input
-                id="date-to"
-                type="date"
-                min={customStart || minDate}
-                max={maxDate}
-                value={customEnd || endDate}
-                onChange={(e) => {
-                  if (!e.target.value) return;
-                  setCustomEnd(e.target.value);
-                  if (!customStart) setCustomStart(startDate || minDate);
-                  setPeriodDays('custom');
-                }}
-                className="rounded-lg border border-[#E5E0EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#292035] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              />
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-[#0092A4] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <label htmlFor="date-to" className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Hasta
+                </label>
+                <input
+                  id="date-to"
+                  type="date"
+                  min={customStart || minDate}
+                  max={maxDate}
+                  value={customEnd || endDate}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    setCustomEnd(e.target.value);
+                    if (!customStart) setCustomStart(startDate || minDate);
+                    setPeriodDays('custom');
+                  }}
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-[#0092A4] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                />
+              </div>
             </div>
-            <span className="text-[11px] text-[#635C72] dark:text-slate-400">
-              Cobertura disponible: {formatDateShort(minDate)} – {formatDateShort(maxDate)}
+            <span className="text-[11px] text-slate-400">
+              Disponible: {formatDateShort(minDate)} – {formatDateShort(maxDate)}
             </span>
           </div>
         )}
 
-        {/* Row 2: Quick Brand Groups + Searchable Multi-Select Marcas (9) */}
-        <div
-          className={`${
-            mobileFiltersOpen ? 'flex' : 'hidden sm:flex'
-          } flex-wrap items-center justify-between gap-2 border-t border-[#E5E0EB]/80 pt-2 dark:border-slate-800`}
-        >
-          <div className="flex flex-wrap items-center gap-1.5">
-            {BRAND_QUICK_GROUPS.map((grp) => {
-              const active = activeQuickGroupId === grp.id;
-              return (
-                <button
-                  key={grp.id}
-                  onClick={() => setSelectedBrands(grp.brands ? [...grp.brands] : null)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                    active
-                      ? grp.id === 'NON_CORE'
-                        ? 'bg-[#008991] text-white shadow-xs'
-                        : 'bg-[#682C7C] text-white shadow-xs'
-                      : 'bg-[#F7F6FA] text-[#635C72] ring-1 ring-[#E5E0EB] hover:bg-white hover:text-[#292035] dark:bg-slate-800/70 dark:text-slate-300 dark:ring-slate-700'
-                  }`}
-                >
-                  {grp.label}
-                </button>
-              );
-            })}
-
-            {/* Multi-select Marcas (9) popover */}
-            <div className="relative" ref={popoverRef}>
+        {/* Brands Section: Clean Pro 5x2 Grid + Big Siero Exclusion Toggle ONLY (no extra clutter pills) */}
+        {brandsOpen && (
+          <div className="flex flex-col gap-1.5 border-t border-slate-200/60 pt-2 dark:border-slate-800/70">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setBrandPopoverOpen((v) => !v)}
-                aria-expanded={brandPopoverOpen}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ring-1 transition ${
-                  activeSet && activeQuickGroupId === 'CUSTOM'
-                    ? 'bg-[#682C7C] text-white ring-[#682C7C]'
-                    : 'bg-white text-[#292035] ring-[#E5E0EB] hover:ring-[#682C7C]/50 dark:bg-slate-800 dark:text-white dark:ring-slate-700'
+                aria-pressed={sieroExcluded}
+                onClick={toggleExcludeSiero}
+                title={
+                  sieroExcluded
+                    ? 'Volver a incluir los 4 canales oficiales de Sebastián Siero'
+                    : 'Excluir a Sebastián Siero (4 canales) para analizar el resto del ecosistema sin distorsiones'
+                }
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
+                  sieroExcluded
+                    ? 'bg-amber-500 text-[#292035] ring-2 ring-amber-600/50 hover:bg-amber-400'
+                    : 'bg-[#662B81] text-white ring-1 ring-[#662B81] hover:bg-[#552266]'
                 }`}
               >
-                <Filter className="h-3.5 w-3.5" />
-                <span>{brandSummaryLabel}</span>
-                <ChevronDown className="h-3.5 w-3.5" />
+                {sieroExcluded ? (
+                  <UserPlus className="h-4 w-4 shrink-0" />
+                ) : (
+                  <UserMinus className="h-4 w-4 shrink-0 text-[#F2BB39]" />
+                )}
+                <span>
+                  {sieroExcluded
+                    ? 'Incluir a Sebastián Siero (4 canales)'
+                    : 'Excluir a Sebastián Siero (4 canales)'}
+                </span>
               </button>
 
-              {brandPopoverOpen && (
-                <div className="absolute left-0 top-full z-50 mt-2 w-80 rounded-2xl border border-[#E5E0EB] bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                  <div className="relative mb-2">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={brandSearch}
-                      onChange={(e) => setBrandSearch(e.target.value)}
-                      placeholder="Buscar entre las 9 marcas..."
-                      className="w-full rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] py-1.5 pl-8 pr-2.5 text-xs text-[#292035] outline-none focus:border-[#682C7C] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                {sieroExcluded
+                  ? 'Mostrando 8 marcas sin Sebastián Siero · comparando vs. periodo previo'
+                  : hasComparableHistory
+                    ? `Comparado vs. ${formatDateShort(prevStartDate)} – ${formatDateShort(prevEndDate)}`
+                    : 'Sin histórico comparable'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+              <button
+                type="button"
+                onClick={() => setSelectedBrands(null)}
+                className={`group flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-left transition ${
+                  !activeSet
+                    ? 'text-white shadow-sm'
+                    : 'bg-white/85 text-slate-800 ring-1 ring-slate-200/80 hover:bg-white hover:ring-slate-300 dark:bg-slate-900/75 dark:text-slate-100 dark:ring-slate-800'
+                }`}
+                style={!activeSet ? { backgroundColor: themeAccent } : undefined}
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2 ${
+                    !activeSet
+                      ? 'bg-white/20 text-white ring-white/40'
+                      : 'bg-[#662B81]/10 text-[#662B81] ring-[#662B81]/20 dark:bg-purple-500/20 dark:text-purple-300'
+                  }`}
+                >
+                  <Layers className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-[13px] font-bold leading-tight sm:text-sm">
+                    Todas las marcas
+                  </span>
+                  <span
+                    className={`block text-[11px] font-medium tabular-nums ${
+                      !activeSet ? 'text-white/85' : 'text-slate-400'
+                    }`}
+                  >
+                    {brands.length} marcas activas
+                  </span>
+                </span>
+              </button>
+
+              {brands.map((b) => {
+                const meta = BRAND_META[b.name] || { short: b.name, color: '#64748b' };
+                const isSelected = Boolean(activeSet && activeSet.has(b.name));
+                const isExcluded = Boolean(activeSet && !activeSet.has(b.name));
+                return (
+                  <button
+                    key={b.name}
+                    type="button"
+                    onClick={() => toggleBrandCard(b.name)}
+                    title={`${b.name} · ${b.profile_keys.length} canales${isExcluded ? ' (excluida actualmente)' : ''}`}
+                    className={`group flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-left transition ${
+                      isSelected
+                        ? 'text-white shadow-sm'
+                        : isExcluded
+                          ? 'bg-slate-100/75 text-slate-400 opacity-55 ring-1 ring-slate-200/60 hover:opacity-95 dark:bg-slate-800/40 dark:text-slate-500 dark:ring-slate-800'
+                          : 'bg-white/85 text-slate-800 ring-1 ring-slate-200/80 hover:bg-white hover:ring-slate-300 dark:bg-slate-900/75 dark:text-slate-100 dark:ring-slate-800'
+                    }`}
+                    style={isSelected ? { backgroundColor: meta.color } : undefined}
+                  >
+                    <BrandBadge
+                      brand={b.name}
+                      avatarUrl={brandAvatars[b.name]}
+                      size="md"
+                      active={isSelected}
                     />
-                  </div>
-
-                  <div className="mb-2 flex items-center justify-between text-[11px] font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedBrands(null)}
-                      className="text-[#682C7C] hover:underline dark:text-purple-300"
-                    >
-                      Seleccionar todas
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSelectedBrands(
-                          BRAND_QUICK_GROUPS.find((g) => g.id === 'NON_CORE').brands
-                        )
-                      }
-                      className="text-[#008991] hover:underline dark:text-teal-300"
-                    >
-                      Sin Siero ni Muni
-                    </button>
-                  </div>
-
-                  <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
-                    {filteredBrandsForPopover.map((b) => {
-                      const meta = BRAND_META[b.name] || { short: b.name, color: '#64748b' };
-                      const checked = !activeSet || activeSet.has(b.name);
-                      return (
-                        <button
-                          key={b.name}
-                          type="button"
-                          onClick={() => toggleSingleBrand(b.name)}
-                          className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition ${
-                            checked
-                              ? 'bg-[#F7F6FA] text-[#292035] dark:bg-slate-800 dark:text-white'
-                              : 'text-[#635C72] opacity-65 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800/40'
-                          }`}
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <span
-                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                                checked
-                                  ? 'border-[#682C7C] bg-[#682C7C] text-white'
-                                  : 'border-slate-300 dark:border-slate-600'
-                              }`}
-                            >
-                              {checked && <Check className="h-3 w-3" />}
-                            </span>
-                            <BrandBadge brand={b.name} avatarUrl={brandAvatars[b.name]} size="xs" />
-                            <span className="truncate font-semibold">{meta.short}</span>
-                          </span>
-                          <span className="ml-2 shrink-0 text-[11px] tabular-nums text-slate-400">
-                            {b.profile_keys.length} perf.
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-[13px] font-bold leading-tight sm:text-sm">
+                        {meta.short}
+                      </span>
+                      <span
+                        className={`block text-[11px] font-medium tabular-nums ${
+                          isSelected ? 'text-white/85' : 'text-slate-400'
+                        }`}
+                      >
+                        {b.profile_keys.length} {b.profile_keys.length === 1 ? 'canal' : 'canales'}
+                        {isExcluded ? ' · excl.' : ''}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-
-          {/* Mobile scope switch when opened */}
-          <div className="flex w-full items-center gap-1 pt-1 md:hidden">
-            <button
-              onClick={() => setContentScope('activity')}
-              className={`flex-1 rounded-lg py-1 text-xs font-semibold ${
-                contentScope === 'activity'
-                  ? 'bg-[#682C7C] text-white'
-                  : 'bg-[#F7F6FA] text-[#635C72] dark:bg-slate-800 dark:text-slate-300'
-              }`}
-            >
-              Actividad de perfiles
-            </button>
-            <button
-              onClick={() => setContentScope('pertinent')}
-              className={`flex-1 rounded-lg py-1 text-xs font-semibold ${
-                contentScope === 'pertinent'
-                  ? 'bg-[#008991] text-white'
-                  : 'bg-[#F7F6FA] text-[#635C72] dark:bg-slate-800 dark:text-slate-300'
-              }`}
-            >
-              Sobre Siero o SCP
-            </button>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

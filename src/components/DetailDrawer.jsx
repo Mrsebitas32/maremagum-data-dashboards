@@ -136,7 +136,7 @@ function DayDrawerContent({ date, analytics, onClose }) {
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#008991]" />
           <span>
             <strong>Actividad registrada</strong> refleja el corte diario agregado por cuenta.{' '}
-            <strong>Piezas publicadas</strong> agrupa contenidos cuya hora de publicación en Guatemala (UTC−6) cae en esta fecha y muestra su interacción acumulada hasta el cierre.
+            <strong>Posts publicados</strong> agrupa contenidos cuya hora de publicación en Guatemala (UTC−6) cae en esta fecha y muestra su interacción acumulada hasta el cierre.
           </span>
         </div>
 
@@ -183,14 +183,14 @@ function DayDrawerContent({ date, analytics, onClose }) {
           )}
         </div>
 
-        {/* Section 2: Piezas publicadas */}
+        {/* Section 2: Posts publicados */}
         <div>
           <h4 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#635C72] dark:text-slate-400">
-            Piezas publicadas ese día en la muestra ({postsPublishedOnDay.length})
+            Posts publicados ese día en la muestra ({postsPublishedOnDay.length})
           </h4>
           {postsPublishedOnDay.length === 0 ? (
             <p className="rounded-xl bg-[#F7F6FA] p-4 text-xs text-[#635C72] dark:bg-slate-900 dark:text-slate-400">
-              No hay piezas publicadas esta fecha dentro de la muestra de destacadas.
+              No hay posts publicados esta fecha dentro de la muestra de destacadas.
             </p>
           ) : (
             <div className="space-y-3">

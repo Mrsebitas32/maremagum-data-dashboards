@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeAnalytics } from '../src/utils/analytics.js';
 import { computeDataScienceInsights } from '../src/utils/dataScience.js';
-import { escapeCsvCell } from '../src/utils/formatters.js';
+import { escapeCsvCell, SIERO_BRAND_KEY } from '../src/utils/formatters.js';
 import { BRAND_QUICK_GROUPS, formatExact, formatSharePct, formatSignedPp } from '../src/utils/formatters.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -193,6 +193,20 @@ check('Advanced Pro mode (brandRadar, dayHourGrid, DataScience) works across nor
   assert.equal(reg.dayHourGrid.length, 168);
   const dsReg = computeDataScienceInsights(reg);
   assert.ok(dsReg && dsReg.spc);
+});
+
+check('Excluding Sebastian Siero recalculates totals across all 8 remaining brands cleanly', () => {
+  const full = computeAnalytics(snapshot, { periodDays: 30 });
+  const withoutSieroBrands = full.allBrandStats.map((b) => b.name).filter((n) => n !== SIERO_BRAND_KEY);
+  assert.equal(withoutSieroBrands.length, 8);
+  const ex = computeAnalytics(snapshot, { periodDays: 30, selectedBrands: withoutSieroBrands });
+  assert.equal(ex.brandStats.length, 8);
+  assert.equal(ex.brandStats.some((b) => b.name === SIERO_BRAND_KEY), false);
+  const sieroEco = full.allBrandStats.find((b) => b.name === SIERO_BRAND_KEY);
+  assert.equal(ex.kpis.totalEngagement + sieroEco.engagement, full.kpis.totalEngagement);
+  assert.equal(ex.kpis.totalPosts + sieroEco.posts, full.kpis.totalPosts);
+  const shareSum = ex.brandStats.reduce((s, b) => s + (b.selectionSharePct || 0), 0);
+  assert.ok(Math.abs(shareSum - 100) < 1e-9);
 });
 
 console.log(`\nAll ${passed} acceptance assertions passed.`);

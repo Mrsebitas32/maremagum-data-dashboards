@@ -3,74 +3,117 @@ import {
   Activity,
   BrainCircuit,
   Compass,
-  FileText,
-  Info,
   LayoutDashboard,
   Layers,
+  MessageSquareText,
   Moon,
+  Palette,
   Presentation,
+  RefreshCw,
   Sun,
   Users,
 } from 'lucide-react';
 import brumLogo from '../assets/brum-logo.png';
 import { formatDateShort } from '../utils/formatters';
 
-const BASIC_TABS = [
-  { id: 'overview', label: 'Resumen', icon: LayoutDashboard },
-  { id: 'trends', label: 'Tendencias', icon: Activity },
-  { id: 'channels', label: 'Canales y Marcas', icon: Users },
-  { id: 'posts', label: 'Contenidos', icon: FileText },
-  { id: 'formats', label: 'Formatos y Temas', icon: Layers },
+const TABS = [
+  { id: 'overview', label: 'Resumen', icon: LayoutDashboard, color: 'text-cyan-400' },
+  { id: 'insights', label: 'Insights', icon: BrainCircuit, color: 'text-sky-400' },
+  { id: 'trends', label: 'Tendencias', icon: Activity, color: 'text-emerald-400' },
+  { id: 'lab', label: 'Lab Visual', icon: Compass, color: 'text-purple-400' },
+  { id: 'formats', label: 'Formatos', icon: Layers, color: 'text-indigo-400' },
+  { id: 'channels', label: 'Canales', icon: Users, color: 'text-amber-400' },
+  { id: 'posts', label: 'Top Posts', icon: MessageSquareText, color: 'text-rose-400' },
 ];
 
-const ADVANCED_TABS = [
-  { id: 'insights', label: 'Insights / Data Science', icon: BrainCircuit },
-  { id: 'lab', label: 'Lab Visual (Catálogo)', icon: Compass },
+export const THEME_PRESETS = [
+  {
+    id: 'brum',
+    label: 'Brum Morado',
+    accent: '#662B81',
+    headerBg: 'linear-gradient(135deg, #662B81 0%, #43195a 100%)',
+    lightBg: 'bg-[#F7F4F9]',
+    darkBg: 'dark:bg-[#100917]',
+  },
+  {
+    id: 'indigo',
+    label: 'SaaS Índigo',
+    accent: '#6366f1',
+    headerBg: 'linear-gradient(135deg, #43195a 0%, #312e81 100%)',
+    lightBg: 'bg-slate-50',
+    darkBg: 'dark:bg-[#090d16]',
+  },
+  {
+    id: 'neon',
+    label: 'Sala Neón',
+    accent: '#06b6d4',
+    headerBg: 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
+    lightBg: 'bg-cyan-50/30',
+    darkBg: 'dark:bg-[#050814]',
+  },
+  {
+    id: 'arena',
+    label: 'Editorial Arena',
+    accent: '#d97706',
+    headerBg: 'linear-gradient(135deg, #5b2178 0%, #7c2d12 100%)',
+    lightBg: 'bg-[#faf7f2]',
+    darkBg: 'dark:bg-[#12100e]',
+  },
 ];
 
 export default function Navbar({
-  viewMode,
-  onChangeViewMode,
   activeTab,
   setActiveTab,
   dark,
   setDark,
+  themePreset = 'brum',
+  setThemePreset,
   presentationMode,
   setPresentationMode,
-  startDate,
   endDate,
-  dayCount,
-  brandCount,
-  profileCount,
   onOpenSync,
 }) {
+  const activePreset = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
+
+  const cycleTheme = () => {
+    if (!setThemePreset) return;
+    const idx = THEME_PRESETS.findIndex((t) => t.id === themePreset);
+    const next = THEME_PRESETS[(idx + 1) % THEME_PRESETS.length];
+    setThemePreset(next.id);
+    if (next.id === 'neon') setDark(true);
+    if (next.id === 'arena' || next.id === 'brum') setDark(false);
+  };
+
   return (
-    <header className="border-b-2 border-[#008991] bg-[#682C7C] text-white shadow-sm">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6 2xl:flex-nowrap">
-        {/* Brum Identity */}
-        <div className="flex min-w-0 shrink-0 items-center gap-3">
+    <header
+      className="border-b-2 border-[#0092A4] text-white shadow-lg shadow-purple-950/15 backdrop-blur-xl"
+      style={{ background: activePreset.headerBg }}
+    >
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-6 lg:flex-nowrap">
+        {/* Large Official BRUM Logo */}
+        <div className="flex shrink-0 items-center gap-3">
           <img
             src={brumLogo}
-            alt="Brum"
-            className="h-9 w-auto shrink-0 object-contain sm:h-10"
+            alt="Brum · Comunicación política y digital"
+            className="h-10 w-auto shrink-0 object-contain sm:h-12"
           />
-          <div className="hidden h-7 w-px bg-white/25 sm:block" />
-          <div className="hidden min-w-0 sm:block">
-            <h1 className="font-display truncate text-sm font-bold leading-tight text-white md:text-base">
-              Ecosistema Digital · Santa Catarina Pinula
+          <div className="hidden h-8 w-px bg-white/20 2xl:block" />
+          <div className="hidden 2xl:block">
+            <h1 className="font-display text-[14px] font-bold leading-tight tracking-tight text-white">
+              Ecosistema Digital
             </h1>
-            <p className="truncate text-[11px] font-medium text-white/85 tabular-nums">
-              {formatDateShort(startDate)} – {formatDateShort(endDate)} ({dayCount} días) · {brandCount} marcas · {profileCount} perfiles
+            <p className="text-[11px] font-medium text-purple-100/80">
+              Santa Catarina Pinula · 9 marcas
             </p>
           </div>
         </div>
 
-        {/* 5 Core Sections (Básica) or Insights/Lab Sections */}
+        {/* Center Tabs — rounded-full Pro pill bar with distinct colored section icons */}
         <nav
           aria-label="Secciones principales"
-          className="order-3 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-[#471B56]/80 p-1 sm:flex-nowrap sm:justify-start lg:justify-center 2xl:order-2 2xl:w-auto 2xl:shrink-0"
+          className="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-full bg-[#1C0B28]/75 p-1.5 shadow-inner backdrop-blur-md lg:order-2 lg:w-auto lg:shrink-0"
         >
-          {(viewMode === 'insights' || viewMode === 'pro' ? ADVANCED_TABS : BASIC_TABS).map((tab) => {
+          {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
@@ -79,15 +122,15 @@ export default function Navbar({
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold transition sm:px-3 sm:py-1.5 sm:text-[13px] ${
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-display text-xs font-bold transition-all sm:text-[13px] ${
                   active
-                    ? 'bg-white text-[#682C7C] shadow-xs'
-                    : 'text-white/95 hover:bg-white/15 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#00B4D8] to-[#0092A4] text-white shadow-md shadow-cyan-500/25'
+                    : 'text-slate-100/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon
-                  className={`h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4 ${
-                    active ? 'text-[#008991]' : 'text-[#F2BB39]'
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? 'text-white' : tab.color
                   }`}
                 />
                 <span>{tab.label}</span>
@@ -96,68 +139,38 @@ export default function Navbar({
           })}
         </nav>
 
-        {/* Right Controls */}
-        <div className="order-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 2xl:order-3 2xl:flex-nowrap">
-          <div
-            role="group"
-            aria-label="Modo de visualización"
-            className="flex shrink-0 items-center rounded-lg bg-[#471B56]/85 p-0.5 ring-1 ring-white/20"
-          >
+        {/* Right Controls — Palette Color Switcher + 16 dic + Presentación + Theme */}
+        <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3">
+          {!presentationMode && setThemePreset && (
             <button
               type="button"
-              aria-pressed={viewMode === 'basic'}
-              onClick={() => onChangeViewMode('basic')}
-              title="Opción 1: Tablero Ejecutivo Brum (5 secciones · corte 16 dic)"
-              className={`rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition ${
-                viewMode === 'basic'
-                  ? 'bg-white text-[#682C7C] shadow-xs'
-                  : 'text-white/85 hover:text-white'
-              }`}
+              onClick={cycleTheme}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
+              title={`Estilo visual: ${activePreset.label} (clic para cambiar colores)`}
+              aria-label={`Cambiar paleta de colores (actual: ${activePreset.label})`}
             >
-              <span className="sm:hidden">1 · Básica</span>
-              <span className="hidden sm:inline">Opción 1 · Básica</span>
+              <Palette className="h-4 w-4 text-[#FFC000]" />
             </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'insights'}
-              onClick={() => onChangeViewMode('insights')}
-              title="Insights, Data Science y Lab Visual sobre el corte actualizado (16 dic)"
-              className={`rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition ${
-                viewMode === 'insights'
-                  ? 'bg-[#008991] text-white shadow-xs'
-                  : 'text-white/85 hover:text-white'
-              }`}
-            >
-              <span className="sm:hidden">Insights</span>
-              <span className="hidden sm:inline">Insights / DS</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'pro'}
-              onClick={() => onChangeViewMode('pro')}
-              title="Opción 2: Versión Pro heredada (muestra de 671 destacadas · hasta 17 dic · fechas UTC)"
-              className={`rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition ${
-                viewMode === 'pro'
-                  ? 'bg-[#F2BB39] text-[#292035] shadow-xs'
-                  : 'text-white/85 hover:text-white'
-              }`}
-            >
-              <span className="sm:hidden">2 · Pro</span>
-              <span className="hidden sm:inline">Opción 2 · Pro</span>
-            </button>
-          </div>
+          )}
+
           {!presentationMode && (
             <button
+              type="button"
               onClick={onOpenSync}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-white/12 px-2.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
-              title="Ver ficha metodológica, cobertura y fecha de extracción"
+              className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+              title="Ver ficha metodológica, cobertura y corte de datos"
             >
-              <Info className="h-3.5 w-3.5 text-[#F2BB39]" />
-              <span className="hidden xl:inline">Ficha · {formatDateShort(endDate)}</span>
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              <span className="tabular-nums">{formatDateShort(endDate)}</span>
+              <RefreshCw className="h-3 w-3 text-purple-200" />
             </button>
           )}
 
           <button
+            type="button"
             onClick={() => setPresentationMode(!presentationMode)}
             aria-pressed={presentationMode}
             title={
@@ -165,10 +178,10 @@ export default function Navbar({
                 ? 'Salir de modo presentación'
                 : 'Modo presentación: oculta controles técnicos para reuniones'
             }
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold ring-1 transition ${
+            className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold ring-1 transition ${
               presentationMode
                 ? 'bg-[#F2BB39] text-[#292035] ring-[#F2BB39]'
-                : 'bg-white/12 text-white ring-white/20 hover:bg-white/20'
+                : 'bg-white/10 text-white ring-white/20 hover:bg-white/20'
             }`}
           >
             <Presentation className="h-3.5 w-3.5" />
@@ -178,9 +191,10 @@ export default function Navbar({
           </button>
 
           <button
+            type="button"
             onClick={() => setDark(!dark)}
             aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/12 text-white ring-1 ring-white/20 transition hover:bg-white/20"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
           >
             {dark ? <Sun className="h-4 w-4 text-[#F2BB39]" /> : <Moon className="h-4 w-4" />}
           </button>

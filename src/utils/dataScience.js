@@ -196,12 +196,12 @@ export function computeDataScienceInsights(analytics) {
     const shareText = (topBrand.sharePct ?? 0).toFixed(1).replace('.', ',');
     insights.push({
       id: 'concentration',
-      tag: 'Cálculo descriptivo · Concentración',
+      tag: 'Concentración de interacciones',
       tone: hhi >= 2500 ? 'rose' : 'indigo',
-      metric: `HHI ${Math.round(hhi).toLocaleString('es-ES')} · Gini ${gini.toFixed(2)}`,
+      metric: `Índice ${Math.round(hhi).toLocaleString('es-ES')} · Desigualdad ${gini.toFixed(2)}`,
       headline: `${topBrand.short} concentra el ${shareText} % de las interacciones de la selección`,
-      diagnosis: `La entropía normalizada de la selección es ${normalizedEntropy.toFixed(0)} % (sobre un máximo teórico de 100 % si todas las marcas participaran igual). Un HHI elevado sugiere alta dependencia respecto a una sola marca.`,
-      action: `Hipótesis editorial: evaluar la distribución hacia cuentas institucionales o temáticas (${brandStats[1]?.short || 'Municipalidad'} y ${brandStats[2]?.short || 'Fandoms'}) si el objetivo es diversificar fuentes de conversación.`,
+      diagnosis: `La diversidad de la participación es del ${normalizedEntropy.toFixed(0)} % (entropía normalizada frente a un 100 % si todas las marcas participaran por igual). Un índice de concentración (HHI) alto refleja alta dependencia de una sola marca.`,
+      action: `Lectura editorial: si el objetivo es diversificar la conversación, conviene observar cómo crecen las cuentas institucionales o temáticas (${brandStats[1]?.short || 'Municipalidad'} y ${brandStats[2]?.short || 'Fandoms'}).`,
     });
   }
 
@@ -209,38 +209,38 @@ export function computeDataScienceInsights(analytics) {
     const mult = worstFmt.avg_engagement > 0 ? topFmt.avg_engagement / worstFmt.avg_engagement : 0;
     insights.push({
       id: 'format-roi',
-      tag: 'Muestra descriptiva · Formatos',
+      tag: 'Comparativa entre formatos (muestra)',
       tone: 'teal',
       metric: `${mult.toFixed(1).replace('.', ',')}× promedio muestral`,
       headline: `En la muestra, ${topFmt.label} promedia ${Math.round(topFmt.avg_engagement).toLocaleString('es-ES')} inter./pub. frente a ${Math.round(worstFmt.avg_engagement).toLocaleString('es-ES')} en ${worstFmt.label}`,
-      diagnosis: `Comparativa descriptiva sobre las publicaciones visibles en el corte. El promedio por formato mezcla redes distintas y puede verse elevado por picos virales aislados; consulta mediana y dispersión en «Formatos y Temas».`,
-      action: `Interpretación cautelosa: antes de reasignar producción hacia ${topFmt.label}, valida si el promedio se repite en publicaciones típicas (mediana) y dentro de la misma red.`,
+      diagnosis: `Comparativa descriptiva sobre las publicaciones visibles en el corte. El promedio por formato mezcla redes distintas y puede verse elevado por picos virales aislados; consulta resultados típicos (mediana) en «Formatos y Temas».`,
+      action: `Lectura cautelosa: antes de cambiar la pauta de producción hacia ${topFmt.label}, confirma si esa diferencia se repite en publicaciones típicas dentro de la misma red.`,
     });
   }
 
   insights.push({
     id: 'cadence-ols',
-    tag: 'Asociación exploratoria · OLS',
+    tag: 'Volumen frente a respuesta promedio',
     tone: 'amber',
-    metric: `Pearson r = ${pearsonR.toFixed(2)} · R² = ${(rSquared * 100).toFixed(0)} %`,
+    metric: `Correlación r = ${pearsonR.toFixed(2)} · Ajuste R² = ${(rSquared * 100).toFixed(0)} %`,
     headline:
       pearsonR < 0.2
-        ? 'No se observa asociación lineal fuerte entre cantidad de publicaciones y promedio/pub.'
-        : 'Se observa asociación lineal positiva en el corte actual (no implica causalidad)',
-    diagnosis: `Cálculo exploratorio entre canales activos de distintas redes y audiencias (r = ${pearsonR.toFixed(2)}, R² = ${(rSquared * 100).toFixed(0)} %).${topEB ? ` En la estimación suavizada por tamaño muestral (Bayes Empírico, m = 20), encabeza ${topEB.name} (${topEB.ebScore.toLocaleString('es-ES')} pts estimados).` : ''}`,
-    action: `Advertencia metodológica: esta recta no controla diferencias de plataforma ni de seguidores; úsala solo como exploración descriptiva junto con el detalle por canal.`,
+        ? 'Publicar más volumen no se asocia con mayor promedio por publicación'
+        : 'En el corte actual existe asociación lineal positiva entre frecuencia y promedio',
+    diagnosis: `Relación exploratoria (regresión lineal OLS) entre cuentas de distintas redes y audiencias (r = ${pearsonR.toFixed(2)}).${topEB ? ` Al ajustar por tamaño de muestra (estimación Bayesiana Empírica, m = 20), destaca ${topEB.name} (${topEB.ebScore.toLocaleString('es-ES')} pts estimados).` : ''}`,
+    action: `Nota metodológica: esta relación descriptiva no implica causalidad ni controla diferencias entre plataformas o tamaño de seguidores.`,
   });
 
   if (anomalies.length > 0) {
     const bestAnom = anomalies[0];
     insights.push({
       id: 'anomaly',
-      tag: 'Anomalía descriptiva · Z-Score',
+      tag: 'Estabilidad del comportamiento diario',
       tone: 'purple',
-      metric: `Z = +${bestAnom.zScore}σ · ${bestAnom.date}`,
-      headline: `${anomalies.length} días superan la banda de referencia μ + 2σ`,
-      diagnosis: `El pico máximo del ${bestAnom.date} alcanzó +${bestAnom.zScore} desviaciones sobre la media diaria (${Math.round(mean).toLocaleString('es-ES')} inter.). Al ser series asimétricas, +2σ identifica días atípicos de forma descriptiva y no constituye control estadístico gaussiano.${bestAnom.driverPost ? ` Publicación destacada de esa fecha: "${(bestAnom.driverPost.caption || '').slice(0, 85)}…"` : ''}`,
-      action: `Audita el panel del día para verificar qué cuentas y formatos concentraron la actividad registrada en esas fechas.`,
+      metric: `Pico +${bestAnom.zScore}σ · ${bestAnom.date}`,
+      headline: `${anomalies.length} días sobresalen por encima del rango habitual`,
+      diagnosis: `El pico del ${bestAnom.date} se ubicó +${bestAnom.zScore} desviaciones sobre la media diaria (${Math.round(mean).toLocaleString('es-ES')} inter.). Se usa como referencia descriptiva de días atípicos (Z-Score) sobre series asimétricas.${bestAnom.driverPost ? ` Publicación destacada de esa fecha: "${(bestAnom.driverPost.caption || '').slice(0, 85)}…"` : ''}`,
+      action: `Revisa el detalle del día para identificar qué perfiles y formatos concentraron la actividad registrada.`,
     });
   }
 

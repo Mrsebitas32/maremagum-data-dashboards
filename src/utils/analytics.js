@@ -852,6 +852,7 @@ export function computeAnalytics(
     prevStartDate,
     prevEndDate,
     activeDates,
+    selectedPlatform,
     contentScope,
     brandFilterList,
     channelRows,

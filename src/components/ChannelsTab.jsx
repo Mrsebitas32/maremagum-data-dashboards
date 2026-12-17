@@ -19,6 +19,7 @@ import {
 } from '../utils/formatters';
 import { SocialIcon } from './SocialIcons';
 import BrandBadge from './BrandBadge';
+import ChartContextBadges from './ChartContextBadges';
 
 function MiniSparkline({ data, color }) {
   if (!data || data.length < 2) return <span className="text-[11px] text-slate-400">—</span>;
@@ -156,6 +157,16 @@ export default function ChannelsTab({
             <p className="text-xs text-[#635C72] dark:text-slate-400">
               Haz clic en cualquier celda para filtrar el directorio conservando esa marca y red
             </p>
+            <ChartContextBadges
+              analytics={analytics}
+              extra={[
+                matrixMetric === 'avg'
+                  ? 'Métrica: Interacciones / pub.'
+                  : matrixMetric === 'posts'
+                    ? 'Métrica: Publicaciones'
+                    : 'Métrica: Total interacciones',
+              ]}
+            />
           </div>
 
           <div className="flex rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-1 text-xs font-semibold dark:border-slate-800 dark:bg-slate-800">
@@ -351,6 +362,15 @@ export default function ChannelsTab({
             <p className="text-xs text-[#635C72] dark:text-slate-400">
               Clic en cualquier fila para abrir su ficha · fija hasta 4 perfiles para compararlos arriba
             </p>
+            <ChartContextBadges
+              analytics={analytics}
+              extra={[
+                cellFilter
+                  ? `Celda: ${BRAND_META[cellFilter.brand]?.short || cellFilter.brand} · ${PLATFORM_META[cellFilter.platform]?.label}`
+                  : null,
+                query ? `Búsqueda: "${query}"` : null,
+              ]}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -544,9 +564,15 @@ export default function ChannelsTab({
           </table>
         </div>
 
-        <p className="mt-3 text-[11px] text-[#635C72] dark:text-slate-400">
-          *Tasa de interacción = (interacciones promedio por publicación ÷ seguidores al cierre del periodo) × 100. Los perfiles sin publicaciones muestran «—» para evitar promedios artificiales de cero.
-        </p>
+        <div className="mt-3 space-y-2 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3 text-[11px] text-[#635C72] dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300">
+          <p>
+            <strong>Leyenda de abreviaturas:</strong>{' '}
+            <strong>Pub.</strong> = publicaciones registradas · <strong>Por pub.</strong> = promedio (interacciones ÷ publicaciones; mayor = más respuesta por post) ·{' '}
+            <strong>C. int.</strong> = cuota interna sobre la selección actual · <strong>C. eco.</strong> = cuota sobre el ecosistema completo ·{' '}
+            <strong>Dif. pp</strong> = cuota de interacciones menos cuota de publicaciones en puntos porcentuales (positivo = aporta más interacción que volumen) ·{' '}
+            <strong>Tasa*</strong> = (interacciones/pub. ÷ seguidores al cierre) × 100 · <strong>—</strong> = sin publicaciones o denominador cero.
+          </p>
+        </div>
       </div>
     </div>
   );

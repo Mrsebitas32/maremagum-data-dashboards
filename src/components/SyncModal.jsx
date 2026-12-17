@@ -56,7 +56,7 @@ export default function SyncModal({ open, onClose, snapshot, analytics }) {
               <p className="mt-1 font-bold text-[#292035] dark:text-white">
                 {formatDateFull(lastClosedDay)}
               </p>
-              <p className="text-[11px] text-[#635C72] dark:text-slate-400">Hora civil GT (UTC−6)</p>
+              <p className="text-[11px] text-[#635C72] dark:text-slate-400">Hora local (Guatemala)</p>
             </div>
 
             <div className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-3 dark:border-slate-800 dark:bg-slate-800/50">

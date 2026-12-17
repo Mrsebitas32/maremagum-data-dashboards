@@ -25,6 +25,7 @@ import {
   MessageCircle,
   Send,
   Share2,
+  Sparkles,
   Users,
 } from 'lucide-react';
 import {
@@ -36,10 +37,12 @@ import {
   formatPct,
   formatSharePct,
   formatSignedPp,
+  FORMAT_LABELS,
   PLATFORM_META,
 } from '../utils/formatters';
-import { SocialIcon } from './SocialIcons';
+import { SocialIcon, SocialSvgGlyph } from './SocialIcons';
 import BrandBadge from './BrandBadge';
+import ChartContextBadges from './ChartContextBadges';
 import { ChartModeGlyph } from './ChartIcons';
 
 function KpiCard({ title, value, deltaText, deltaPositive, subtext, icon: Icon, accentColor, onClick }) {
@@ -106,12 +109,17 @@ export default function OverviewTab({
   const [donutGroupBy, setDonutGroupBy] = useState('profile'); // 'profile' | 'platform' (when 1 brand selected)
   const [contrastSortBy, setContrastSortBy] = useState('share'); // 'share' | 'pp'
   const [contrastLevel, setContrastLevel] = useState('auto'); // 'auto' | 'brand' | 'profile'
+  const [shareScope, setShareScope] = useState('networks'); // 'brands' | 'networks'
+  const [shareChartMode, setShareChartMode] = useState('pie'); // 'pie' | 'donut' | 'bars' | 'tiles'
 
   const {
     kpis,
     brandStats,
     allBrandStats,
+    platformMix,
     channelRows,
+    formatStats,
+    narrativeStats,
     dailySeries,
     peakDay,
     filteredPosts,
@@ -256,7 +264,34 @@ export default function OverviewTab({
     return { rows: rows.slice(0, 9), combinedPostsPct, combinedEngPct };
   }, [showProfilesInContrast, channelRows, brandStats, kpis, contrastSortBy]);
 
-  const top3Posts = filteredPosts.slice(0, 3);
+  const top4Posts = filteredPosts.slice(0, 4);
+  const topFormats = (formatStats || []).slice(0, 6);
+  const topChannels = useMemo(
+    () =>
+      [...channelRows]
+        .filter((c) => c.window.engagement > 0)
+        .sort((a, b) => b.window.engagement - a.window.engagement)
+        .slice(0, 7),
+    [channelRows]
+  );
+  const maxFormatAvg = Math.max(
+    ...topFormats.map((f) => f.avg_engagement || 0),
+    kpis.avgEngagementPerPost || 1,
+    1
+  );
+  const maxChanEng = Math.max(...topChannels.map((c) => c.window.engagement || 0), 1);
+  const maxChanAvg = Math.max(...topChannels.map((c) => c.window.avgEngPerPost || 0), 1);
+  const topGrowthChannel = useMemo(
+    () =>
+      [...channelRows]
+        .filter((c) => c.window.followersGrowthPct !== null && c.window.followersChange > 0)
+        .sort((a, b) => (b.window.followersGrowthPct || 0) - (a.window.followersGrowthPct || 0))[0] || null,
+    [channelRows]
+  );
+  const inactiveChannelCount = useMemo(
+    () => channelRows.filter((c) => c.window.posts === 0).length,
+    [channelRows]
+  );
   const axisColor = dark ? '#94a3b8' : '#635C72';
   const gridColor = dark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(229, 224, 235, 0.7)';
 
@@ -293,7 +328,7 @@ export default function OverviewTab({
             <Info className="h-4 w-4 shrink-0 text-[#008991]" />
             <span>
               <strong>Alcance: Contenido sobre Siero o Santa Catarina Pinula.</strong> Calculado sobre la{' '}
-              <strong>Muestra de destacadas</strong> con etiqueta pertinente (las piezas clasificadas como «Ambos» se suman una sola vez).
+              <strong>Muestra de destacadas</strong> con etiqueta pertinente (los posts clasificados como «Ambos» se suman una sola vez).
             </span>
           </div>
         </div>
@@ -445,6 +480,10 @@ export default function OverviewTab({
                   ? `Aporte al ecosistema: ${formatSharePct(singleBrandEcoInfo.ecosystemSharePct)} · desglose interno sobre la marca`
                   : 'Cuota exacta sobre el total de las marcas activas · clic en sector o fila para detallar'}
               </p>
+              <ChartContextBadges
+                analytics={analytics}
+                extra={[effectiveDonutMode === 'platform' ? 'Agrupado por red' : effectiveDonutMode === 'profile' ? 'Por perfil' : 'Por marca']}
+              />
             </div>
 
             {isSingleBrand && (
@@ -612,6 +651,7 @@ export default function OverviewTab({
                   ? `Día pico: ${formatDateShort(peakDay.date)} (${formatExact(peakDay.engagement)} inter.) · clic en cualquier día`
                   : 'Sin días con actividad registrada en el periodo'}
               </p>
+              <ChartContextBadges analytics={analytics} extra={[`Vista: ${pulseStyle === 'bar' ? 'Barras' : pulseStyle === 'line' ? 'Línea' : 'Área'}`]} />
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -757,8 +797,292 @@ export default function OverviewTab({
         </div>
       </div>
 
-      {/* Next Row: Double Bars (Publications vs Interactions pp) + 3 Featured Pieces */}
+      {/* Next Row: Restored Cuota de Interacciones (Torta Redes con íconos) + Double Bars */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Restored Network/Brand Pie with embedded social glyphs */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90 lg:col-span-6">
+          <div>
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
+                  Cuota de interacciones
+                </h2>
+                <p className="text-xs text-[#635C72] dark:text-slate-400">
+                  {shareScope === 'networks' ? 'Participación por red social' : 'Participación por marca'}
+                </p>
+                <ChartContextBadges
+                  analytics={analytics}
+                  extra={[shareScope === 'networks' ? 'Por red' : 'Por marca']}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex items-center rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 text-xs font-semibold dark:border-slate-800 dark:bg-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setShareScope('brands')}
+                    className={`rounded-lg px-2.5 py-1 transition ${
+                      shareScope === 'brands'
+                        ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
+                        : 'text-[#635C72] dark:text-slate-400'
+                    }`}
+                  >
+                    Marcas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShareScope('networks')}
+                    className={`rounded-lg px-2.5 py-1 transition ${
+                      shareScope === 'networks'
+                        ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
+                        : 'text-[#635C72] dark:text-slate-400'
+                    }`}
+                  >
+                    Redes
+                  </button>
+                </div>
+
+                <div className="flex items-center rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 dark:border-slate-800 dark:bg-slate-800">
+                  {[
+                    { id: 'pie', label: 'Torta' },
+                    { id: 'donut', label: 'Dona' },
+                    { id: 'bars', label: 'Barras' },
+                    { id: 'tiles', label: 'Cajas' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setShareChartMode(opt.id)}
+                      title={opt.label}
+                      className={`rounded-lg p-1.5 transition ${
+                        shareChartMode === opt.id
+                          ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
+                          : 'text-[#635C72] hover:text-[#292035] dark:text-slate-400'
+                      }`}
+                    >
+                      <ChartModeGlyph type={opt.id} className="h-4 w-4" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {(() => {
+              const items =
+                shareScope === 'networks'
+                  ? (platformMix || []).map((p) => {
+                      const meta = PLATFORM_META[p.platform] || {};
+                      const pct =
+                        kpis.totalEngagement > 0 ? (p.engagement / kpis.totalEngagement) * 100 : 0;
+                      const glyphColor =
+                        p.platform === 'facebook'
+                          ? '#1877F2'
+                          : p.platform === 'instagram'
+                            ? '#E1306C'
+                            : p.platform === 'tiktok'
+                              ? '#0D9488'
+                              : '#475569';
+                      return {
+                        key: p.platform,
+                        platform: p.platform,
+                        label: meta.label || p.platform,
+                        engagement: p.engagement,
+                        posts: p.posts,
+                        pct,
+                        color: meta.color || glyphColor,
+                        glyphColor,
+                      };
+                    })
+                  : brandStats.map((b) => ({
+                      key: b.name,
+                      brandName: b.name,
+                      label: b.short,
+                      engagement: b.engagement,
+                      posts: b.posts,
+                      pct: b.selectionSharePct ?? 0,
+                      color: b.color,
+                      glyphColor: b.color,
+                    }));
+
+              const activeItems = items.filter((i) => i.engagement > 0);
+              if (activeItems.length === 0) {
+                return (
+                  <p className="py-16 text-center text-xs text-[#635C72] dark:text-slate-400">
+                    Sin interacciones registradas para esta selección.
+                  </p>
+                );
+              }
+
+              if (shareChartMode === 'bars') {
+                return (
+                  <div className="space-y-3 py-2">
+                    {items.map((it) => (
+                      <div key={it.key} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="flex items-center gap-2 font-semibold text-[#292035] dark:text-slate-200">
+                            {it.platform ? (
+                              <SocialIcon platform={it.platform} className="h-4 w-4" />
+                            ) : (
+                              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: it.color }} />
+                            )}
+                            {it.label}
+                          </span>
+                          <span className="tabular-nums font-bold text-[#292035] dark:text-white">
+                            {formatExact(it.engagement)} ({it.pct.toFixed(1)}%)
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F7F6FA] dark:bg-slate-800">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${Math.max(it.pct, it.engagement > 0 ? 2 : 0)}%`, backgroundColor: it.color }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+
+              if (shareChartMode === 'tiles') {
+                return (
+                  <div className="grid grid-cols-2 gap-2.5 py-2 sm:grid-cols-3">
+                    {items.map((it) => (
+                      <div
+                        key={it.key}
+                        className="rounded-xl border border-[#E5E0EB] p-3 dark:border-slate-800"
+                        style={{ backgroundColor: `${it.color}12` }}
+                      >
+                        <div className="flex items-center justify-between">
+                          {it.platform ? (
+                            <SocialIcon platform={it.platform} className="h-4 w-4" />
+                          ) : (
+                            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: it.color }} />
+                          )}
+                          <span className="text-xs font-extrabold tabular-nums" style={{ color: it.glyphColor }}>
+                            {it.pct.toFixed(1)}%
+                          </span>
+                        </div>
+                        <p className="mt-2 truncate text-xs font-bold text-[#292035] dark:text-white">{it.label}</p>
+                        <p className="text-[11px] tabular-nums text-[#635C72] dark:text-slate-400">
+                          {formatExact(it.engagement)} inter.
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+
+              const isPie = shareChartMode === 'pie';
+              return (
+                <div>
+                  <div className="h-[240px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={activeItems}
+                          dataKey="engagement"
+                          nameKey="label"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={isPie ? 0 : 54}
+                          outerRadius={98}
+                          paddingAngle={isPie ? 1.5 : 2}
+                          isAnimationActive={false}
+                          labelLine={false}
+                          label={({ cx, cy, midAngle, innerRadius, outerRadius, percent, payload }) => {
+                            if (percent < 0.04) return null;
+                            const rad = Math.PI / 180;
+                            const r = (innerRadius + outerRadius) * (isPie ? 0.56 : 0.5);
+                            const x = cx + r * Math.cos(-midAngle * rad);
+                            const y = cy + r * Math.sin(-midAngle * rad);
+                            if (shareScope === 'networks' && isPie) {
+                              const gColor = payload.glyphColor || payload.color;
+                              return (
+                                <g style={{ pointerEvents: 'none' }}>
+                                  <SocialSvgGlyph
+                                    platform={payload.platform}
+                                    x={x}
+                                    y={y - 10}
+                                    size={18}
+                                    color={gColor}
+                                  />
+                                  <text
+                                    x={x}
+                                    y={y + 12}
+                                    fill={dark ? '#f8fafc' : '#1e293b'}
+                                    textAnchor="middle"
+                                    dominantBaseline="central"
+                                    fontSize={12}
+                                    fontWeight={700}
+                                  >
+                                    {`${Math.round(percent * 100)}%`}
+                                  </text>
+                                </g>
+                              );
+                            }
+                            return (
+                              <text
+                                x={x}
+                                y={y}
+                                fill={shareScope === 'networks' && isPie ? (dark ? '#f8fafc' : '#1e293b') : '#ffffff'}
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fontSize={11}
+                                fontWeight={700}
+                                style={{ pointerEvents: 'none' }}
+                              >
+                                {`${Math.round(percent * 100)}%`}
+                              </text>
+                            );
+                          }}
+                          onClick={(entry) => {
+                            if (entry?.brandName) onSelectBrand([entry.brandName]);
+                          }}
+                          className={shareScope === 'brands' ? 'cursor-pointer' : ''}
+                        >
+                          {activeItems.map((it) => (
+                            <Cell
+                              key={it.key}
+                              fill={it.color}
+                              fillOpacity={shareScope === 'networks' && isPie ? 0.14 : 0.92}
+                              stroke={shareScope === 'networks' && isPie ? it.color : dark ? '#0f172a' : '#ffffff'}
+                              strokeWidth={shareScope === 'networks' && isPie ? 2 : 1.5}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          formatter={(val, name, props) => [
+                            `${formatExact(val)} inter. (${props.payload.pct.toFixed(1)}%)`,
+                            name,
+                          ]}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  {/* Pill chips legend below */}
+                  <div className="mt-2 flex flex-wrap justify-center gap-2">
+                    {items.slice(0, 6).map((it) => (
+                      <div
+                        key={it.key}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E0EB] bg-[#F7F6FA]/70 px-3 py-1 text-xs font-medium text-[#292035] dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200"
+                      >
+                        {it.platform ? (
+                          <SocialIcon platform={it.platform} className="h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: it.color }} />
+                        )}
+                        <span>{it.label}</span>
+                        <strong className="tabular-nums">{it.pct.toFixed(1)}%</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+
         {/* Double Horizontal Bars: Publicaciones e Interacciones */}
         <div className="flex flex-col justify-between rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90 lg:col-span-6">
           <div>
@@ -770,6 +1094,10 @@ export default function OverviewTab({
                 <p className="text-xs text-[#635C72] dark:text-slate-400">
                   Cuota de publicaciones vs. cuota de interacciones (escala 0–100 %, diferencia en pp)
                 </p>
+                <ChartContextBadges
+                  analytics={analytics}
+                  extra={[showProfilesInContrast ? 'Por perfil' : 'Por marca', contrastSortBy === 'pp' ? 'Orden: mayor brecha pp' : 'Orden: cuota']}
+                />
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -866,33 +1194,248 @@ export default function OverviewTab({
           )}
         </div>
 
-        {/* 3 Featured Pieces */}
+      </div>
+
+      {/* Pro Section A: Rendimiento por formato + Top cuentas */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90 lg:col-span-6">
+          <div className="mb-4 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
+                Rendimiento por formato
+              </h2>
+              <p className="text-xs text-[#635C72] dark:text-slate-400">
+                Interacciones promedio por publicación (clic para ver formatos)
+              </p>
+              <ChartContextBadges analytics={analytics} extra={['Muestra de destacadas']} />
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('formats')}
+              title="Ir a Formatos y Temas"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F7F6FA] text-[#682C7C] ring-1 ring-[#E5E0EB] transition hover:bg-purple-50 dark:bg-slate-800 dark:text-teal-300 dark:ring-slate-700"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {topFormats.length === 0 ? (
+            <p className="py-10 text-center text-xs text-[#635C72] dark:text-slate-400">
+              Sin formatos disponibles para este filtro.
+            </p>
+          ) : (
+            <div className="space-y-3.5">
+              {topFormats.map((fmt, idx) => {
+                const label = FORMAT_LABELS[fmt.type] || fmt.type;
+                const avg = Math.round(fmt.avg_engagement || 0);
+                const barW = Math.max(Math.min((avg / maxFormatAvg) * 100, 100), 4);
+                const benchPct = Math.min(((kpis.avgEngagementPerPost || 0) / maxFormatAvg) * 100, 98);
+                return (
+                  <button
+                    key={fmt.type}
+                    type="button"
+                    onClick={() => onNavigateTab('formats')}
+                    className="grid w-full grid-cols-12 items-center gap-3 text-left text-xs transition hover:opacity-85"
+                  >
+                    <span className="col-span-3 truncate font-semibold text-[#292035] dark:text-slate-200">
+                      {label}
+                    </span>
+                    <div className="relative col-span-6 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${barW}%`,
+                          background:
+                            idx === 0
+                              ? 'linear-gradient(90deg, #662B81 0%, #00B4D8 100%)'
+                              : '#94a3b8',
+                        }}
+                      />
+                      {kpis.avgEngagementPerPost > 0 && (
+                        <span
+                          title={`Promedio general: ${formatExact(Math.round(kpis.avgEngagementPerPost))} inter./post`}
+                          className="absolute inset-y-0 w-0.5 bg-amber-400"
+                          style={{ left: `${benchPct}%` }}
+                        />
+                      )}
+                    </div>
+                    <div className="col-span-3 text-right tabular-nums">
+                      <strong className={idx === 0 ? 'text-[#682C7C] dark:text-[#00C2D6]' : 'text-[#292035] dark:text-white'}>
+                        {formatExact(avg)}
+                      </strong>{' '}
+                      <span className="text-[11px] text-[#635C72] dark:text-slate-400">{fmt.count}p</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90 lg:col-span-6">
+          <div className="mb-4 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
+                Top cuentas
+              </h2>
+              <p className="text-xs text-[#635C72] dark:text-slate-400">
+                Por interacciones totales · marca vertical = eficiencia/post · clic para inspeccionar
+              </p>
+              <ChartContextBadges analytics={analytics} extra={['Top 7 activas']} />
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('channels')}
+              title="Ir a Canales y Marcas"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F7F6FA] text-[#682C7C] ring-1 ring-[#E5E0EB] transition hover:bg-purple-50 dark:bg-slate-800 dark:text-teal-300 dark:ring-slate-700"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {topChannels.length === 0 ? (
+            <p className="py-10 text-center text-xs text-[#635C72] dark:text-slate-400">
+              Sin cuentas activas en este filtro.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {topChannels.map((ch) => {
+                const brandColor = BRAND_META[ch.brand]?.color || '#662B81';
+                const volW = Math.max((ch.window.engagement / maxChanEng) * 100, 3);
+                const effPos = Math.min(((ch.window.avgEngPerPost || 0) / maxChanAvg) * 100, 98);
+                return (
+                  <button
+                    key={ch.key}
+                    type="button"
+                    onClick={() => onInspectProfile && onInspectProfile(ch)}
+                    className="grid w-full grid-cols-12 items-center gap-2.5 text-left text-xs transition hover:opacity-85"
+                  >
+                    <span className="col-span-5 flex min-w-0 items-center gap-1.5">
+                      <SocialIcon platform={ch.platform} className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate font-semibold text-[#292035] dark:text-slate-200">
+                        {ch.name}
+                      </span>
+                    </span>
+                    <div className="relative col-span-5 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${volW}%`,
+                          background: `linear-gradient(90deg, ${brandColor}99 0%, ${brandColor} 100%)`,
+                        }}
+                      />
+                      <span
+                        title={`Eficiencia: ${formatExact(Math.round(ch.window.avgEngPerPost || 0))} inter./post`}
+                        className="absolute inset-y-0 w-0.5 bg-[#00C2D6]"
+                        style={{ left: `${effPos}%` }}
+                      />
+                    </div>
+                    <span className="col-span-2 text-right font-bold tabular-nums text-[#292035] dark:text-white">
+                      {formatCompact(ch.window.engagement)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Pro Section B: 4 Compact Highlight Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-[#E5E0EB] bg-white p-4 dark:border-slate-800 dark:bg-slate-900/90">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#662B81] dark:text-purple-300">
+            Formato ganador
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#292035] dark:text-slate-200">
+            {topFormats[0] ? (
+              <>
+                <strong>{FORMAT_LABELS[topFormats[0].type] || topFormats[0].type}</strong> promedia{' '}
+                <strong>{formatExact(Math.round(topFormats[0].avg_engagement || 0))}</strong> inter./post ({topFormats[0].count}p).
+              </>
+            ) : (
+              'Sin formatos con muestra en este filtro.'
+            )}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E5E0EB] bg-white p-4 dark:border-slate-800 dark:bg-slate-900/90">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
+            Líder de impacto
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#292035] dark:text-slate-200">
+            {brandStats[0] ? (
+              <>
+                <strong>{brandStats[0].short}</strong> concentra el{' '}
+                <strong>{brandStats[0].selectionSharePct.toFixed(1)}%</strong> de la selección ({formatCompact(brandStats[0].engagement)}).
+              </>
+            ) : (
+              'Sin marcas activas en este corte.'
+            )}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E5E0EB] bg-white p-4 dark:border-slate-800 dark:bg-slate-900/90">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Mayor crecimiento
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#292035] dark:text-slate-200">
+            {topGrowthChannel ? (
+              <>
+                <strong>{topGrowthChannel.name}</strong> ({PLATFORM_META[topGrowthChannel.platform]?.label}) creció{' '}
+                <strong>{formatPct(topGrowthChannel.window.followersGrowthPct, true)}</strong> (+{formatCompact(topGrowthChannel.window.followersChange)} seg.).
+              </>
+            ) : (
+              'Sin variaciones positivas de seguidores en esta ventana.'
+            )}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('channels')}
+          className="rounded-2xl border border-[#E5E0EB] bg-white p-4 text-left transition hover:border-amber-400/60 dark:border-slate-800 dark:bg-slate-900/90"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            Alerta de actividad
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#292035] dark:text-slate-200">
+            <strong>{inactiveChannelCount}</strong> cuentas sin publicaciones en esta ventana ·{' '}
+            <span className="font-semibold text-[#008991] underline">revisar en canales</span>.
+          </p>
+        </button>
+      </div>
+
+      {/* Pro Section C: Top 4 Posts + Rendimiento por red social & Narrativas que más mueven */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
-                Tres piezas destacadas
+                Publicaciones con mayor impacto
               </h2>
               <p className="text-xs text-[#635C72] dark:text-slate-400">
-                Muestra de destacadas ({filteredPosts.length} piezas en el corte)
+                Top 4 del periodo seleccionado ({filteredPosts.length} posts en muestra)
               </p>
+              <ChartContextBadges analytics={analytics} extra={['Muestra de destacadas']} />
             </div>
             <button
+              type="button"
               onClick={() => onNavigateTab('posts')}
               className="inline-flex items-center gap-1 rounded-lg bg-[#F7F6FA] px-2.5 py-1.5 text-xs font-bold text-[#682C7C] ring-1 ring-[#E5E0EB] hover:bg-purple-50 dark:bg-slate-800 dark:text-teal-300 dark:ring-slate-700"
             >
-              Ver contenidos
+              Explorar {filteredPosts.length} posts
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          {top3Posts.length === 0 ? (
+          {top4Posts.length === 0 ? (
             <p className="py-12 text-center text-xs text-[#635C72] dark:text-slate-400">
               Sin publicaciones destacadas en la selección actual.
             </p>
           ) : (
-            <div className="space-y-3">
-              {top3Posts.map((post, idx) => (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {top4Posts.map((post, idx) => (
                 <a
                   key={post.uid}
                   href={post.permalink}
@@ -922,19 +1465,16 @@ export default function OverviewTab({
                           <SocialIcon platform={post.platform} className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">{post.profile_name}</span>
                         </span>
-                        <span className="shrink-0 text-xs font-bold tabular-nums text-[#682C7C] dark:text-teal-300">
-                          {formatExact(post.engagement)} inter.
-                        </span>
                       </div>
                       <p className="mt-1 line-clamp-2 text-xs text-[#635C72] dark:text-slate-300">
                         {post.caption || 'Publicación sin texto descriptivo.'}
                       </p>
                     </div>
                     <div className="mt-2 flex items-center justify-between text-[11px] text-[#635C72] dark:text-slate-400">
-                      <span>
-                        {formatDateShort(post.date)} · {post.relevance}
+                      <span className="font-bold tabular-nums text-[#682C7C] dark:text-teal-300">
+                        {formatCompact(post.engagement)} inter.
                       </span>
-                      <div className="flex items-center gap-2.5 tabular-nums">
+                      <div className="flex items-center gap-2 tabular-nums">
                         <span className="inline-flex items-center gap-0.5">
                           <MessageCircle className="h-3 w-3" /> {formatCompact(post.comments)}
                         </span>
@@ -953,6 +1493,78 @@ export default function OverviewTab({
               ))}
             </div>
           )}
+        </div>
+
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          {/* Rendimiento por red social */}
+          <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">
+            <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
+              Rendimiento por red social
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {(platformMix || []).map((pm) => {
+                const meta = PLATFORM_META[pm.platform] || {};
+                const share =
+                  kpis.totalEngagement > 0 ? (pm.engagement / kpis.totalEngagement) * 100 : 0;
+                return (
+                  <div
+                    key={pm.platform}
+                    className="rounded-xl border border-[#E5E0EB]/80 bg-[#F7F6FA]/80 p-3 dark:border-slate-800 dark:bg-slate-800/40"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#292035] dark:text-slate-200">
+                        <SocialIcon platform={pm.platform} className="h-3.5 w-3.5" />
+                        {meta.label || pm.platform}
+                      </span>
+                      <span className="text-xs font-bold tabular-nums text-[#635C72] dark:text-slate-400">
+                        {Math.round(share)}%
+                      </span>
+                    </div>
+                    <p className="mt-1.5 font-display text-lg font-extrabold tabular-nums text-[#292035] dark:text-white">
+                      {formatCompact(pm.engagement)}
+                    </p>
+                    <p className="text-[11px] tabular-nums text-[#635C72] dark:text-slate-400">
+                      {formatExact(pm.posts)} posts · {formatCompact(pm.followers)} seg.
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Narrativas que más mueven */}
+          <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-amber-500" />
+                <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
+                  Narrativas que más mueven
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigateTab('formats')}
+                className="text-xs font-bold text-[#682C7C] hover:underline dark:text-teal-300"
+              >
+                Ver detalle
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(narrativeStats || []).slice(0, 6).map((n) => (
+                <button
+                  key={n.name}
+                  type="button"
+                  onClick={() => onNavigateTab('formats')}
+                  className="flex items-center gap-2 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/80 px-3 py-1.5 text-xs transition hover:border-[#682C7C]/50 dark:border-slate-800 dark:bg-slate-800/50"
+                >
+                  <span className="font-semibold text-[#292035] dark:text-slate-200">{n.name}</span>
+                  <span className="rounded-md bg-[#682C7C]/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#682C7C] dark:bg-purple-500/20 dark:text-purple-200">
+                    {formatCompact(n.engagement)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

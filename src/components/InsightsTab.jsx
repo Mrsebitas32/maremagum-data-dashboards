@@ -30,6 +30,7 @@ import { computeDataScienceInsights } from '../utils/dataScience';
 import { formatCompact, formatDateFull, formatDateShort, formatExact } from '../utils/formatters';
 import { SocialIcon } from './SocialIcons';
 import BrandBadge from './BrandBadge';
+import ChartContextBadges from './ChartContextBadges';
 
 const TONE_BORDER = {
   rose: 'border-rose-500/40 bg-rose-50/40 dark:bg-rose-950/20',
@@ -72,7 +73,7 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>Concentración HHI & Gini</span>
+            <span>Concentración de interacciones</span>
             <Gauge className="h-4 w-4 text-rose-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -80,17 +81,17 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               {formatExact(concentration.hhi)}
             </span>
             <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-              Gini {concentration.gini}
+              Desigualdad {concentration.gini}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {concentration.label} · Entropía {concentration.normalizedEntropy}%
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" title="Índice HHI y diversidad basada en entropía normalizada">
+            {concentration.label} · Diversidad {concentration.normalizedEntropy} %
           </p>
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>Asociación OLS (Vol × Prom.)</span>
+            <span>Volumen vs. promedio por post</span>
             <TrendingUp className="h-4 w-4 text-[#0092A4]" />
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -98,17 +99,17 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               r = {regression.pearsonR}
             </span>
             <span className="text-xs font-semibold text-[#0092A4]">
-              R² = {regression.rSquared}%
+              R² = {regression.rSquared} %
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Exploratorio · pendiente β = {regression.slope} (sin causalidad)
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" title="Regresión lineal exploratoria OLS entre canales">
+            Exploratorio (OLS β = {regression.slope}, sin causalidad)
           </p>
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>Picos descriptivos (≥ +2σ)</span>
+            <span>Picos fuera de lo habitual</span>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -121,14 +122,14 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            μ = {formatCompact(spc.mean)} · Umbral empírico +2σ = {formatCompact(spc.ucl2)}
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" title="Media diaria μ y umbral descriptivo +2 desviaciones estándar">
+            Promedio diario {formatCompact(spc.mean)} · Umbral +2σ: {formatCompact(spc.ucl2)}
           </p>
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>Estimación Bayes Empírica</span>
+            <span>Líder ajustado por muestra</span>
             <BrainCircuit className="h-4 w-4 text-[#662B81] dark:text-purple-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
@@ -136,9 +137,9 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               {bayesianChannels[0]?.name || '—'}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" title="Estimación suavizada mediante Bayes Empírico (m = 20)">
             {bayesianChannels[0]
-              ? `Score ajustado: ${formatExact(bayesianChannels[0].ebScore)} (${bayesianChannels[0].posts}p)`
+              ? `Puntaje estimado: ${formatExact(bayesianChannels[0].ebScore)} (${bayesianChannels[0].posts} pub.)`
               : 'Sin muestra suficiente'}
           </p>
         </div>
@@ -153,8 +154,9 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               Lectura Cuantitativa y Notas Metodológicas
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Distingue métricas descriptivas observadas, estimaciones suavizadas (Bayes Empírico) e hipótesis editoriales (sin implicar causalidad)
+              Distingue resultados observados, estimaciones suavizadas (Bayes Empírico) e hipótesis editoriales (sin implicar causalidad)
             </p>
+            <ChartContextBadges analytics={analytics} />
           </div>
         </div>
 
@@ -200,12 +202,13 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-amber-500" />
                 <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                  Detección Descriptiva de Picos (μ + 2σ y Z-Score / MAD)
+                  Estabilidad del Comportamiento Diario
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Puntos ámbar superan μ + 2σ como referencia empírica (series sociales asimétricas, no gaussianas) · clic en día para auditar
+                Los puntos ámbar marcan días atípicos sobre el umbral empírico (+2σ, Z-Score / MAD) · clic en cualquier día para auditar
               </p>
+              <ChartContextBadges analytics={analytics} extra={['Serie diaria']} />
             </div>
           </div>
 
@@ -225,7 +228,7 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
                   tickLine={false}
                   minTickGap={24}
                   label={{
-                    value: 'Fecha (GT)',
+                    value: 'Fecha',
                     position: 'insideBottom',
                     offset: -14,
                     fontSize: 11,
@@ -335,12 +338,13 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-indigo-500" />
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                Asociación Exploratoria OLS: Volumen vs. Promedio/Pub.
+                Relación entre Cantidad de Publicaciones y Promedio por Post
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Pearson r = {regression.pearsonR} · R² = {regression.rSquared}% · descriptivo entre redes heterogéneas (no causal)
+              Exploración OLS (r = {regression.pearsonR} · R² = {regression.rSquared} %) entre cuentas de distintas redes; no implica causalidad
             </p>
+            <ChartContextBadges analytics={analytics} extra={['Solo canales con ≥1 pub.']} />
           </div>
 
           <div className="h-[310px] w-full">
@@ -431,11 +435,12 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
         <div className="rounded-2xl bg-white p-5 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80 lg:col-span-5">
           <div className="mb-4">
             <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-              Momentum Temporal por Marca
+              Ritmo Temporal por Marca (1.ª vs. 2.ª Mitad)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Variación de interacciones: 2ª mitad vs. 1ª mitad del periodo activo
+              Variación de interacciones comparando la segunda mitad frente a la primera mitad del periodo activo
             </p>
+            <ChartContextBadges analytics={analytics} />
           </div>
 
           <div className="space-y-2.5">
@@ -487,11 +492,12 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                Estimación Bayesiana Empírica y Ratios Relativos
+                Ranking de Cuentas Ajustado por Volumen
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Contracción muestral hacia μ₀ (m = 20 pub.); Shares/Likes y Com./Likes varían por plataforma
+                Equilibra el promedio por post con la cantidad de publicaciones (referencia m = 20 pub.) para que cuentas con pocos posts no superen artificialmente a las más constantes
               </p>
+              <ChartContextBadges analytics={analytics} extra={['Solo canales con ≥1 pub.']} />
             </div>
             <ShieldAlert className="h-4 w-4 text-slate-400" />
           </div>
@@ -503,8 +509,8 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
                   <th className="py-2 pr-3 font-semibold">Canal</th>
                   <th className="px-2 py-2 text-right font-semibold">Posts</th>
                   <th className="px-2 py-2 text-right font-semibold">Prom. Bruto</th>
-                  <th className="px-2 py-2 text-right font-semibold text-[#662B81] dark:text-[#00C2D6]">
-                    Score Bayesiano
+                  <th className="px-2 py-2 text-right font-semibold text-[#662B81] dark:text-[#00C2D6]" title="Promedio ajustado mediante Bayes Empírico">
+                    Prom. Ajustado (Bayes)
                   </th>
                   <th className="px-2 py-2 text-right font-semibold">Viralidad</th>
                   <th className="py-2 pl-2 text-right font-semibold">Debate</th>
@@ -544,6 +550,19 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/90 p-3 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+            <p className="font-bold text-slate-800 dark:text-slate-100">
+              ¿Qué hace esta tabla y cómo se lee el Promedio Ajustado (Score Bayesiano)?
+            </p>
+            <p className="mt-1">
+              El <strong>Prom. Bruto</strong> divide interacciones entre posts, lo que puede favorecer a cuentas que publicaron apenas 1 o 2 veces. El{' '}
+              <strong>Prom. Ajustado (Bayes)</strong> combina el rendimiento de la cuenta con el promedio general usando un peso mínimo de 20 posts: si una cuenta publica poco, su puntaje se modera hacia el promedio; si publica con frecuencia, manda su resultado real.
+            </p>
+            <p className="mt-1">
+              <strong>Viralidad</strong> mide compartidos frente a «Me gusta» y <strong>Debate</strong> mide comentarios frente a «Me gusta» (calculados sobre la muestra disponible por red).
+            </p>
           </div>
         </div>
       </div>

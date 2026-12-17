@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -29,6 +31,7 @@ import {
   PLATFORM_META,
 } from '../utils/formatters';
 import BrandBadge from './BrandBadge';
+import ChartContextBadges from './ChartContextBadges';
 import { ChartModeGlyph } from './ChartIcons';
 
 const METRICS = [
@@ -45,10 +48,9 @@ export default function TrendsTab({
   onInspectProfile,
 }) {
   const [metric, setMetric] = useState('engagement');
-  const [granularity, setGranularity] = useState('weekly'); // 'daily' | 'weekly'
+  const [granularity, setGranularity] = useState('daily'); // 'daily' | 'weekly'
   const [valueMode, setValueMode] = useState('volume'); // 'volume' | 'share'
-  const [chartType, setChartType] = useState('columns'); // 'columns' | 'lines'
-  const [showAllLegend, setShowAllLegend] = useState(false);
+  const [chartType, setChartType] = useState('columns'); // 'columns' | 'lines' | 'area'
   const [hiddenSeries, setHiddenSeries] = useState(new Set());
   const [waterfallExpanded, setWaterfallExpanded] = useState(false);
   const [selectedWaterfallBar, setSelectedWaterfallBar] = useState(null);
@@ -94,14 +96,11 @@ export default function TrendsTab({
     }));
   }, [isSingleBrand, analytics, metric]);
 
-  // Prioritize up to 3 lines unless expanded
-  const visibleSeries = useMemo(() => {
-    let list = seriesMetaList.filter((s) => !hiddenSeries.has(s.key) && s.total > 0);
-    if (chartType === 'lines' && !showAllLegend && !isSingleBrand && list.length > 3) {
-      list = list.slice(0, 3);
-    }
-    return list;
-  }, [seriesMetaList, hiddenSeries, chartType, showAllLegend, isSingleBrand]);
+  // Visible active non-zero series (clean horizontal top strip like Pro)
+  const visibleSeries = useMemo(
+    () => seriesMetaList.filter((s) => !hiddenSeries.has(s.key) && s.total > 0),
+    [seriesMetaList, hiddenSeries]
+  );
 
   // Build chartData cleanly (no impressions/reach!)
   const rawSeries = granularity === 'daily' ? analytics.dailySeries : analytics.weeklySeries;
@@ -173,7 +172,7 @@ export default function TrendsTab({
     });
   };
 
-  // Peak day computed strictly on active metric
+  // Peak day & detected spikes computed strictly on active metric (> mean + 1.8*SD)
   const metricPeak = useMemo(() => {
     const best = analytics.dailySeries.reduce(
       (acc, cur) => ((cur[metric] || 0) > (acc?.[metric] ?? 0) ? cur : acc),
@@ -181,6 +180,20 @@ export default function TrendsTab({
     );
     return best && (best[metric] || 0) > 0 ? best : null;
   }, [analytics.dailySeries, metric]);
+
+  const metricSpikes = useMemo(() => {
+    const vals = analytics.dailySeries.map((d) => d[metric] || 0);
+    if (!vals.length) return [];
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const sd = Math.sqrt(vals.reduce((a, v) => a + (v - mean) ** 2, 0) / vals.length);
+    const threshold = mean + 1.8 * sd;
+    const spikes = analytics.dailySeries
+      .filter((d) => (d[metric] || 0) > 0 && (d[metric] || 0) >= threshold)
+      .sort((a, b) => (b[metric] || 0) - (a[metric] || 0))
+      .slice(0, 4);
+    if (spikes.length) return spikes;
+    return metricPeak ? [metricPeak] : [];
+  }, [analytics.dailySeries, metric, metricPeak]);
 
   // Waterfall bars (exact algebraic closure)
   const waterfallData = useMemo(() => {
@@ -268,89 +281,76 @@ export default function TrendsTab({
 
   return (
     <div className="space-y-6">
-      {/* Main Chart Card */}
+      {/* Main Chart Card (Pro Evolución Temporal Style) */}
       <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#E5E0EB] pb-3 dark:border-slate-800">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b border-[#E5E0EB] pb-3 dark:border-slate-800">
           <div>
             <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
-              Tendencias · ¿Qué cambió y qué lo explica?
+              Evolución temporal
             </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-4">
+            <ChartContextBadges
+              analytics={analytics}
+              extra={[
+                `Métrica: ${activeMetric.label}`,
+                granularity === 'weekly' ? 'Semanal' : 'Diaria',
+                chartType === 'columns' && valueMode === 'share' ? 'Cuota 100 %' : null,
+              ]}
+            />
+            <div className="mt-2.5 flex flex-wrap items-center gap-5">
               {METRICS.map((m) => (
                 <button
                   key={m.id}
                   onClick={() => setMetric(m.id)}
                   className={`border-b-2 pb-1 text-xs font-bold transition ${
                     metric === m.id
-                      ? 'border-[#682C7C] text-[#682C7C] dark:border-teal-400 dark:text-teal-300'
+                      ? 'border-[#008991] text-[#292035] dark:border-teal-400 dark:text-white'
                       : 'border-transparent text-[#635C72] hover:text-[#292035] dark:text-slate-400'
                   }`}
                 >
-                  {m.label}
+                  {m.id === 'video_views' ? 'Vistas de video' : m.label}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Volume | Quota */}
-            {chartType === 'columns' && (
-              <div className="flex rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 text-xs font-semibold dark:border-slate-800 dark:bg-slate-800">
-                <button
-                  onClick={() => setValueMode('volume')}
-                  className={`rounded-md px-2.5 py-1 transition ${
-                    valueMode === 'volume'
-                      ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
-                      : 'text-[#635C72] dark:text-slate-400'
-                  }`}
-                >
-                  Volumen
-                </button>
-                <button
-                  onClick={() => setValueMode('share')}
-                  className={`rounded-md px-2.5 py-1 transition ${
-                    valueMode === 'share'
-                      ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
-                      : 'text-[#635C72] dark:text-slate-400'
-                  }`}
-                >
-                  Cuota (100 %)
-                </button>
-              </div>
-            )}
-
-            {/* Granularity */}
-            <div className="flex rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 text-xs font-semibold dark:border-slate-800 dark:bg-slate-800">
+            {/* Día | Sem */}
+            <div className="flex rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 text-xs font-bold dark:border-slate-800 dark:bg-slate-800">
               <button
+                type="button"
                 onClick={() => setGranularity('daily')}
-                className={`rounded-md px-2.5 py-1 transition ${
+                className={`rounded-lg px-2.5 py-1 transition ${
                   granularity === 'daily'
-                    ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
+                    ? 'bg-white text-[#292035] shadow-xs dark:bg-slate-700 dark:text-white'
                     : 'text-[#635C72] dark:text-slate-400'
                 }`}
               >
-                Diario
+                Día
               </button>
               <button
+                type="button"
                 onClick={() => setGranularity('weekly')}
-                className={`rounded-md px-2.5 py-1 transition ${
+                className={`rounded-lg px-2.5 py-1 transition ${
                   granularity === 'weekly'
-                    ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
+                    ? 'bg-white text-[#292035] shadow-xs dark:bg-slate-700 dark:text-white'
                     : 'text-[#635C72] dark:text-slate-400'
                 }`}
               >
-                Semanal
+                Sem
               </button>
             </div>
 
-            {/* Chart Type Icons */}
-            <div className="flex items-center gap-0.5 rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 dark:border-slate-800 dark:bg-slate-800">
+            {/* Pro Mode Selector: Barras | Área | Cuota 100% | Líneas */}
+            <div className="flex items-center gap-0.5 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 dark:border-slate-800 dark:bg-slate-800">
               <button
                 type="button"
-                title="Columnas apiladas"
-                onClick={() => setChartType('columns')}
-                className={`flex h-7 w-7 items-center justify-center rounded-md ${
-                  chartType === 'columns'
+                title="Columnas apiladas (Volumen)"
+                onClick={() => {
+                  setChartType('columns');
+                  setValueMode('volume');
+                }}
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                  chartType === 'columns' && valueMode === 'volume'
                     ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-teal-300'
                     : 'text-[#635C72] dark:text-slate-400'
                 }`}
@@ -359,9 +359,39 @@ export default function TrendsTab({
               </button>
               <button
                 type="button"
-                title="Curva de líneas"
+                title="Área apilada"
+                onClick={() => {
+                  setChartType('area');
+                  setValueMode('volume');
+                }}
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                  chartType === 'area'
+                    ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-teal-300'
+                    : 'text-[#635C72] dark:text-slate-400'
+                }`}
+              >
+                <ChartModeGlyph type="stacked" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                title="Columnas al 100% (Cuota)"
+                onClick={() => {
+                  setChartType('columns');
+                  setValueMode('share');
+                }}
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                  chartType === 'columns' && valueMode === 'share'
+                    ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-teal-300'
+                    : 'text-[#635C72] dark:text-slate-400'
+                }`}
+              >
+                <ChartModeGlyph type="share" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                title="Curvas por marca o canal"
                 onClick={() => setChartType('lines')}
-                className={`flex h-7 w-7 items-center justify-center rounded-md ${
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
                   chartType === 'lines'
                     ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-teal-300'
                     : 'text-[#635C72] dark:text-slate-400'
@@ -383,46 +413,55 @@ export default function TrendsTab({
           </div>
         )}
 
-        {/* Top Horizontal Legend */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F6FA] px-3 py-2 dark:bg-slate-800/50">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            {seriesMetaList
-              .filter((s) => s.total > 0)
-              .map((s, idx) => {
-                const hidden = hiddenSeries.has(s.key) || (chartType === 'lines' && !showAllLegend && !isSingleBrand && idx >= 3);
-                return (
-                  <button
-                    key={s.key}
-                    type="button"
-                    onClick={() => {
-                      if (chartType === 'lines' && !showAllLegend && !isSingleBrand && idx >= 3) {
-                        setShowAllLegend(true);
-                      } else {
-                        toggleSeries(s.key);
-                      }
-                    }}
-                    className={`inline-flex items-center gap-1.5 text-xs transition ${
-                      hidden ? 'opacity-40 hover:opacity-80' : ''
-                    }`}
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
-                    {s.avatarUrl && <BrandBadge brand={s.key} avatarUrl={s.avatarUrl} size="xs" />}
-                    <span className="font-semibold text-[#292035] dark:text-slate-200">{s.label}</span>
-                    <span className="tabular-nums font-bold text-[#635C72] dark:text-slate-400">
-                      {formatCompact(s.total)}
-                    </span>
-                  </button>
-                );
-              })}
-          </div>
-          {!isSingleBrand && chartType === 'lines' && seriesMetaList.filter((s) => s.total > 0).length > 3 && (
-            <button
-              onClick={() => setShowAllLegend((v) => !v)}
-              className="text-xs font-bold text-[#008991] hover:underline"
-            >
-              {showAllLegend ? 'Priorizar Top 3' : 'Mostrar todas en líneas'}
-            </button>
-          )}
+        {/* Single Horizontal Top Legend Pill Strip (hide <1% rows to keep clean 1-line layout) */}
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-[#E5E0EB]/70 bg-[#F7F6FA]/75 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+          {(() => {
+            const nonZero = seriesMetaList.filter((s) => s.total > 0);
+            const sumAllMetric = nonZero.reduce((acc, s) => acc + s.total, 0);
+            const legendItems =
+              nonZero.length > 1
+                ? nonZero.filter((s) => {
+                    const pct =
+                      metric === 'engagement'
+                        ? s.sharePct || 0
+                        : sumAllMetric > 0
+                          ? (s.total / sumAllMetric) * 100
+                          : 0;
+                    return Math.round(pct) >= 1;
+                  })
+                : nonZero;
+            const visibleLegend = legendItems.length ? legendItems : nonZero;
+            return visibleLegend.map((s) => {
+              const hidden = hiddenSeries.has(s.key);
+              const pct = Math.round(
+                metric === 'engagement'
+                  ? s.sharePct || 0
+                  : sumAllMetric > 0
+                    ? (s.total / sumAllMetric) * 100
+                    : 0
+              );
+              return (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => toggleSeries(s.key)}
+                  className={`inline-flex items-center gap-1.5 text-xs transition ${
+                    hidden ? 'opacity-35 hover:opacity-75' : 'hover:opacity-85'
+                  }`}
+                >
+                  <span className="h-1 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+                  {s.avatarUrl && <BrandBadge brand={s.key} avatarUrl={s.avatarUrl} size="xs" />}
+                  <span className="font-semibold text-[#292035] dark:text-slate-200">{s.label}</span>
+                  <span className="font-extrabold tabular-nums text-[#292035] dark:text-white">
+                    {formatCompact(s.total)}
+                  </span>
+                  <span className="text-[11px] tabular-nums text-[#635C72] dark:text-slate-400">
+                    {pct}%
+                  </span>
+                </button>
+              );
+            });
+          })()}
         </div>
 
         {/* Main Time Series Chart */}
@@ -431,7 +470,7 @@ export default function TrendsTab({
             {chartType === 'lines' ? (
               <LineChart
                 data={chartData}
-                margin={{ top: 12, right: 16, left: 4, bottom: 32 }}
+                margin={{ top: 12, right: 16, left: 10, bottom: 26 }}
                 onClick={(s) => s?.activeLabel && granularity === 'daily' && onInspectDay(s.activeLabel)}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -442,13 +481,31 @@ export default function TrendsTab({
                   axisLine={false}
                   tickLine={false}
                   minTickGap={22}
+                  label={{
+                    value: 'Fecha',
+                    position: 'insideBottom',
+                    offset: -16,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fill: axisColor,
+                  }}
                 />
                 <YAxis
                   tickFormatter={(v) => formatCompact(v)}
                   tick={{ fontSize: 11, fill: axisColor }}
                   axisLine={false}
                   tickLine={false}
-                  width={56}
+                  width={58}
+                  label={{
+                    value: activeMetric.label,
+                    angle: -90,
+                    position: 'insideLeft',
+                    offset: 0,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fill: axisColor,
+                    style: { textAnchor: 'middle' },
+                  }}
                 />
                 <Tooltip
                   content={({ active, payload }) => {
@@ -462,16 +519,19 @@ export default function TrendsTab({
                             : formatDateFull(row.date)}
                         </p>
                         <div className="mt-1.5 space-y-1">
-                          {payload.map((p) => (
-                            <div key={p.dataKey} className="flex justify-between gap-4">
-                              <span style={{ color: p.color }} className="font-semibold">
-                                {p.name}
-                              </span>
-                              <span className="font-bold tabular-nums text-[#292035] dark:text-white">
-                                {formatExact(row[`raw_${p.dataKey}`])} {activeMetric.unit}
-                              </span>
-                            </div>
-                          ))}
+                          {payload
+                            .filter((p) => (row[`raw_${p.dataKey}`] || 0) > 0)
+                            .sort((a, b) => (row[`raw_${b.dataKey}`] || 0) - (row[`raw_${a.dataKey}`] || 0))
+                            .map((p) => (
+                              <div key={p.dataKey} className="flex justify-between gap-4">
+                                <span style={{ color: p.color }} className="font-semibold">
+                                  {p.name}
+                                </span>
+                                <span className="font-bold tabular-nums text-[#292035] dark:text-white">
+                                  {formatExact(row[`raw_${p.dataKey}`])} {activeMetric.unit}
+                                </span>
+                              </div>
+                            ))}
                         </div>
                       </div>
                     );
@@ -484,17 +544,100 @@ export default function TrendsTab({
                     dataKey={s.key}
                     name={s.label}
                     stroke={s.color}
-                    strokeWidth={2.3}
+                    strokeWidth={2.2}
                     dot={false}
                     isAnimationActive={false}
                     activeDot={{ r: 4 }}
                   />
                 ))}
               </LineChart>
+            ) : chartType === 'area' ? (
+              <AreaChart
+                data={chartData}
+                margin={{ top: 12, right: 16, left: 10, bottom: 26 }}
+                onClick={(s) => s?.activeLabel && granularity === 'daily' && onInspectDay(s.activeLabel)}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                <XAxis
+                  dataKey={granularity === 'weekly' ? 'rangeLabel' : 'date'}
+                  tickFormatter={(v) => (granularity === 'daily' ? formatDateShort(v) : v)}
+                  tick={{ fontSize: 11, fill: axisColor }}
+                  axisLine={false}
+                  tickLine={false}
+                  minTickGap={22}
+                  label={{
+                    value: 'Fecha',
+                    position: 'insideBottom',
+                    offset: -16,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fill: axisColor,
+                  }}
+                />
+                <YAxis
+                  tickFormatter={(v) => formatCompact(v)}
+                  tick={{ fontSize: 11, fill: axisColor }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={58}
+                  label={{
+                    value: activeMetric.label,
+                    angle: -90,
+                    position: 'insideLeft',
+                    offset: 0,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fill: axisColor,
+                    style: { textAnchor: 'middle' },
+                  }}
+                />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const row = payload[0].payload;
+                    return (
+                      <div className="rounded-xl border border-[#E5E0EB] bg-white p-3 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                        <p className="font-bold text-[#292035] dark:text-white">
+                          {granularity === 'weekly' ? `Semana ${row.rangeLabel}` : formatDateFull(row.date)}
+                        </p>
+                        <div className="mt-1.5 space-y-1">
+                          {payload
+                            .filter((p) => (row[`raw_${p.dataKey}`] || 0) > 0)
+                            .sort((a, b) => (row[`raw_${b.dataKey}`] || 0) - (row[`raw_${a.dataKey}`] || 0))
+                            .map((p) => (
+                              <div key={p.dataKey} className="flex justify-between gap-4">
+                                <span style={{ color: p.color }} className="font-semibold">
+                                  {p.name}
+                                </span>
+                                <span className="font-bold tabular-nums text-[#292035] dark:text-white">
+                                  {formatExact(row[`raw_${p.dataKey}`])} {activeMetric.unit}
+                                </span>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                {visibleSeries.map((s) => (
+                  <Area
+                    key={s.key}
+                    type="monotone"
+                    dataKey={s.key}
+                    name={s.label}
+                    stackId="evArea"
+                    stroke={s.color}
+                    fill={s.color}
+                    fillOpacity={0.28}
+                    strokeWidth={1.8}
+                    isAnimationActive={false}
+                  />
+                ))}
+              </AreaChart>
             ) : (
               <BarChart
                 data={chartData}
-                margin={{ top: 12, right: 16, left: 4, bottom: 32 }}
+                margin={{ top: 12, right: 16, left: 10, bottom: 26 }}
                 onClick={(s) => s?.activePayload?.[0]?.payload?.date && granularity === 'daily' && onInspectDay(s.activePayload[0].payload.date)}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -505,6 +648,14 @@ export default function TrendsTab({
                   axisLine={false}
                   tickLine={false}
                   minTickGap={22}
+                  label={{
+                    value: 'Fecha',
+                    position: 'insideBottom',
+                    offset: -16,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fill: axisColor,
+                  }}
                 />
                 <YAxis
                   domain={valueMode === 'share' ? [0, 100] : ['auto', 'auto']}
@@ -512,7 +663,17 @@ export default function TrendsTab({
                   tick={{ fontSize: 11, fill: axisColor }}
                   axisLine={false}
                   tickLine={false}
-                  width={56}
+                  width={58}
+                  label={{
+                    value: valueMode === 'share' ? 'Cuota (%)' : activeMetric.label,
+                    angle: -90,
+                    position: 'insideLeft',
+                    offset: 0,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fill: axisColor,
+                    style: { textAnchor: 'middle' },
+                  }}
                 />
                 <Tooltip
                   content={({ active, payload }) => {
@@ -563,18 +724,27 @@ export default function TrendsTab({
           </ResponsiveContainer>
         </div>
 
-        {/* Incomplete weeks note + Metric-aware Peak Indicator */}
+        {/* Detected Peaks Pills + Incomplete weeks note */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0EB] pt-3 text-xs dark:border-slate-800">
           <div className="flex flex-wrap items-center gap-2">
-            {metricPeak ? (
-              <button
-                onClick={() => onInspectDay(metricPeak.date)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F2BB39]/20 px-3 py-1 font-bold text-[#292035] hover:bg-[#F2BB39]/35 dark:text-amber-300"
-              >
-                <Flame className="h-3.5 w-3.5 text-[#682C7C] dark:text-amber-400" />
-                Pico de {activeMetric.label.toLowerCase()}: {formatDateShort(metricPeak.date)} ·{' '}
-                {formatExact(metricPeak[metric])} {activeMetric.unit}
-              </button>
+            <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
+              <Flame className="h-3.5 w-3.5" />
+              Picos detectados:
+            </span>
+            {metricSpikes.length > 0 ? (
+              metricSpikes.map((sp) => (
+                <button
+                  key={sp.date}
+                  type="button"
+                  onClick={() => onInspectDay(sp.date)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F2BB39]/20 px-3 py-1 font-bold text-[#292035] transition hover:bg-[#F2BB39]/35 dark:text-amber-300"
+                >
+                  <span>{formatDateShort(sp.date)}</span>
+                  <span className="font-extrabold tabular-nums text-[#682C7C] dark:text-amber-200">
+                    {formatCompact(sp[metric])}
+                  </span>
+                </button>
+              ))
             ) : (
               <span className="text-[#635C72] dark:text-slate-400">
                 Sin días con actividad en esta métrica.
@@ -601,6 +771,10 @@ export default function TrendsTab({
                 ? `Comparación: ${waterfallData.wf.currLabel} frente a ${waterfallData.wf.prevLabel} · clic en cualquier barra para ver cuentas`
                 : 'Sin histórico comparable suficiente para construir la cascada de este corte.'}
             </p>
+            <ChartContextBadges
+              analytics={analytics}
+              extra={[waterfallExpanded ? '9 marcas desglosadas' : 'Siero, Municipalidad y Otras']}
+            />
           </div>
           {waterfallData && (
             <button
@@ -777,6 +951,153 @@ export default function TrendsTab({
           </div>
         )}
       </div>
+
+      {/* Improved Calendario de Intensidad (Weekly Matrix Lun-Dom + Top 3 Days + Simple Conclusion) */}
+      {(() => {
+        const calDays = analytics.dailySeries.slice(-Math.min(analytics.dailySeries.length, 91));
+        const maxCalVal = Math.max(...calDays.map((d) => d[metric] || 0), 1);
+        const activeDaysCount = calDays.filter((d) => (d[metric] || 0) > 0).length;
+        const top3Days = [...calDays]
+          .filter((d) => (d[metric] || 0) > 0)
+          .sort((a, b) => (b[metric] || 0) - (a[metric] || 0))
+          .slice(0, 3);
+
+        // Build Lun..Dom padded weeks
+        const weeks = [];
+        if (calDays.length > 0) {
+          const firstDow = (new Date(`${calDays[0].date}T00:00:00Z`).getUTCDay() + 6) % 7; // Lun=0..Dom=6
+          let currentWeek = Array(firstDow).fill(null);
+          for (const day of calDays) {
+            currentWeek.push(day);
+            if (currentWeek.length === 7) {
+              weeks.push(currentWeek);
+              currentWeek = [];
+            }
+          }
+          if (currentWeek.length > 0) {
+            while (currentWeek.length < 7) currentWeek.push(null);
+            weeks.push(currentWeek);
+          }
+        }
+
+        return (
+          <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-[#682C7C] dark:text-teal-300" />
+                  <h3 className="font-display text-lg font-bold text-[#292035] dark:text-white">
+                    Calendario de intensidad ({calDays.length} días)
+                  </h3>
+                </div>
+                <p className="text-xs text-[#635C72] dark:text-slate-400">
+                  Organizado por semanas reales (Lun a Dom) · clic en cualquier fecha para abrir el detalle de publicaciones del día
+                </p>
+                <ChartContextBadges
+                  analytics={analytics}
+                  extra={[`Métrica: ${activeMetric.label}`, calDays.length < analytics.dailySeries.length ? `Últimos ${calDays.length} días` : null]}
+                />
+              </div>
+
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-[#635C72] dark:text-slate-400">
+                <span>Menor</span>
+                <span className="h-3.5 w-3.5 rounded bg-[#F7F6FA] ring-1 ring-[#E5E0EB] dark:bg-slate-800" />
+                <span className="h-3.5 w-3.5 rounded bg-[#682C7C]/25" />
+                <span className="h-3.5 w-3.5 rounded bg-[#682C7C]/60" />
+                <span className="h-3.5 w-3.5 rounded bg-[#682C7C]" />
+                <span>Pico</span>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <div className="min-w-[460px]">
+                <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-[#635C72] dark:text-slate-400">
+                  {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => (
+                    <div key={d}>{d}</div>
+                  ))}
+                </div>
+                <div className="space-y-1.5">
+                  {weeks.map((wk, wIdx) => (
+                    <div key={wIdx} className="grid grid-cols-7 gap-1.5">
+                      {wk.map((d, dIdx) => {
+                        if (!d) {
+                          return <div key={`empty-${wIdx}-${dIdx}`} className="h-11 rounded-xl" />;
+                        }
+                        const val = d[metric] || 0;
+                        const ratio = val > 0 ? Math.sqrt(val / maxCalVal) : 0;
+                        const isTopPeak = top3Days[0]?.date === d.date && val > 0;
+                        const dayNum = d.date.slice(8, 10);
+                        const isFirstOfMonth = dayNum === '01' || (wIdx === 0 && dIdx === wk.findIndex(Boolean));
+                        const shortLabel = isFirstOfMonth ? formatDateShort(d.date) : Number(dayNum);
+
+                        return (
+                          <button
+                            key={d.date}
+                            type="button"
+                            onClick={() => onInspectDay(d.date)}
+                            title={`${formatDateFull(d.date)}: ${formatExact(val)} ${activeMetric.unit} (${d.posts} pub.)`}
+                            className={`flex h-11 flex-col items-center justify-between rounded-xl px-1.5 py-1 text-center transition hover:ring-2 hover:ring-[#008991] ${
+                              isTopPeak ? 'ring-2 ring-[#F2BB39]' : 'ring-1 ring-[#E5E0EB]/70 dark:ring-slate-800'
+                            }`}
+                            style={{
+                              backgroundColor:
+                                val === 0
+                                  ? dark
+                                    ? 'rgba(30,41,59,0.5)'
+                                    : '#F7F6FA'
+                                  : `rgba(104, 44, 124, ${(0.14 + ratio * 0.86).toFixed(2)})`,
+                              color:
+                                val > 0 && ratio > 0.45
+                                  ? '#ffffff'
+                                  : dark
+                                    ? '#e2e8f0'
+                                    : '#292035',
+                            }}
+                          >
+                            <span className="text-[10px] font-bold leading-none opacity-85">
+                              {shortLabel}
+                            </span>
+                            <span className="text-[11px] font-extrabold leading-none tabular-nums">
+                              {val > 0 ? formatCompact(val) : '—'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {top3Days.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-bold text-[#635C72] dark:text-slate-400">Días más fuertes:</span>
+                {top3Days.map((td, idx) => (
+                  <button
+                    key={td.date}
+                    type="button"
+                    onClick={() => onInspectDay(td.date)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#F7F6FA] px-2.5 py-1 font-semibold text-[#292035] ring-1 ring-[#E5E0EB] hover:border-[#682C7C] dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
+                  >
+                    <span className="text-[#682C7C] dark:text-[#F2BB39]">#{idx + 1}</span>
+                    <span>{formatDateShort(td.date)}</span>
+                    <span className="tabular-nums font-bold text-[#008991]">
+                      ({formatExact(td[metric])} {activeMetric.unit})
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-3 rounded-xl bg-[#F7F6FA] px-3.5 py-2.5 text-xs text-[#292035] dark:bg-slate-800/60 dark:text-slate-200">
+              <strong>Conclusión:</strong>{' '}
+              {top3Days[0]
+                ? `${activeDaysCount} de ${calDays.length} días registraron ${activeMetric.label.toLowerCase()}; el día más alto fue ${formatDateFull(top3Days[0].date)} con ${formatExact(top3Days[0][metric])} ${activeMetric.unit}.`
+                : `No se registraron ${activeMetric.label.toLowerCase()} en los días mostrados.`}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Collapsible Data Table + CSV Export */}
       <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">

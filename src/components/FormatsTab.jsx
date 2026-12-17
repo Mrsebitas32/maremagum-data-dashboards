@@ -1,369 +1,756 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Scatter,
+  ScatterChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+  ZAxis,
+} from 'recharts';
+import {
   ArrowUpRight,
-  CheckCircle2,
-  Heart,
-  Info,
+  Flame,
+  HeartHandshake,
   Layers,
-  MessageCircle,
-  Share2,
+  Orbit,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 import {
-  BRAND_META,
+  FORMAT_LABELS,
   formatCompact,
   formatExact,
-  formatSharePct,
-  FORMAT_FAMILY,
-  FORMAT_LABELS,
   PLATFORM_META,
-  RELEVANCE_OPTIONS,
 } from '../utils/formatters';
-import { computeMedian } from '../utils/analytics';
 import { SocialIcon } from './SocialIcons';
+import BrandBadge from './BrandBadge';
+import { ChartModeGlyph } from './ChartIcons';
 
-const NARRATIVE_CHOICES = [
-  'Obras e infraestructura',
-  'Cultura, cercanía y comunidad',
-  'Seguridad y sucesos',
-  'Movilidad y transporte',
-  'Imagen personal y fandom',
-  'Gestión pública y política',
-  'Otros temas',
-];
+const FORMAT_COLORS = ['#662B81', '#0092A4', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6', '#10b981'];
+const NARRATIVE_COLORS = ['#6366f1', '#14b8a6', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6', '#f43f5e'];
 
 export default function FormatsTab({
   analytics,
+  dark = false,
+  onSelectNarrative,
   onSelectTopicAndFormat,
-  onUpdatePostOverride,
 }) {
   const {
-    filteredPosts,
-    editorialPieces,
-    narrativeStats,
-    sampleCoveragePct,
+    formatStats: rawFormatStats = [],
+    formatSourceIsFull,
+    narrativeStats = [],
+    filteredPosts = [],
+    brandStats = [],
     kpis,
-    totalSampleEngagement,
   } = analytics;
 
-  const [heatMetric, setHeatMetric] = useState('count'); // 'count' | 'share' | 'median'
-  const [splitByPlatform, setSplitByPlatform] = useState('ALL');
-  const [inspectedCell, setInspectedCell] = useState(null); // { topic, format }
+  const handleOpenNarrative = (name) => {
+    if (onSelectNarrative) onSelectNarrative(name);
+    else if (onSelectTopicAndFormat) onSelectTopicAndFormat(name, 'ALL');
+  };
 
-  // Posts filtered by optional network split inside Heatmap/Composition
-  const activeSamplePosts = useMemo(
+  const formatStats = useMemo(
     () =>
-      splitByPlatform === 'ALL'
-        ? filteredPosts
-        : filteredPosts.filter((p) => p.platform === splitByPlatform),
-    [filteredPosts, splitByPlatform]
+      rawFormatStats.map((f) => ({
+        ...f,
+        label: f.label || FORMAT_LABELS[f.type] || f.type,
+      })),
+    [rawFormatStats]
   );
 
-  // 1. Cleveland Dot Plot scales (Median vs Mean per Topic)
-  const maxDotScale = useMemo(
-    () =>
-      Math.max(
-        ...narrativeStats.flatMap((n) => [n.median || 0, n.avgEngagement || 0]),
-        1
-      ) * 1.08,
+  const [formatView, setFormatView] = useState('bars'); // 'bars' | 'bubble'
+  const [narrMatrixMetric, setNarrMatrixMetric] = useState('engagement'); // 'engagement' | 'count'
+
+  const axisColor = dark ? '#64748b' : '#94a3b8';
+  const axisLabelColor = dark ? '#cbd5e1' : '#334155';
+  const gridColor = dark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(148, 163, 184, 0.16)';
+
+  const maxNarrEng = Math.max(...narrativeStats.map((n) => n.engagement), 1);
+
+  const topEfficiencyFormat = formatStats[0];
+  const highestVolumeFormat = useMemo(
+    () => [...formatStats].sort((a, b) => b.count - a.count)[0],
+    [formatStats]
+  );
+  const highestResonanceNarrative = useMemo(
+    () => [...narrativeStats].sort((a, b) => (b.avgEngagement || 0) - (a.avgEngagement || 0))[0],
     [narrativeStats]
   );
 
-  // 2. Heatmap Topic x Format
-  const heatmap = useMemo(() => {
-    const formatTypes = Array.from(
-      new Set(activeSamplePosts.map((p) => p.type).filter(Boolean))
-    );
-    const totalSampleEngNet = activeSamplePosts.reduce((s, p) => s + (p.engagement || 0), 0);
-    let maxVal = 1;
-
-    const rows = narrativeStats.map((n) => {
-      const cells = {};
-      for (const fmt of formatTypes) {
-        const matches = activeSamplePosts.filter((p) => p.narrative === n.name && p.type === fmt);
-        const count = matches.length;
-        const eng = matches.reduce((s, p) => s + (p.engagement || 0), 0);
-        const share = totalSampleEngNet > 0 ? (eng / totalSampleEngNet) * 100 : 0;
-        const median = count > 0 ? computeMedian(matches.map((p) => p.engagement || 0)) : null;
-        const val =
-          heatMetric === 'count'
-            ? count
-            : heatMetric === 'share'
-              ? share
-              : median || 0;
-        if (val > maxVal) maxVal = val;
-        cells[fmt] = { count, eng, share, median, val, matches };
+  // Anatomy of engagement per format (Likes vs Comments vs Shares 100% stacked)
+  const formatAnatomy = useMemo(() => {
+    const agg = new Map();
+    for (const post of filteredPosts) {
+      const key = post.type || 'post';
+      const label = FORMAT_LABELS[key] || key;
+      if (!agg.has(key)) {
+        agg.set(key, { type: key, label, likes: 0, comments: 0, shares: 0, count: 0 });
       }
-      return { topic: n.name, count: n.count, cells };
-    });
-
-    return { formatTypes, rows, maxVal };
-  }, [activeSamplePosts, narrativeStats, heatMetric]);
-
-  // 3. Thematic Mismatch & Review Queue
-  const reviewQueue = useMemo(() => {
-    const mismatches = editorialPieces.filter((pc) => pc.hasNarrativeMismatch);
-    const pendingOrExternal = filteredPosts.filter(
-      (p) => p.relevance === 'Por revisar' || p.relevance === 'Otro asunto'
-    );
-    return { mismatches, pendingOrExternal: pendingOrExternal.slice(0, 8) };
-  }, [editorialPieces, filteredPosts]);
-
-  // 4. Response Composition per 10 publications (by Format, NOT forced to 100%)
-  const responseComposition = useMemo(() => {
-    const groups = new Map();
-    for (const p of activeSamplePosts) {
-      const fmt = p.type || 'post';
-      if (!groups.has(fmt)) groups.set(fmt, []);
-      groups.get(fmt).push(p);
+      const row = agg.get(key);
+      row.likes += post.likes || 0;
+      row.comments += post.comments || 0;
+      row.shares += post.shares || 0;
+      row.count += 1;
     }
-
-    return Array.from(groups.entries())
-      .map(([fmt, list]) => {
-        const n = list.length;
-        const likesList = list.filter((p) => p.likes !== null && p.likes !== undefined);
-        const commList = list.filter((p) => p.comments !== null && p.comments !== undefined);
-        const shareList = list.filter((p) => p.shares !== null && p.shares !== undefined);
-
-        const likesPer10 = likesList.length
-          ? (likesList.reduce((s, p) => s + p.likes, 0) / likesList.length) * 10
-          : null;
-        const commPer10 = commList.length
-          ? (commList.reduce((s, p) => s + p.comments, 0) / commList.length) * 10
-          : null;
-        const sharePer10 = shareList.length
-          ? (shareList.reduce((s, p) => s + p.shares, 0) / shareList.length) * 10
-          : null;
-
+    return Array.from(agg.values())
+      .map((r) => {
+        const sum = r.likes + r.comments + r.shares;
         return {
-          type: fmt,
-          label: FORMAT_LABELS[fmt] || fmt,
-          family: FORMAT_FAMILY[fmt] || 'Otros',
-          count: n,
-          likesPer10,
-          commPer10,
-          sharePer10,
-          likesCov: n > 0 ? (likesList.length / n) * 100 : 0,
-          commCov: n > 0 ? (commList.length / n) * 100 : 0,
-          shareCov: n > 0 ? (shareList.length / n) * 100 : 0,
+          ...r,
+          sum,
+          likesPct: sum > 0 ? Number(((r.likes / sum) * 100).toFixed(1)) : 0,
+          commentsPct: sum > 0 ? Number(((r.comments / sum) * 100).toFixed(1)) : 0,
+          sharesPct: sum > 0 ? Number(((r.shares / sum) * 100).toFixed(1)) : 0,
         };
       })
-      .sort((a, b) => (b.likesPer10 || 0) - (a.likesPer10 || 0));
-  }, [activeSamplePosts]);
+      .filter((r) => r.sum > 0)
+      .sort((a, b) => b.sharesPct - a.sharesPct)
+      .slice(0, 7);
+  }, [filteredPosts]);
 
-  const inspectedPosts = useMemo(() => {
-    if (!inspectedCell) return [];
-    return activeSamplePosts.filter(
-      (p) => p.narrative === inspectedCell.topic && p.type === inspectedCell.format
-    );
-  }, [inspectedCell, activeSamplePosts]);
+  // Temas y Narrativas por Marca: Active Brands x Top Narratives
+  const thematicMatrix = useMemo(() => {
+    const topNarrs = narrativeStats.slice(0, 6);
+    const activeBrands = brandStats.filter((b) => b.engagement > 0);
+    let maxVal = 1;
+    const rows = activeBrands.map((b) => {
+      const cells = {};
+      for (const n of topNarrs) {
+        const matches = filteredPosts.filter((p) => p.brand === b.name && p.narrative === n.name);
+        const eng = matches.reduce((s, p) => s + (p.engagement || 0), 0);
+        const cnt = matches.length;
+        const val = narrMatrixMetric === 'engagement' ? eng : cnt;
+        if (val > maxVal) maxVal = val;
+        cells[n.name] = { eng, cnt, val };
+      }
+      return { brand: b, cells };
+    });
+    return { narrs: topNarrs, rows, maxVal };
+  }, [narrativeStats, brandStats, filteredPosts, narrMatrixMetric]);
 
   return (
     <div className="space-y-6">
-      {/* Dynamic Coverage Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#008991]/35 bg-teal-50/75 px-4 py-3 text-xs text-[#292035] dark:border-teal-800 dark:bg-teal-950/30 dark:text-teal-100">
-        <div className="flex items-start gap-2.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#008991]" />
-          <div>
-            <strong>Cobertura del análisis temático y de formatos:</strong>{' '}
-            <strong className="tabular-nums">{formatExact(filteredPosts.length)}</strong> publicaciones destacadas frente a{' '}
-            <strong className="tabular-nums">{formatExact(kpis.totalPosts)}</strong> registradas (
-            <strong className="tabular-nums">{formatSharePct(sampleCoveragePct)}</strong>). La muestra está seleccionada por rendimiento, por lo que no representa publicaciones de baja respuesta.
+      {/* Top 3 Strategic Callouts */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#662B81] to-[#00C2D6]" />
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#662B81] dark:text-[#00C2D6]">
+              Formato más rentable
+            </span>
+            <Flame className="h-4 w-4 text-[#00C2D6]" />
           </div>
+          <p className="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">
+            {topEfficiencyFormat ? topEfficiencyFormat.label : '—'}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {topEfficiencyFormat ? (
+              <>
+                <strong className="tabular-nums text-slate-800 dark:text-slate-200">
+                  {formatExact(Math.round(topEfficiencyFormat.avg_engagement || 0))}
+                </strong>{' '}
+                inter./post ·{' '}
+                {kpis.avgEngagementPerPost > 0
+                  ? `${((topEfficiencyFormat.avg_engagement || 0) / kpis.avgEngagementPerPost).toFixed(1)}× sobre el promedio`
+                  : `${topEfficiencyFormat.count} publicaciones`}
+              </>
+            ) : (
+              'Sin publicaciones'
+            )}
+          </p>
         </div>
-        <span className="tabular-nums font-bold text-[#682C7C] dark:text-teal-300">
-          {formatExact(totalSampleEngagement)} inter. en muestra
-        </span>
+
+        <div className="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
+          <div className="absolute inset-x-0 top-0 h-1 bg-teal-500" />
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+              Formato con mayor volumen
+            </span>
+            <Layers className="h-4 w-4 text-teal-500" />
+          </div>
+          <p className="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">
+            {highestVolumeFormat ? highestVolumeFormat.label : '—'}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {highestVolumeFormat ? (
+              <>
+                <strong className="tabular-nums text-slate-800 dark:text-slate-200">
+                  {formatExact(highestVolumeFormat.count)}
+                </strong>{' '}
+                publicaciones ({formatCompact(highestVolumeFormat.total_engagement)} inter. totales)
+              </>
+            ) : (
+              'Sin publicaciones'
+            )}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => highestResonanceNarrative && handleOpenNarrative(highestResonanceNarrative.name)}
+          className="group relative overflow-hidden rounded-2xl bg-white p-4 text-left shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 transition hover:-translate-y-0.5 hover:ring-amber-400/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80"
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-amber-500" />
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              Narrativa más efectiva / post
+            </span>
+            <TrendingUp className="h-4 w-4 text-amber-500" />
+          </div>
+          <p className="mt-1.5 truncate font-display text-xl font-bold text-slate-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-amber-400">
+            {highestResonanceNarrative ? highestResonanceNarrative.name : '—'}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {highestResonanceNarrative ? (
+              <>
+                <strong className="tabular-nums text-slate-800 dark:text-slate-200">
+                  {formatExact(Math.round(highestResonanceNarrative.avgEngagement || 0))}
+                </strong>{' '}
+                inter./post ({highestResonanceNarrative.count} destacadas)
+              </>
+            ) : (
+              'Sin narrativas'
+            )}
+          </p>
+        </button>
       </div>
 
-      {/* 1. Gráfica de puntos por tema (Mediana vs Promedio + Top 3 concentration) */}
-      <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
-              ¿Qué respuesta suele recibir cada tema? (Mediana vs. Promedio)
-            </h2>
-            <p className="text-xs text-[#635C72] dark:text-slate-400">
-              Ordenado por mediana para distinguir resultados habituales de picos aislados · muestra de {filteredPosts.length} destacadas
-            </p>
-          </div>
-          <div className="flex items-center gap-4 text-xs font-bold">
-            <span className="inline-flex items-center gap-1.5 text-[#682C7C] dark:text-purple-300">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#682C7C] dark:bg-purple-400" />
-              Mediana
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[#008991] dark:text-teal-300">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#008991] dark:bg-teal-400" />
-              Promedio
-            </span>
-          </div>
-        </div>
+      {/* Row 1: Format Performance (Bars | Bubble Matrix) + Narrative Donut & Cards */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Format Effectiveness */}
+        <div className="rounded-2xl bg-white p-5 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80 lg:col-span-6">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#662B81] dark:text-[#00C2D6]" />
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  Rendimiento por formato
+                </h2>
+              </div>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {formatSourceIsFull
+                  ? 'Promedio por publicación · alterna a cuadrante volumen vs. impacto'
+                  : 'Sobre publicaciones destacadas del periodo · alterna a cuadrante'}
+              </p>
+            </div>
 
-        <div className="space-y-3">
-          {narrativeStats.map((n) => {
-            const pMed = n.median !== null ? Math.min((n.median / maxDotScale) * 100, 96) : 0;
-            const pMean = n.avgEngagement !== null ? Math.min((n.avgEngagement / maxDotScale) * 100, 96) : 0;
-            const left = Math.min(pMed, pMean);
-            const width = Math.abs(pMean - pMed);
-            const isClose = width < 2.2;
-            return (
-              <div
-                key={n.name}
-                onClick={() => onSelectTopicAndFormat(n.name, 'ALL')}
-                className="grid cursor-pointer grid-cols-12 items-center gap-2 rounded-xl px-2 py-1.5 text-xs transition hover:bg-[#F7F6FA] dark:hover:bg-slate-800/50"
+            <div className="flex items-center gap-0.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+              <button
+                type="button"
+                title="Ranking de barras"
+                aria-label="Ranking de barras"
+                onClick={() => setFormatView('bars')}
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                  formatView === 'bars'
+                    ? 'bg-white text-[#662B81] shadow-xs dark:bg-slate-700 dark:text-[#00C2D6]'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                }`}
               >
-                <div className="col-span-4 min-w-0 sm:col-span-3">
-                  <p className="truncate font-bold text-[#292035] dark:text-white">{n.name}</p>
-                  <p className="text-[11px] tabular-nums text-[#635C72] dark:text-slate-400">
-                    {n.count} pzs ·{' '}
-                    {n.lowSample
-                      ? 'Base ≤ 3 piezas'
-                      : `Top 3 = ${formatSharePct(n.top3SharePct)}`}
-                  </p>
-                </div>
-                <div className="relative col-span-5 h-6 sm:col-span-6">
-                  <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#E5E0EB] dark:bg-slate-800" />
-                  <div
-                    className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-slate-400/70"
-                    style={{ left: `${left}%`, width: `${Math.max(width, 1)}%` }}
+                <ChartModeGlyph type="bars" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                title="Cuadrante Volumen vs. Eficiencia"
+                aria-label="Cuadrante Volumen vs. Eficiencia"
+                onClick={() => setFormatView('bubble')}
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                  formatView === 'bubble'
+                    ? 'bg-white text-[#662B81] shadow-xs dark:bg-slate-700 dark:text-[#00C2D6]'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                <Orbit className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="h-[290px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              {formatView === 'bars' ? (
+                <BarChart
+                  data={formatStats}
+                  layout="vertical"
+                  margin={{ top: 14, right: 24, left: 10, bottom: 20 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                  <XAxis
+                    type="number"
+                    tickFormatter={(v) => formatCompact(v)}
+                    tick={{ fontSize: 11, fill: axisColor }}
+                    axisLine={false}
+                    tickLine={false}
+                    label={{
+                      value: 'Interacciones promedio / publicación',
+                      position: 'insideBottom',
+                      offset: -12,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fill: axisLabelColor,
+                    }}
                   />
+                  <YAxis
+                    type="category"
+                    dataKey="label"
+                    width={82}
+                    tick={{ fontSize: 12, fill: dark ? '#e2e8f0' : '#334155', fontWeight: 600 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  {kpis.avgEngagementPerPost > 0 && (
+                    <ReferenceLine
+                      x={kpis.avgEngagementPerPost}
+                      stroke="#f59e0b"
+                      strokeDasharray="4 4"
+                      label={{
+                        value: `Prom: ${Math.round(kpis.avgEngagementPerPost)}`,
+                        position: 'top',
+                        fontSize: 10,
+                        fontWeight: 700,
+                        fill: '#f59e0b',
+                      }}
+                    />
+                  )}
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const item = payload[0].payload;
+                      return (
+                        <div className="rounded-xl border border-slate-200/80 bg-white/95 p-3 shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">{item.label}</p>
+                          <div className="mt-1 space-y-0.5 text-xs text-slate-600 dark:text-slate-300">
+                            <p>
+                              Promedio: <strong>{formatExact(Math.round(item.avg_engagement || 0))}</strong> inter./post
+                            </p>
+                            <p>
+                              Volumen: <strong>{formatExact(item.count)}</strong> posts
+                            </p>
+                            <p>
+                              Total: <strong>{formatCompact(item.total_engagement)}</strong> inter.
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Bar dataKey="avg_engagement" radius={[0, 8, 8, 0]} barSize={24} isAnimationActive={false}>
+                    {formatStats.map((entry, idx) => (
+                      <Cell key={entry.type} fill={FORMAT_COLORS[idx % FORMAT_COLORS.length]} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              ) : (
+                <ScatterChart margin={{ top: 16, right: 24, bottom: 24, left: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                  <XAxis
+                    type="number"
+                    dataKey="count"
+                    name="Publicaciones"
+                    tick={{ fontSize: 11, fill: axisColor }}
+                    axisLine={false}
+                    tickLine={false}
+                    label={{
+                      value: 'Volumen de publicaciones',
+                      position: 'insideBottom',
+                      offset: -14,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fill: axisLabelColor,
+                    }}
+                  />
+                  <YAxis
+                    type="number"
+                    dataKey="avg_engagement"
+                    name="Inter./post"
+                    tickFormatter={(v) => formatCompact(v)}
+                    tick={{ fontSize: 11, fill: axisColor }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={58}
+                    label={{
+                      value: 'Interacciones / post',
+                      angle: -90,
+                      position: 'insideLeft',
+                      offset: 0,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fill: axisLabelColor,
+                      style: { textAnchor: 'middle' },
+                    }}
+                  />
+                  <ZAxis type="number" dataKey="total_engagement" range={[120, 1200]} />
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const d = payload[0].payload;
+                      return (
+                        <div className="rounded-xl border border-slate-200/80 bg-white/95 p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900/95">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">{d.label}</p>
+                          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                            {formatExact(d.count)} posts · {formatExact(Math.round(d.avg_engagement || 0))} inter./post
+                          </p>
+                          <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                            Total: {formatCompact(d.total_engagement)}
+                          </p>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Scatter data={formatStats} isAnimationActive={false}>
+                    {formatStats.map((entry, idx) => (
+                      <Cell
+                        key={entry.type}
+                        fill={FORMAT_COLORS[idx % FORMAT_COLORS.length]}
+                        fillOpacity={0.78}
+                        stroke={FORMAT_COLORS[idx % FORMAT_COLORS.length]}
+                        strokeWidth={2}
+                      />
+                    ))}
+                  </Scatter>
+                </ScatterChart>
+              )}
+            </ResponsiveContainer>
+          </div>
+
+          <div className="mt-4 divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">
+            {formatStats.map((f, idx) => (
+              <div key={f.type} className="flex items-center justify-between py-2 text-xs">
+                <div className="flex items-center gap-2">
                   <span
-                    className={`absolute top-1/2 z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-[#682C7C] ring-2 ring-white dark:bg-purple-400 dark:ring-slate-900 ${
-                      isClose ? '-translate-y-[85%]' : '-translate-y-1/2'
-                    }`}
-                    title={`Mediana: ${n.median !== null ? formatExact(Math.round(n.median)) : '—'}`}
-                    style={{ left: `${pMed}%` }}
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: FORMAT_COLORS[idx % FORMAT_COLORS.length] }}
                   />
-                  <span
-                    className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#008991] ring-2 ring-white dark:bg-teal-400 dark:ring-slate-900 ${
-                      isClose ? '-translate-y-[15%]' : '-translate-y-1/2'
-                    }`}
-                    title={`Promedio: ${n.avgEngagement !== null ? formatExact(Math.round(n.avgEngagement)) : '—'}`}
-                    style={{ left: `${pMean}%` }}
-                  />
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{f.label}</span>
+                  <div className="flex items-center gap-1">
+                    {f.platforms.map((pl) => (
+                      <span
+                        key={pl}
+                        title={PLATFORM_META[pl]?.label || pl}
+                        className="inline-flex items-center justify-center rounded-md bg-slate-100 p-1 dark:bg-slate-800"
+                      >
+                        <SocialIcon platform={pl} className="h-3.5 w-3.5" />
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <div className="col-span-3 text-right tabular-nums">
-                  <span className="font-bold text-[#682C7C] dark:text-purple-300">
-                    {n.median !== null ? formatExact(Math.round(n.median)) : '—'}
-                  </span>
-                  <span className="mx-1 text-[#635C72]">/</span>
-                  <span className="font-bold text-[#008991] dark:text-teal-300">
-                    {n.avgEngagement !== null ? formatExact(Math.round(n.avgEngagement)) : '—'}
+                <div className="flex items-center gap-4 text-right tabular-nums">
+                  <span className="text-slate-400">{formatExact(f.count)} posts</span>
+                  <span className="w-24 font-bold text-slate-900 dark:text-white">
+                    {formatExact(Math.round(f.avg_engagement || 0))} / post
                   </span>
                 </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
+        </div>
+
+        {/* Narrative Donut + Interactive Ranked List */}
+        <div className="rounded-2xl bg-white p-5 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80 lg:col-span-6">
+          <div className="mb-3 flex items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-amber-500" />
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  De qué hablan (Narrativas)
+                </h2>
+              </div>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Distribución temática sobre publicaciones destacadas · clic para explorar posts
+              </p>
+            </div>
+          </div>
+
+          {narrativeStats.length > 0 && (
+            <div className="mb-4 h-[195px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={narrativeStats.filter((n) => n.engagement > 0)}
+                    dataKey="engagement"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={48}
+                    outerRadius={80}
+                    paddingAngle={2}
+                    isAnimationActive={false}
+                    stroke={dark ? '#0f172a' : '#ffffff'}
+                    strokeWidth={2}
+                    onClick={(entry) => entry?.name && handleOpenNarrative(entry.name)}
+                    className="cursor-pointer"
+                    label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                      if (percent < 0.06) return null;
+                      const rad = Math.PI / 180;
+                      const r = innerRadius + (outerRadius - innerRadius) * 0.52;
+                      const x = cx + r * Math.cos(-midAngle * rad);
+                      const y = cy + r * Math.sin(-midAngle * rad);
+                      return (
+                        <text
+                          x={x}
+                          y={y}
+                          fill="#ffffff"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize={10}
+                          fontWeight={700}
+                          style={{ pointerEvents: 'none' }}
+                        >
+                          {`${(percent * 100).toFixed(0)}%`}
+                        </text>
+                      );
+                    }}
+                  >
+                    {narrativeStats
+                      .filter((n) => n.engagement > 0)
+                      .map((n, idx) => (
+                        <Cell key={n.name} fill={NARRATIVE_COLORS[idx % NARRATIVE_COLORS.length]} />
+                      ))}
+                  </Pie>
+                  <Tooltip formatter={(val, name) => [`${formatExact(val)} interacciones`, name]} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            {narrativeStats.map((n, idx) => {
+              const pctWidth = Math.max((n.engagement / maxNarrEng) * 100, 3);
+              const nColor = NARRATIVE_COLORS[idx % NARRATIVE_COLORS.length];
+              return (
+                <button
+                  key={n.name}
+                  type="button"
+                  onClick={() => handleOpenNarrative(n.name)}
+                  className="group block w-full rounded-xl bg-slate-50/70 p-3 text-left ring-1 ring-slate-200/50 transition hover:bg-white hover:ring-indigo-300 dark:bg-slate-800/40 dark:ring-slate-800 dark:hover:bg-slate-800/80"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="flex items-center gap-2 font-semibold text-slate-800 group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: nColor }} />
+                      {n.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
+                      {formatCompact(n.engagement)} inter.
+                      <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-700/70">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${pctWidth}%`, backgroundColor: nColor }}
+                    />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>
+                      {n.count} publicaciones ({n.sharePct.toFixed(1)}%)
+                    </span>
+                    <span className="tabular-nums">
+                      Prom: {formatExact(Math.round(n.avgEngagement || 0))} inter./post
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* 2. Heatmap Tema x Formato */}
-      <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      {/* Row 2: Anatomía de Interacción por Formato (Leyenda arriba, sin superposición) */}
+      <div className="rounded-2xl bg-white p-5 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#292035] dark:text-white">
-              Mapa de calor: Tema × Formato
-            </h2>
-            <p className="text-xs text-[#635C72] dark:text-slate-400">
-              Celdas tenues indican bases menores a 5 piezas · clic en cualquier celda para abrir sus publicaciones
+            <div className="flex items-center gap-2">
+              <HeartHandshake className="h-4 w-4 text-rose-500" />
+              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                Anatomía de Interacción por Formato (Reacciones × Comentarios × Compartidos)
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Composición porcentual sobre componentes visibles en posts destacados (en Instagram los compartidos por post figuran ausentes en la fuente)
+            </p>
+          </div>
+        </div>
+
+        <div className="h-[295px] w-full">
+          {formatAnatomy.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-xs text-slate-400">
+              Sin desglose de publicaciones en esta selección.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={formatAnatomy}
+                layout="vertical"
+                margin={{ top: 14, right: 24, left: 10, bottom: 26 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                <XAxis
+                  type="number"
+                  domain={[0, 100]}
+                  ticks={[0, 25, 50, 75, 100]}
+                  tickFormatter={(v) => `${v}%`}
+                  tick={{ fontSize: 11, fill: axisColor }}
+                  axisLine={false}
+                  tickLine={false}
+                  label={{
+                    value: 'Composición de interacciones (%)',
+                    position: 'insideBottom',
+                    offset: -16,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fill: axisLabelColor,
+                  }}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="label"
+                  width={90}
+                  tick={{ fontSize: 12, fill: dark ? '#e2e8f0' : '#334155', fontWeight: 600 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Legend
+                  verticalAlign="top"
+                  align="right"
+                  iconType="circle"
+                  wrapperStyle={{ fontSize: '12px', paddingBottom: '12px' }}
+                />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const r = payload[0].payload;
+                    return (
+                      <div className="rounded-xl border border-slate-200/80 bg-white/95 p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900/95">
+                        <p className="text-xs font-bold text-slate-900 dark:text-white">
+                          {r.label} ({r.count} posts)
+                        </p>
+                        <div className="mt-1.5 space-y-0.5 text-xs tabular-nums">
+                          <p className="text-rose-500">♥ Reacciones: <strong>{r.likesPct}%</strong> ({formatCompact(r.likes)})</p>
+                          <p className="text-sky-500">💬 Comentarios: <strong>{r.commentsPct}%</strong> ({formatCompact(r.comments)})</p>
+                          <p className="text-emerald-500">↗ Compartidos: <strong>{r.sharesPct}%</strong> ({formatCompact(r.shares)})</p>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar dataKey="likesPct" name="Likes / Reacciones" stackId="a" fill="#6366f1" barSize={22} isAnimationActive={false} />
+                <Bar dataKey="commentsPct" name="Comentarios" stackId="a" fill="#008991" barSize={22} isAnimationActive={false} />
+                <Bar dataKey="sharesPct" name="Compartidos" stackId="a" fill="#F2BB39" radius={[0, 6, 6, 0]} barSize={22} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+
+      {/* Row 3: Temas y Narrativas por Marca */}
+      <div className="rounded-2xl bg-white p-5 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-[#662B81] dark:text-[#00C2D6]" />
+              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                Temas y Narrativas Predominantes por Marca
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Qué tema impulsa a cada marca en los posts destacados · clic en columna para explorar posts
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={splitByPlatform}
-              onChange={(e) => setSplitByPlatform(e.target.value)}
-              className="rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] px-2.5 py-1.5 text-xs font-semibold text-[#292035] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          <div className="flex items-center rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => setNarrMatrixMetric('engagement')}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                narrMatrixMetric === 'engagement'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
+                  : 'text-slate-500 dark:text-slate-300'
+              }`}
             >
-              <option value="ALL">Todas las redes</option>
-              {['facebook', 'instagram', 'tiktok', 'twitter'].map((pl) => (
-                <option key={pl} value={pl}>{PLATFORM_META[pl]?.label}</option>
-              ))}
-            </select>
-
-            <div className="flex rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-1 text-xs font-semibold dark:border-slate-800 dark:bg-slate-800">
-              {[
-                { id: 'count', label: 'Publicaciones' },
-                { id: 'share', label: 'Cuota inter.' },
-                { id: 'median', label: 'Mediana' },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => setHeatMetric(m.id)}
-                  className={`rounded-lg px-2.5 py-1 transition ${
-                    heatMetric === m.id
-                      ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
-                      : 'text-[#635C72] dark:text-slate-400'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
+              Interacciones
+            </button>
+            <button
+              type="button"
+              onClick={() => setNarrMatrixMetric('count')}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                narrMatrixMetric === 'count'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
+                  : 'text-slate-500 dark:text-slate-300'
+              }`}
+            >
+              Publicaciones
+            </button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[660px] border-collapse text-xs">
+          <table className="w-full min-w-[680px] border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E5E0EB] dark:border-slate-800">
-                <th className="py-2 pr-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#635C72] dark:text-slate-400">
-                  Tema
+              <tr className="border-b border-slate-100 dark:border-slate-800">
+                <th className="py-2.5 pr-4 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Marca
                 </th>
-                {heatmap.formatTypes.map((fmt) => (
-                  <th key={fmt} className="px-2 py-2 text-center">
-                    <div className="font-bold text-[#292035] dark:text-white">
-                      {FORMAT_LABELS[fmt] || fmt}
-                    </div>
-                    <div className="text-[10px] font-normal text-[#635C72] dark:text-slate-400">
-                      {FORMAT_FAMILY[fmt] || 'Otros'}
-                    </div>
+                {thematicMatrix.narrs.map((n, idx) => (
+                  <th key={n.name} className="px-2 py-2.5 text-center">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenNarrative(n.name)}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: NARRATIVE_COLORS[idx % NARRATIVE_COLORS.length] }}
+                      />
+                      <span className="max-w-[115px] truncate">{n.name}</span>
+                    </button>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E0EB]/70 dark:divide-slate-800">
-              {heatmap.rows.map((row) => (
-                <tr key={row.topic}>
-                  <td className="py-2 pr-3 font-semibold text-[#292035] dark:text-slate-200">
-                    {row.topic}
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+              {thematicMatrix.rows.map(({ brand: b, cells }) => (
+                <tr key={b.name} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                  <td className="py-2.5 pr-4">
+                    <div className="flex items-center gap-2">
+                      <BrandBadge brand={b.name} avatarUrl={b.avatarUrl} size="xs" />
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        {b.short}
+                      </span>
+                    </div>
                   </td>
-                  {heatmap.formatTypes.map((fmt) => {
-                    const cell = row.cells[fmt];
-                    const small = cell.count > 0 && cell.count < 5;
-                    const alpha = cell.val > 0 ? 0.08 + Math.sqrt(cell.val / heatmap.maxVal) * 0.34 : 0;
-                    const isActive =
-                      inspectedCell?.topic === row.topic && inspectedCell?.format === fmt;
+                  {thematicMatrix.narrs.map((n, idx) => {
+                    const cell = cells[n.name] || { val: 0, eng: 0, cnt: 0 };
+                    const ratio = cell.val > 0 ? Math.sqrt(cell.val / thematicMatrix.maxVal) : 0;
+                    const cColor = NARRATIVE_COLORS[idx % NARRATIVE_COLORS.length];
                     return (
-                      <td key={fmt} className="px-1.5 py-1.5 text-center">
-                        {cell.count === 0 ? (
-                          <span className="text-[#635C72]/40 dark:text-slate-600">—</span>
+                      <td key={n.name} className="px-2 py-2 text-center">
+                        {cell.cnt === 0 ? (
+                          <span className="text-[11px] text-slate-300 dark:text-slate-700">—</span>
                         ) : (
                           <button
-                            onClick={() =>
-                              setInspectedCell(isActive ? null : { topic: row.topic, format: fmt })
-                            }
-                            className={`mx-auto flex w-full max-w-[100px] flex-col items-center rounded-xl px-2 py-1.5 tabular-nums transition ${
-                              isActive
-                                ? 'ring-2 ring-[#682C7C]'
-                                : 'ring-1 ring-[#E5E0EB] hover:ring-[#682C7C]/50 dark:ring-slate-800'
-                            } ${small ? 'opacity-65' : ''}`}
+                            type="button"
+                            onClick={() => handleOpenNarrative(n.name)}
+                            title={`${b.short} · ${n.name}: ${formatExact(cell.eng)} inter. (${cell.cnt} posts)`}
+                            className="mx-auto flex min-w-[76px] flex-col items-center justify-center rounded-xl px-2.5 py-1.5 tabular-nums transition hover:scale-105"
                             style={{
-                              backgroundColor: `rgba(0, 137, 145, ${alpha.toFixed(2)})`,
+                              backgroundColor: `${cColor}${Math.round(14 + ratio * 32)
+                                .toString(16)
+                                .padStart(2, '0')}`,
+                              border: `1px solid ${cColor}44`,
                             }}
                           >
-                            <span className="font-bold text-[#292035] dark:text-white">
-                              {heatMetric === 'count'
-                                ? cell.count
-                                : heatMetric === 'share'
-                                  ? formatSharePct(cell.share)
-                                  : cell.median !== null
-                                    ? formatExact(Math.round(cell.median))
-                                    : '—'}
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              {narrMatrixMetric === 'engagement' ? formatCompact(cell.eng) : cell.cnt}
                             </span>
-                            <span className="text-[10px] text-[#635C72] dark:text-slate-300">
-                              base {cell.count}
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                              {narrMatrixMetric === 'engagement' ? `${cell.cnt} p` : formatCompact(cell.eng)}
                             </span>
                           </button>
                         )}
@@ -374,215 +761,6 @@ export default function FormatsTab({
               ))}
             </tbody>
           </table>
-        </div>
-
-        {/* Exact cell posts inspector */}
-        {inspectedCell && (
-          <div className="mt-4 rounded-xl border border-[#682C7C]/30 bg-[#F7F6FA] p-4 dark:border-purple-800 dark:bg-slate-800/60">
-            <div className="mb-2 flex items-center justify-between">
-              <p className="text-xs font-bold text-[#682C7C] dark:text-teal-300">
-                {inspectedCell.topic} · {FORMAT_LABELS[inspectedCell.format] || inspectedCell.format} ({inspectedPosts.length} piezas)
-              </p>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => onSelectTopicAndFormat(inspectedCell.topic, inspectedCell.format)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#008991] hover:underline"
-                >
-                  Abrir en Contenidos <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  onClick={() => setInspectedCell(null)}
-                  className="text-xs text-[#635C72] hover:text-[#292035] dark:text-slate-300"
-                >
-                  Cerrar ✕
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {inspectedPosts.slice(0, 6).map((p) => (
-                <a
-                  key={p.uid}
-                  href={p.permalink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-lg bg-white p-2.5 text-xs ring-1 ring-[#E5E0EB] hover:ring-[#682C7C] dark:bg-slate-900 dark:ring-slate-700"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 font-bold text-[#292035] dark:text-white">
-                      <SocialIcon platform={p.platform} className="h-3.5 w-3.5" />
-                      {p.profile_name}
-                    </span>
-                    <span className="font-bold tabular-nums text-[#682C7C] dark:text-teal-300">
-                      {formatExact(p.engagement)}
-                    </span>
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[11px] text-[#635C72] dark:text-slate-400">
-                    {p.caption || 'Sin texto'}
-                  </p>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Row 3: Thematic Review + Response Composition (per 10 publications) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* 3. Revisión temática */}
-        <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90 lg:col-span-6">
-          <div className="mb-3 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-[#E59D18]" />
-            <div>
-              <h2 className="font-display text-base font-bold text-[#292035] dark:text-white">
-                Revisión temática y de pertinencia
-              </h2>
-              <p className="text-xs text-[#635C72] dark:text-slate-400">
-                Inconsistencias entre versiones de una misma pieza y casos externos («Otro asunto» / «Por revisar»)
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {reviewQueue.mismatches.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                  Versiones con distinta etiqueta automática ({reviewQueue.mismatches.length})
-                </p>
-                {reviewQueue.mismatches.slice(0, 4).map((pc) => (
-                  <div
-                    key={pc.groupKey}
-                    className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs dark:border-amber-800/50 dark:bg-amber-950/20"
-                  >
-                    <p className="line-clamp-2 font-semibold text-[#292035] dark:text-white">
-                      {pc.lead.caption || 'Pieza multiplataforma'}
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] text-[#635C72] dark:text-slate-400">
-                        {pc.versions.map((v) => `${PLATFORM_META[v.platform]?.label}: ${v.narrative}`).join(' · ')}
-                      </span>
-                      <select
-                        value={pc.unifiedNarrative}
-                        onChange={(e) => {
-                          for (const v of pc.versions) {
-                            onUpdatePostOverride(v.uid, 'narrative', e.target.value);
-                          }
-                        }}
-                        className="rounded-lg border border-[#E5E0EB] bg-white px-2 py-1 text-[11px] font-bold text-[#682C7C] dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300"
-                      >
-                        {NARRATIVE_CHOICES.map((nc) => (
-                          <option key={nc} value={nc}>Unificar en: {nc}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {reviewQueue.pendingOrExternal.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#635C72] dark:text-slate-400">
-                  Casos para revisar pertinencia ({reviewQueue.pendingOrExternal.length})
-                </p>
-                {reviewQueue.pendingOrExternal.slice(0, 4).map((p) => (
-                  <div
-                    key={p.uid}
-                    className="flex items-start justify-between gap-2 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <SocialIcon platform={p.platform} className="h-3.5 w-3.5 shrink-0" />
-                        <strong className="truncate text-[#292035] dark:text-white">
-                          {p.profile_name}
-                        </strong>
-                        <span className="tabular-nums font-bold text-[#682C7C] dark:text-teal-300">
-                          {formatExact(p.engagement)}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 line-clamp-1 text-[11px] text-[#635C72] dark:text-slate-400">
-                        {p.caption}
-                      </p>
-                    </div>
-                    <select
-                      value={p.relevance}
-                      onChange={(e) => onUpdatePostOverride(p.uid, 'relevance', e.target.value)}
-                      className="shrink-0 rounded-lg border border-[#E5E0EB] bg-white px-2 py-1 text-[11px] font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                    >
-                      {RELEVANCE_OPTIONS.map((r) => (
-                        <option key={r} value={r}>{r}</option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {reviewQueue.mismatches.length === 0 && reviewQueue.pendingOrExternal.length === 0 && (
-              <div className="flex items-center gap-2 rounded-xl bg-teal-50/70 p-4 text-xs text-[#008991] dark:bg-teal-950/30 dark:text-teal-300">
-                <CheckCircle2 className="h-4 w-4" />
-                Sin inconsistencias pendientes en esta selección.
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* 4. Composición de la respuesta (por cada 10 publicaciones) */}
-        <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90 lg:col-span-6">
-          <div className="mb-3">
-            <h2 className="font-display text-base font-bold text-[#292035] dark:text-white">
-              Composición de la respuesta (por cada 10 publicaciones)
-            </h2>
-            <p className="text-xs text-[#635C72] dark:text-slate-400">
-              Componentes separados sin forzar suma a 100 % · muestra cobertura real por métrica
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {responseComposition.map((rc) => (
-              <div
-                key={rc.type}
-                className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#292035] dark:text-white">
-                    {rc.label}{' '}
-                    <span className="font-normal text-[#635C72] dark:text-slate-400">
-                      ({rc.count} pzs)
-                    </span>
-                  </span>
-                </div>
-                <div className="mt-2 grid grid-cols-3 gap-2 tabular-nums">
-                  <div>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-[#635C72] dark:text-slate-400">
-                      <Heart className="h-3 w-3 text-rose-500" /> Me gusta
-                    </span>
-                    <p className="font-bold text-[#292035] dark:text-white">
-                      {rc.likesPer10 !== null ? formatExact(Math.round(rc.likesPer10)) : '—'}
-                    </p>
-                    <p className="text-[10px] text-[#635C72]">cob. {Math.round(rc.likesCov)} %</p>
-                  </div>
-                  <div>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-[#635C72] dark:text-slate-400">
-                      <MessageCircle className="h-3 w-3 text-sky-500" /> Comentarios
-                    </span>
-                    <p className="font-bold text-[#292035] dark:text-white">
-                      {rc.commPer10 !== null ? formatExact(Math.round(rc.commPer10)) : '—'}
-                    </p>
-                    <p className="text-[10px] text-[#635C72]">cob. {Math.round(rc.commCov)} %</p>
-                  </div>
-                  <div>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-[#635C72] dark:text-slate-400">
-                      <Share2 className="h-3 w-3 text-[#008991]" /> Compartidos
-                    </span>
-                    <p className="font-bold text-[#292035] dark:text-white">
-                      {rc.sharePer10 !== null ? formatExact(Math.round(rc.sharePer10)) : '—'}
-                    </p>
-                    <p className="text-[10px] text-[#635C72]">cob. {Math.round(rc.shareCov)} %</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>

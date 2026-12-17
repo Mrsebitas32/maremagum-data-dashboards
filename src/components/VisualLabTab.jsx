@@ -40,6 +40,7 @@ import {
 } from '../utils/formatters';
 import { SocialIcon, SocialSvgGlyph } from './SocialIcons';
 import BrandBadge from './BrandBadge';
+import ChartContextBadges from './ChartContextBadges';
 import DataVizCatalogCharts from './DataVizCatalogCharts';
 
 const RADAR_AXES = ['Interacciones', 'Audiencia', 'Volumen', 'Eficiencia', 'Video'];
@@ -107,7 +108,7 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
     };
   }, [scatterData, bubbleMetricY]);
 
-  // Pareto 80/20 channel concentration
+  // Pareto 80/20 channel concentration (Top 10 canales + Resto agrupado para lectura limpia)
   const paretoInfo = useMemo(() => {
     const active = channelRows
       .filter((c) => c.window.engagement > 0)
@@ -116,7 +117,7 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
     let cum = 0;
     let top80Count = 0;
     let reached80 = false;
-    const rows = active.map((c, idx) => {
+    const allRows = active.map((c, idx) => {
       cum += c.window.engagement;
       const cumPct = total > 0 ? (cum / total) * 100 : 0;
       if (!reached80) {
@@ -131,12 +132,40 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
         color: BRAND_META[c.brand]?.color || '#6366f1',
         platform: c.platform,
         engagement: c.window.engagement,
+        sharePct: total > 0 ? Number(((c.window.engagement / total) * 100).toFixed(1)) : 0,
         cumPct: Number(cumPct.toFixed(1)),
         rawChannel: c,
       };
     });
-    const top80Share = rows[top80Count - 1]?.cumPct || 0;
-    return { rows: rows.slice(0, 18), totalActive: active.length, top80Count, top80Share };
+    const top80Share = allRows[top80Count - 1]?.cumPct || 0;
+    let displayRows = allRows;
+    if (allRows.length > 10) {
+      const top10 = allRows.slice(0, 10);
+      const rest = allRows.slice(10);
+      const restEng = rest.reduce((s, r) => s + r.engagement, 0);
+      displayRows = [
+        ...top10,
+        {
+          rank: `+${rest.length}`,
+          shortName: `Resto (${rest.length})`,
+          fullName: `Resto de ${rest.length} canales activos`,
+          brandShort: 'Varios',
+          color: '#94a3b8',
+          platform: null,
+          engagement: restEng,
+          sharePct: total > 0 ? Number(((restEng / total) * 100).toFixed(1)) : 0,
+          cumPct: 100,
+          rawChannel: null,
+        },
+      ];
+    }
+    return {
+      rows: displayRows,
+      topChannel: allRows[0] || null,
+      totalActive: active.length,
+      top80Count,
+      top80Share,
+    };
   }, [channelRows]);
 
   // Strategic Brand x Platform matrix
@@ -159,10 +188,10 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
     return { platforms, rows, maxCell };
   }, [brandStats, channelRows, matrixMode]);
 
-  // Post Virality (Shares) vs Conversation (Comments) Frontier
+  // Post Shares vs Comments Comparison (handles null shares honestly)
   const postScatter = useMemo(() => {
     const list = (filteredPosts || [])
-      .filter((p) => (p.shares || 0) > 0 || (p.comments || 0) > 0)
+      .filter((p) => (p.shares !== null && p.shares > 0) || (p.comments || 0) > 0)
       .slice(0, 140)
       .map((p) => ({
         uid: p.uid,
@@ -171,7 +200,8 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
         color: BRAND_META[p.brand]?.color || '#6366f1',
         profile: p.profile_name,
         platform: PLATFORM_META[p.platform]?.label || p.platform,
-        shares: p.shares || 0,
+        shares: p.shares ?? 0,
+        sharesRaw: p.shares,
         comments: p.comments || 0,
         likes: Math.max(p.likes || 0, 10),
         likesExact: p.likes || 0,
@@ -227,6 +257,40 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
     );
   }, [dayHourGrid]);
 
+  // Dynamic 1-2 line executive conclusions (Navaja de Ockham)
+  const efficiencyConclusion = useMemo(() => {
+    if (!scatterData.length) return 'No hay canales con publicaciones en la selección actual.';
+    const topVol = [...scatterData].sort((a, b) => b.engagement - a.engagement)[0];
+    const topAvg = [...scatterData].sort((a, b) => b.avgPerPost - a.avgPerPost)[0];
+    if (topVol.key === topAvg.key) {
+      return `${topVol.name} (${topVol.brandShort}) lidera tanto en volumen (${formatCompact(topVol.engagement)} inter.) como en respuesta promedio por publicación (${formatCompact(topVol.avgPerPost)}).`;
+    }
+    return `${topVol.name} lidera en volumen total (${formatCompact(topVol.engagement)}), mientras que ${topAvg.name} logra el mayor promedio por publicación (${formatCompact(topAvg.avgPerPost)}).`;
+  }, [scatterData]);
+
+  const doublePieConclusion = useMemo(() => {
+    const topNet = platformMix[0];
+    const topBrand = brandStats[0];
+    if (!topNet || !topBrand || !kpis.totalEngagement) {
+      return 'Sin interacciones suficientes para resumir cuotas de red y marca.';
+    }
+    const netPct = ((topNet.engagement / kpis.totalEngagement) * 100).toFixed(1);
+    return `${PLATFORM_META[topNet.platform]?.label || topNet.platform} concentra el ${netPct}% del volumen en redes y ${topBrand.short} lidera entre las marcas con ${topBrand.sharePct.toFixed(1)}%.`;
+  }, [platformMix, brandStats, kpis.totalEngagement]);
+
+  const matrixConclusion = useMemo(() => {
+    const topBrand = brandStats[0];
+    if (!topBrand) return 'No hay marcas activas en la selección actual.';
+    const topPlatform = [...brandPlatformMatrix.platforms]
+      .map((p) => {
+        const sum = brandPlatformMatrix.rows.reduce((s, r) => s + (r.cells[p]?.eng || 0), 0);
+        return { p, sum };
+      })
+      .sort((a, b) => b.sum - a.sum)[0];
+    const pLabel = topPlatform ? PLATFORM_META[topPlatform.p]?.label || topPlatform.p : '—';
+    return `${topBrand.short} encabeza la matriz con ${formatCompact(topBrand.engagement)} interacciones, y ${pLabel} concentra el mayor volumen entre plataformas.`;
+  }, [brandStats, brandPlatformMatrix]);
+
   return (
     <div className="space-y-6">
       {/* DataVizCatalogue Special Archetypes: Box & Whisker, Marimekko, Nightingale Rose, Slopegraph */}
@@ -245,8 +309,9 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Publicaciones vs. {bubbleMetricY === 'engagement' ? 'Interacciones totales' : 'Engagement Rate (%)'} · tamaño = seguidores · clic para abrir canal
+                Publicaciones vs. {bubbleMetricY === 'engagement' ? 'Interacciones totales' : 'Tasa relativa (%)'} · tamaño = seguidores · clic para abrir canal
               </p>
+              <ChartContextBadges analytics={analytics} extra={['Solo canales con ≥1 pub.']} />
             </div>
 
             <div className="flex items-center rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
@@ -406,6 +471,9 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               </ScatterChart>
             </ResponsiveContainer>
           </div>
+          <p className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200">
+            <strong className="text-[#682C7C] dark:text-purple-300">Conclusión:</strong> {efficiencyConclusion}
+          </p>
         </div>
 
         {/* Radar Multidimensional */}
@@ -418,8 +486,9 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Selecciona hasta 5 marcas para comparar su perfil (escala normalizada 0–100)
+              Selecciona hasta 5 marcas para comparar su perfil (escala relativa 0–100 respecto al máximo de la selección)
             </p>
+            <ChartContextBadges analytics={analytics} />
           </div>
 
           <div className="mb-2 flex flex-wrap gap-1.5">
@@ -494,6 +563,12 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               </RadarChart>
             </ResponsiveContainer>
           </div>
+          <p className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200">
+            <strong className="text-[#682C7C] dark:text-purple-300">Conclusión:</strong>{' '}
+            {activeRadarBrands.length
+              ? `Comparando ${activeRadarBrands.map((b) => b.short).join(', ')}: cada eje resume de 0 a 100 su peso relativo frente al líder en volumen, eficacia por post y regularidad.`
+              : 'Selecciona al menos una marca para comparar sus fortalezas.'}
+          </p>
         </div>
       </div>
 
@@ -508,8 +583,9 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Horarios de mayor rendimiento sobre publicaciones destacadas
+                Distribución semanal por día y hora en horario de Guatemala (sobre publicaciones destacadas)
               </p>
+              <ChartContextBadges analytics={analytics} extra={['Muestra de destacadas']} />
             </div>
 
             <div className="flex items-center rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
@@ -541,7 +617,7 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
             <div className="min-w-[460px] space-y-1.5">
               <div className="flex items-center justify-between pl-9 text-[10px] font-semibold text-slate-400">
                 <span>Día ↓</span>
-                <span>Hora del día (GT) →</span>
+                <span>Hora del día →</span>
               </div>
               {/* Hour header */}
               <div className="flex items-center gap-1 pl-9 text-[10px] text-slate-400">
@@ -607,8 +683,14 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
             ) : (
               <span className="text-slate-400">Pasa el cursor sobre una celda para ver detalle</span>
             )}
-            <span className="text-[11px] text-slate-400">Hora local GT</span>
+            <span className="text-[11px] text-slate-400">Hora local</span>
           </div>
+          <p className="mt-2.5 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200">
+            <strong className="text-[#682C7C] dark:text-purple-300">Conclusión:</strong>{' '}
+            {bestWindow && bestWindow.engagement > 0
+              ? `Los posts destacados del filtro concentran su pico los ${bestWindow.day} alrededor de las ${String(bestWindow.hour).padStart(2, '0')}:00 h de Guatemala (${formatCompact(bestWindow.engagement)} inter.).`
+              : 'Sin posts destacados en este filtro para identificar franja pico.'}
+          </p>
       </div>
 
       {/* Row 3: Concentric Double Pie Chart (Cuota de Interacciones Red x Marca) */}
@@ -624,6 +706,7 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Anillo interior: participación por Red Social · anillo exterior: participación por Marca
             </p>
+            <ChartContextBadges analytics={analytics} />
           </div>
         </div>
 
@@ -772,6 +855,9 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
             </div>
           </div>
         </div>
+        <p className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200">
+          <strong className="text-[#682C7C] dark:text-purple-300">Conclusión:</strong> {doublePieConclusion}
+        </p>
       </div>
 
       {/* Row 4: Pareto 80/20 Concentration + Post Virality Frontier */}
@@ -783,14 +869,15 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               <div className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-[#0092A4]" />
                 <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                  Concentración Pareto (Regla 80/20)
+                  Peso Acumulado de los Canales Principales
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {paretoInfo.totalActive > 0
-                  ? `Top ${paretoInfo.top80Count} de ${paretoInfo.totalActive} canales concentra el ${paretoInfo.top80Share.toFixed(1)}% de las interacciones · clic en barra`
-                  : 'Sin actividad para calcular Pareto'}
+                  ? `Curva tipo Pareto (80/20): ${paretoInfo.top80Count} de ${paretoInfo.totalActive} canales concentran el ${paretoInfo.top80Share.toFixed(1)} % de las interacciones · clic en barra`
+                  : 'Sin actividad para calcular distribución acumulada'}
               </p>
+              <ChartContextBadges analytics={analytics} extra={['Solo canales activos']} />
             </div>
           </div>
 
@@ -890,6 +977,7 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
                   yAxisId="left"
                   dataKey="engagement"
                   radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
                   className="cursor-pointer"
                   onClick={(entry) => entry?.rawChannel && onInspectProfile(entry.rawChannel)}
                 >
@@ -903,11 +991,18 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
                   dataKey="cumPct"
                   stroke="#f59e0b"
                   strokeWidth={2.4}
+                  isAnimationActive={false}
                   dot={{ r: 2.5, fill: '#f59e0b' }}
                 />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
+          <p className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200">
+            <strong className="text-[#682C7C] dark:text-purple-300">Conclusión:</strong>{' '}
+            {paretoInfo.totalActive > 0
+              ? `Solo ${paretoInfo.top80Count} de ${paretoInfo.totalActive} canales activos reúnen el ${paretoInfo.top80Share.toFixed(1)}% del impacto total${paretoInfo.topChannel ? `, encabezados por ${paretoInfo.topChannel.fullName} (${paretoInfo.topChannel.sharePct}%)` : ''}.`
+              : 'Sin canales activos en la selección actual.'}
+          </p>
         </div>
 
         {/* New Viz 2: Post Virality vs Conversation Frontier */}
@@ -917,12 +1012,13 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               <div className="flex items-center gap-2">
                 <MessageSquareMore className="h-4 w-4 text-rose-500" />
                 <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                  Frontera Viralidad × Conversación (Posts)
+                  Relación entre Comentarios y Compartidos por Publicación
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Cada burbuja es un post (tamaño = reacciones) · clic para abrir publicación original
+                Cada burbuja es un post (tamaño = reacciones; en Instagram compartidos individuales no provistos, se ubican en 0) · clic para abrir enlace
               </p>
+              <ChartContextBadges analytics={analytics} extra={['Muestra de destacadas']} />
             </div>
           </div>
 
@@ -998,7 +1094,9 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
                         <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] tabular-nums">
                           <span className="font-semibold text-rose-500">♥ {formatCompact(p.likesExact)}</span>
                           <span className="font-semibold text-sky-500">💬 {formatCompact(p.comments)}</span>
-                          <span className="font-semibold text-emerald-500">↗ {formatCompact(p.shares)}</span>
+                          <span className="font-semibold text-emerald-500">
+                            ↗ {p.sharesRaw === null || p.sharesRaw === undefined ? '—' : formatCompact(p.sharesRaw)}
+                          </span>
                         </div>
                       </div>
                     );
@@ -1024,6 +1122,12 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               </ScatterChart>
             </ResponsiveContainer>
           </div>
+          <p className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200">
+            <strong className="text-[#682C7C] dark:text-purple-300">Conclusión:</strong>{' '}
+            {postScatter.rows.length
+              ? `El post típico destacado registra ${formatCompact(postScatter.medComments)} comentarios y ${formatCompact(postScatter.medShares)} compartidos visibles (en Instagram los posts individuales no traen compartidos en la fuente).`
+              : 'Sin publicaciones con comentarios o compartidos registrados en este corte.'}
+          </p>
         </div>
       </div>
 
@@ -1038,8 +1142,12 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Marcas vs. Redes Sociales · identifica fortalezas de plataforma y espacios vacíos
+              Marcas vs. Redes Sociales · identifica fortalezas por plataforma y espacios sin presencia
             </p>
+            <ChartContextBadges
+              analytics={analytics}
+              extra={[matrixMode === 'avg' ? 'Celda: Promedio / publicación' : 'Celda: Interacciones totales']}
+            />
           </div>
 
           <div className="flex items-center rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
@@ -1142,6 +1250,37 @@ export default function VisualLabTab({ analytics, dark, onInspectProfile }) {
               ))}
             </tbody>
           </table>
+        </div>
+
+        <p className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200">
+          <strong className="text-[#682C7C] dark:text-purple-300">Conclusión:</strong> {matrixConclusion}
+        </p>
+
+        {/* Leyenda de siglas y lectura de la Matriz Estratégica */}
+        <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/90 p-3.5 text-[11px] text-slate-600 dark:border-slate-700/70 dark:bg-slate-800/50 dark:text-slate-300">
+          <p className="mb-1.5 font-bold text-slate-800 dark:text-slate-100">
+            Leyenda de abreviaturas e interpretación de la Matriz Estratégica:
+          </p>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+            <span>
+              <strong>ch</strong> = <strong>Canales monitoreados</strong>: cantidad de perfiles de esa marca en esa red social.
+            </span>
+            <span>
+              <strong>p</strong> = <strong>Publicaciones</strong>: posts emitidos dentro del periodo filtrado.
+            </span>
+            <span>
+              <strong>—</strong> = <strong>Sin cuentas registradas</strong> de esa marca en esa plataforma (0 perfiles).
+            </span>
+            <span>
+              <strong>Interacciones / Promedio por post</strong> = volumen total o promedio por post. Valor más alto es más favorable en respuesta.
+            </span>
+            <span>
+              <strong>Total Marca</strong> = suma de interacciones de esa marca en todas las redes activas seleccionadas.
+            </span>
+            <span>
+              <strong>Intensidad de color</strong> = magnitud relativa frente al valor máximo de la matriz (mayor intensidad = mayor aporte o promedio).
+            </span>
+          </div>
         </div>
       </div>
     </div>

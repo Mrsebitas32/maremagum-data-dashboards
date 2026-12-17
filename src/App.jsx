@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import Navbar from './components/Navbar';
+import Navbar, { THEME_PRESETS } from './components/Navbar';
 import FilterBar from './components/FilterBar';
 import OverviewTab from './components/OverviewTab';
 import TrendsTab from './components/TrendsTab';
@@ -12,15 +12,12 @@ import DetailDrawer from './components/DetailDrawer';
 import SyncModal from './components/SyncModal';
 import { computeAnalytics } from './utils/analytics';
 
+const VALID_TABS = ['overview', 'insights', 'trends', 'lab', 'formats', 'channels', 'posts'];
+
 function parseUrlParams() {
   if (typeof window === 'undefined') return {};
   const sp = new URLSearchParams(window.location.search);
-  const modeRaw = sp.get('mode') || sp.get('vista');
   const tab = sp.get('tab');
-  const validBasicTabs = ['overview', 'trends', 'channels', 'posts', 'formats'];
-  const validInsightsTabs = ['insights', 'lab'];
-  const isPro = modeRaw === 'advanced' || modeRaw === 'pro';
-  const isInsights = !isPro && (modeRaw === 'insights' || validInsightsTabs.includes(tab));
   const periodRaw = sp.get('period');
   const brandsRaw = sp.get('brands');
   const platform = sp.get('platform');
@@ -28,14 +25,7 @@ function parseUrlParams() {
   const start = sp.get('start') || '';
   const end = sp.get('end') || '';
   return {
-    viewMode: isPro ? 'pro' : isInsights ? 'insights' : 'basic',
-    tab: isInsights
-      ? validInsightsTabs.includes(tab)
-        ? tab
-        : 'insights'
-      : validBasicTabs.includes(tab)
-        ? tab
-        : 'overview',
+    tab: VALID_TABS.includes(tab) ? tab : 'overview',
     periodDays: periodRaw === 'custom' ? 'custom' : Number(periodRaw) || 30,
     customStart: start,
     customEnd: end,
@@ -50,7 +40,6 @@ export default function App() {
 
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
-  const [viewMode, setViewMode] = useState(initial.viewMode);
   const [activeTab, setActiveTab] = useState(initial.tab);
   const [periodDays, setPeriodDays] = useState(initial.periodDays);
   const [customStart, setCustomStart] = useState(initial.customStart);
@@ -65,12 +54,20 @@ export default function App() {
     if (typeof window === 'undefined') return false;
     return localStorage.getItem('brumThemeMode') === 'dark';
   });
+  const [themePreset, setThemePreset] = useState(() => {
+    if (typeof window === 'undefined') return 'brum';
+    return localStorage.getItem('brumThemePreset') || 'brum';
+  });
 
   const [manualOverrides, setManualOverrides] = useState(() => {
-    if (typeof window === 'undefined') return { narratives: {}, relevance: {}, reviewStatus: {}, groups: {}, pieceNarratives: {} };
+    if (typeof window === 'undefined') {
+      return { narratives: {}, relevance: {}, reviewStatus: {}, groups: {}, pieceNarratives: {} };
+    }
     try {
       const saved = localStorage.getItem('brumManualOverrides');
-      return saved ? JSON.parse(saved) : { narratives: {}, relevance: {}, reviewStatus: {}, groups: {}, pieceNarratives: {} };
+      return saved
+        ? JSON.parse(saved)
+        : { narratives: {}, relevance: {}, reviewStatus: {}, groups: {}, pieceNarratives: {} };
     } catch {
       return { narratives: {}, relevance: {}, reviewStatus: {}, groups: {}, pieceNarratives: {} };
     }
@@ -83,7 +80,6 @@ export default function App() {
   const [jumpFormat, setJumpFormat] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Ensure zen attribute from previous version is cleaned up
   useEffect(() => {
     document.documentElement.removeAttribute('data-zen');
   }, []);
@@ -101,6 +97,12 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem('brumThemePreset', themePreset);
+    } catch {}
+  }, [themePreset]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem('brumManualOverrides', JSON.stringify(manualOverrides));
     } catch {}
   }, [manualOverrides]);
@@ -109,13 +111,7 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const sp = new URLSearchParams();
-    if (viewMode === 'pro') {
-      sp.set('mode', 'pro');
-    } else if (viewMode === 'insights') {
-      sp.set('tab', activeTab === 'lab' ? 'lab' : 'insights');
-    } else if (activeTab !== 'overview') {
-      sp.set('tab', activeTab);
-    }
+    if (activeTab !== 'overview') sp.set('tab', activeTab);
     if (periodDays !== 30) sp.set('period', String(periodDays));
     if (periodDays === 'custom' && customStart && customEnd) {
       sp.set('start', customStart);
@@ -130,18 +126,7 @@ export default function App() {
     const qs = sp.toString();
     const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', newUrl);
-  }, [viewMode, activeTab, periodDays, customStart, customEnd, selectedBrands, selectedPlatform, contentScope]);
-
-  const handleChangeViewMode = (nextMode) => {
-    setViewMode(nextMode);
-    if (nextMode === 'insights' && !['insights', 'lab'].includes(activeTab)) {
-      setActiveTab('insights');
-    } else if (nextMode === 'pro' && typeof window !== 'undefined' && window.location.protocol === 'file:' && !['insights', 'lab'].includes(activeTab)) {
-      setActiveTab('insights');
-    } else if (nextMode === 'basic' && ['insights', 'lab'].includes(activeTab)) {
-      setActiveTab('overview');
-    }
-  };
+  }, [activeTab, periodDays, customStart, customEnd, selectedBrands, selectedPlatform, contentScope]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.__ECOSISTEMA_DATA__) {
@@ -171,31 +156,30 @@ export default function App() {
     [snapshot, periodDays, customStart, customEnd, selectedBrands, selectedPlatform, contentScope, manualOverrides]
   );
 
-  // Derive inspectedProfile cleanly from current analytics so it always inherits filters!
   const inspectedProfile = useMemo(() => {
     if (!inspectedProfileKey || !analytics) return null;
     return analytics.allChannelRows.find((c) => c.key === inspectedProfileKey) || null;
   }, [inspectedProfileKey, analytics]);
 
   const brandAvatars = useMemo(() => {
-    if (!snapshot?.profiles) return {};
+    if (!snapshot) return {};
     const map = {};
-    for (const b of snapshot.brands || []) {
-      const ps = snapshot.profiles
-        .filter((p) => p.brand === b.name && p.profile_pic)
-        .sort((a, b2) => (b2.summary?.followers_end?.value || 0) - (a.summary?.followers_end?.value || 0));
-      if (ps[0]?.profile_pic) map[b.name] = ps[0].profile_pic;
+    for (const p of snapshot.profiles) {
+      if (!map[p.brand] && p.profile_pic) map[p.brand] = p.profile_pic;
     }
     return map;
   }, [snapshot]);
 
   const handleSelectBrandsWithHistory = (nextBrands) => {
-    setPreviousBrandsSnapshot(selectedBrands);
-    setSelectedBrands(nextBrands);
+    const normalized = Array.isArray(nextBrands) && nextBrands.length > 0 ? nextBrands : null;
+    if (normalized && normalized.length === 1) {
+      setPreviousBrandsSnapshot(selectedBrands);
+    }
+    setSelectedBrands(normalized);
   };
 
   const handleRestorePreviousBrands = () => {
-    setSelectedBrands(previousBrandsSnapshot ?? null);
+    setSelectedBrands(previousBrandsSnapshot || null);
     setPreviousBrandsSnapshot(null);
   };
 
@@ -212,24 +196,19 @@ export default function App() {
     setSearchQuery('');
   };
 
-  const handleUpdatePostOverride = (uid, field, value, groupKey = null) => {
+  const handleUpdatePostOverride = (uid, field, value) => {
     setManualOverrides((prev) => {
       const next = {
-        narratives: { ...prev.narratives },
-        relevance: { ...prev.relevance },
-        reviewStatus: { ...prev.reviewStatus },
-        groups: { ...prev.groups },
-        pieceNarratives: { ...prev.pieceNarratives },
+        ...prev,
+        [field === 'narrative' ? 'narratives' : field]: {
+          ...(prev[field === 'narrative' ? 'narratives' : field] || {}),
+          [uid]: value,
+        },
+        reviewStatus: {
+          ...(prev.reviewStatus || {}),
+          [uid]: 'Revisada',
+        },
       };
-      if (field === 'narrative' && uid) {
-        next.narratives[uid] = value;
-        next.reviewStatus[uid] = 'Revisada';
-      } else if (field === 'relevance' && uid) {
-        next.relevance[uid] = value;
-        next.reviewStatus[uid] = 'Revisada';
-      } else if (field === 'pieceNarrative' && groupKey) {
-        next.pieceNarratives[groupKey] = value;
-      }
       return next;
     });
   };
@@ -266,95 +245,18 @@ export default function App() {
     );
   }
 
-  const isFileProtocol = typeof window !== 'undefined' && window.location.protocol === 'file:';
-
-  if (viewMode === 'pro' && !isFileProtocol) {
-    return (
-      <div className="flex h-screen flex-col overflow-hidden bg-[#120E19]">
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#008991]/70 bg-[#682C7C] px-3 py-1.5 text-white sm:px-5">
-          <div className="flex items-center gap-2.5 text-xs font-semibold">
-            <span className="inline-flex h-2 w-2 rounded-full bg-[#F2BB39]" />
-            <span className="font-display font-bold">Brum · Archivo Histórico Pro</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Modo de visualización"
-              className="flex items-center rounded-lg bg-[#471B56]/90 p-0.5 ring-1 ring-white/20"
-            >
-              <button
-                type="button"
-                onClick={() => handleChangeViewMode('basic')}
-                className="rounded-md px-2.5 py-1 text-[11px] font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
-              >
-                <span className="sm:hidden">1 · Básica</span>
-                <span className="hidden sm:inline">Opción 1 · Básica</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleChangeViewMode('insights')}
-                className="rounded-md px-2.5 py-1 text-[11px] font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
-              >
-                <span className="sm:hidden">Insights</span>
-                <span className="hidden sm:inline">Insights / DS</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleChangeViewMode('pro')}
-                className="rounded-md bg-[#F2BB39] px-2.5 py-1 text-[11px] font-bold text-[#292035] shadow-xs"
-              >
-                <span className="sm:hidden">2 · Pro</span>
-                <span className="hidden sm:inline">Opción 2 · Pro (17 dic)</span>
-              </button>
-            </div>
-
-            <a
-              href="./pro/"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden rounded-lg bg-white/12 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20 sm:inline-flex"
-            >
-              Abrir aparte ↗
-            </a>
-          </div>
-        </header>
-
-        <div
-          role="note"
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-amber-400/40 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-950 sm:px-5 dark:bg-amber-950/90 dark:text-amber-100"
-        >
-          <span>
-            <strong>Corte histórico heredado (no comparable directamente con Opción 1):</strong> conserva datos hasta el <strong>17 dic</strong> (con día parcial), muestra de <strong>671</strong> destacadas (vs. 775 actuales), fechas <strong>UTC</strong> en publicaciones e incluye métricas heredadas de alcance (<code>reach</code>) e impresiones (<code>impressions</code>).
-          </span>
-          <button
-            type="button"
-            onClick={() => handleChangeViewMode('insights')}
-            className="shrink-0 font-bold text-[#682C7C] underline hover:no-underline dark:text-amber-300"
-          >
-            Ver Insights actualizados (16 dic) →
-          </button>
-        </div>
-
-        <iframe
-          src="./pro/"
-          title="Ecosistema Digital · Versión Avanzada Pro"
-          className="min-h-0 w-full flex-1 border-0 bg-white"
-        />
-      </div>
-    );
-  }
+  const activeTheme = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
 
   return (
-    <div className="min-h-screen bg-[#F7F6FA] text-[#292035] transition-colors dark:bg-[#120E19] dark:text-[#F3F0F8]">
+    <div className={`min-h-screen ${activeTheme.lightBg} text-[#292035] transition-colors ${activeTheme.darkBg} dark:text-[#F3F0F8]`}>
       <div className="z-40 shadow-xs md:sticky md:top-0">
         <Navbar
-          viewMode={viewMode}
-          onChangeViewMode={handleChangeViewMode}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           dark={dark}
           setDark={setDark}
+          themePreset={themePreset}
+          setThemePreset={setThemePreset}
           presentationMode={presentationMode}
           setPresentationMode={setPresentationMode}
           startDate={analytics.startDate}
@@ -374,6 +276,7 @@ export default function App() {
           setCustomEnd={setCustomEnd}
           minDate={analytics.minDate}
           maxDate={analytics.maxDate}
+          dayCount={analytics.dayCount}
           startDate={analytics.startDate}
           endDate={analytics.endDate}
           prevStartDate={analytics.prevStartDate}
@@ -383,11 +286,9 @@ export default function App() {
           setSelectedBrands={handleSelectBrandsWithHistory}
           selectedPlatform={selectedPlatform}
           setSelectedPlatform={setSelectedPlatform}
-          contentScope={contentScope}
-          setContentScope={setContentScope}
           brands={snapshot.brands}
           brandAvatars={brandAvatars}
-          presentationMode={presentationMode}
+          themeAccent={activeTheme.accent}
           onResetAll={handleResetAll}
         />
       </div>
@@ -413,6 +314,21 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'insights' && (
+          <InsightsTab
+            analytics={analytics}
+            dark={dark}
+            onInspectDay={(d) => {
+              setInspectedProfileKey(null);
+              setInspectedDay(d);
+            }}
+            onInspectProfile={(prof) => {
+              setInspectedDay(null);
+              setInspectedProfileKey(prof.key);
+            }}
+          />
+        )}
+
         {activeTab === 'trends' && (
           <TrendsTab
             analytics={analytics}
@@ -426,6 +342,30 @@ export default function App() {
               setInspectedDay(null);
               setInspectedProfileKey(prof.key);
             }}
+          />
+        )}
+
+        {activeTab === 'lab' && (
+          <VisualLabTab
+            analytics={analytics}
+            dark={dark}
+            onInspectProfile={(prof) => {
+              setInspectedDay(null);
+              setInspectedProfileKey(prof.key);
+            }}
+          />
+        )}
+
+        {activeTab === 'formats' && (
+          <FormatsTab
+            analytics={analytics}
+            dark={dark}
+            onSelectTopicAndFormat={(topic, fmt) => {
+              setJumpNarrative(topic);
+              setJumpFormat(fmt);
+              setActiveTab('posts');
+            }}
+            onUpdatePostOverride={handleUpdatePostOverride}
           />
         )}
 
@@ -455,45 +395,6 @@ export default function App() {
             manualOverrides={manualOverrides}
             onUpdatePostOverride={handleUpdatePostOverride}
             onSplitPiece={handleSplitPiece}
-          />
-        )}
-
-        {activeTab === 'formats' && (
-          <FormatsTab
-            analytics={analytics}
-            onSelectTopicAndFormat={(topic, fmt) => {
-              setJumpNarrative(topic);
-              setJumpFormat(fmt);
-              setViewMode('basic');
-              setActiveTab('posts');
-            }}
-            onUpdatePostOverride={handleUpdatePostOverride}
-          />
-        )}
-
-        {activeTab === 'lab' && (
-          <VisualLabTab
-            analytics={analytics}
-            dark={dark}
-            onInspectProfile={(prof) => {
-              setInspectedDay(null);
-              setInspectedProfileKey(prof.key);
-            }}
-          />
-        )}
-
-        {activeTab === 'insights' && (
-          <InsightsTab
-            analytics={analytics}
-            dark={dark}
-            onInspectDay={(d) => {
-              setInspectedProfileKey(null);
-              setInspectedDay(d);
-            }}
-            onInspectProfile={(prof) => {
-              setInspectedDay(null);
-              setInspectedProfileKey(prof.key);
-            }}
           />
         )}
       </main>
