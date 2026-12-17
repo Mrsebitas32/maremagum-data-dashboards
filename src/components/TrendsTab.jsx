@@ -20,6 +20,7 @@ import {
   Table2,
 } from 'lucide-react';
 import {
+  escapeCsvCell,
   formatCompact,
   formatDateFull,
   formatDateShort,
@@ -254,7 +255,8 @@ export default function TrendsTab({
       r.total,
       ...seriesMetaList.map((s) => r[`raw_${s.key}`] ?? 0),
     ]);
-    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvLines = [headers, ...rows].map((row) => row.map(escapeCsvCell).join(','));
+    const csv = `\uFEFF${csvLines.join('\r\n')}`;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -429,7 +431,7 @@ export default function TrendsTab({
             {chartType === 'lines' ? (
               <LineChart
                 data={chartData}
-                margin={{ top: 12, right: 16, left: 4, bottom: 24 }}
+                margin={{ top: 12, right: 16, left: 4, bottom: 32 }}
                 onClick={(s) => s?.activeLabel && granularity === 'daily' && onInspectDay(s.activeLabel)}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -484,6 +486,7 @@ export default function TrendsTab({
                     stroke={s.color}
                     strokeWidth={2.3}
                     dot={false}
+                    isAnimationActive={false}
                     activeDot={{ r: 4 }}
                   />
                 ))}
@@ -491,7 +494,7 @@ export default function TrendsTab({
             ) : (
               <BarChart
                 data={chartData}
-                margin={{ top: 12, right: 16, left: 4, bottom: 24 }}
+                margin={{ top: 12, right: 16, left: 4, bottom: 32 }}
                 onClick={(s) => s?.activePayload?.[0]?.payload?.date && granularity === 'daily' && onInspectDay(s.activePayload[0].payload.date)}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -551,6 +554,7 @@ export default function TrendsTab({
                     stackId="stack"
                     fill={s.color}
                     maxBarSize={granularity === 'weekly' ? 38 : 18}
+                    isAnimationActive={false}
                     className={granularity === 'daily' ? 'cursor-pointer' : ''}
                   />
                 ))}

@@ -17,21 +17,22 @@ function parseUrlParams() {
   const sp = new URLSearchParams(window.location.search);
   const modeRaw = sp.get('mode') || sp.get('vista');
   const tab = sp.get('tab');
-  const isAdvanced = modeRaw === 'advanced' || modeRaw === 'pro' || tab === 'lab' || tab === 'insights';
+  const validBasicTabs = ['overview', 'trends', 'channels', 'posts', 'formats'];
+  const validInsightsTabs = ['insights', 'lab'];
+  const isPro = modeRaw === 'advanced' || modeRaw === 'pro';
+  const isInsights = !isPro && (modeRaw === 'insights' || validInsightsTabs.includes(tab));
   const periodRaw = sp.get('period');
   const brandsRaw = sp.get('brands');
   const platform = sp.get('platform');
   const scope = sp.get('scope');
   const start = sp.get('start') || '';
   const end = sp.get('end') || '';
-  const validBasicTabs = ['overview', 'trends', 'channels', 'posts', 'formats'];
-  const validAdvTabs = ['lab', 'insights'];
   return {
-    viewMode: isAdvanced ? 'advanced' : 'basic',
-    tab: isAdvanced
-      ? validAdvTabs.includes(tab)
+    viewMode: isPro ? 'pro' : isInsights ? 'insights' : 'basic',
+    tab: isInsights
+      ? validInsightsTabs.includes(tab)
         ? tab
-        : 'lab'
+        : 'insights'
       : validBasicTabs.includes(tab)
         ? tab
         : 'overview',
@@ -108,8 +109,13 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const sp = new URLSearchParams();
-    if (viewMode !== 'basic') sp.set('mode', viewMode);
-    if (activeTab !== (viewMode === 'advanced' ? 'lab' : 'overview')) sp.set('tab', activeTab);
+    if (viewMode === 'pro') {
+      sp.set('mode', 'pro');
+    } else if (viewMode === 'insights') {
+      sp.set('tab', activeTab === 'lab' ? 'lab' : 'insights');
+    } else if (activeTab !== 'overview') {
+      sp.set('tab', activeTab);
+    }
     if (periodDays !== 30) sp.set('period', String(periodDays));
     if (periodDays === 'custom' && customStart && customEnd) {
       sp.set('start', customStart);
@@ -128,9 +134,11 @@ export default function App() {
 
   const handleChangeViewMode = (nextMode) => {
     setViewMode(nextMode);
-    if (nextMode === 'advanced' && !['lab', 'insights'].includes(activeTab)) {
-      setActiveTab('lab');
-    } else if (nextMode === 'basic' && ['lab', 'insights'].includes(activeTab)) {
+    if (nextMode === 'insights' && !['insights', 'lab'].includes(activeTab)) {
+      setActiveTab('insights');
+    } else if (nextMode === 'pro' && typeof window !== 'undefined' && window.location.protocol === 'file:' && !['insights', 'lab'].includes(activeTab)) {
+      setActiveTab('insights');
+    } else if (nextMode === 'basic' && ['insights', 'lab'].includes(activeTab)) {
       setActiveTab('overview');
     }
   };
@@ -260,13 +268,13 @@ export default function App() {
 
   const isFileProtocol = typeof window !== 'undefined' && window.location.protocol === 'file:';
 
-  if (viewMode === 'advanced' && !isFileProtocol) {
+  if (viewMode === 'pro' && !isFileProtocol) {
     return (
       <div className="flex h-screen flex-col overflow-hidden bg-[#120E19]">
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-[#008991] bg-[#682C7C] px-3 py-1.5 text-white sm:px-5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#008991]/70 bg-[#682C7C] px-3 py-1.5 text-white sm:px-5">
           <div className="flex items-center gap-2.5 text-xs font-semibold">
             <span className="inline-flex h-2 w-2 rounded-full bg-[#F2BB39]" />
-            <span className="font-display font-bold">Brum · Selector de versión</span>
+            <span className="font-display font-bold">Brum · Archivo Histórico Pro</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -281,15 +289,23 @@ export default function App() {
                 className="rounded-md px-2.5 py-1 text-[11px] font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
               >
                 <span className="sm:hidden">1 · Básica</span>
-                <span className="hidden sm:inline">Opción 1 · Básica (Brum)</span>
+                <span className="hidden sm:inline">Opción 1 · Básica</span>
               </button>
               <button
                 type="button"
-                onClick={() => handleChangeViewMode('advanced')}
+                onClick={() => handleChangeViewMode('insights')}
+                className="rounded-md px-2.5 py-1 text-[11px] font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
+              >
+                <span className="sm:hidden">Insights</span>
+                <span className="hidden sm:inline">Insights / DS</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChangeViewMode('pro')}
                 className="rounded-md bg-[#F2BB39] px-2.5 py-1 text-[11px] font-bold text-[#292035] shadow-xs"
               >
                 <span className="sm:hidden">2 · Pro</span>
-                <span className="hidden sm:inline">Opción 2 · Avanzada (Pro)</span>
+                <span className="hidden sm:inline">Opción 2 · Pro (17 dic)</span>
               </button>
             </div>
 
@@ -304,6 +320,22 @@ export default function App() {
           </div>
         </header>
 
+        <div
+          role="note"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-amber-400/40 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-950 sm:px-5 dark:bg-amber-950/90 dark:text-amber-100"
+        >
+          <span>
+            <strong>Corte histórico heredado (no comparable directamente con Opción 1):</strong> conserva datos hasta el <strong>17 dic</strong> (con día parcial), muestra de <strong>671</strong> destacadas (vs. 775 actuales), fechas <strong>UTC</strong> en publicaciones e incluye métricas heredadas de alcance (<code>reach</code>) e impresiones (<code>impressions</code>).
+          </span>
+          <button
+            type="button"
+            onClick={() => handleChangeViewMode('insights')}
+            className="shrink-0 font-bold text-[#682C7C] underline hover:no-underline dark:text-amber-300"
+          >
+            Ver Insights actualizados (16 dic) →
+          </button>
+        </div>
+
         <iframe
           src="./pro/"
           title="Ecosistema Digital · Versión Avanzada Pro"
@@ -315,7 +347,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F7F6FA] text-[#292035] transition-colors dark:bg-[#120E19] dark:text-[#F3F0F8]">
-      <div className="sticky top-0 z-40 shadow-xs">
+      <div className="z-40 shadow-xs md:sticky md:top-0">
         <Navbar
           viewMode={viewMode}
           onChangeViewMode={handleChangeViewMode}

@@ -297,3 +297,15 @@ export function normalizeCaptionSignature(caption = '') {
   if (!cleaned) return '';
   return cleaned.slice(0, 56);
 }
+
+/** Escape CSV cell with formula-injection neutralization and RFC 4180 quoting. */
+export function escapeCsvCell(value) {
+  let str = value === null || value === undefined ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}

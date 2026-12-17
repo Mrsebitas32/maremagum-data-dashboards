@@ -36,12 +36,12 @@ export function computeDataScienceInsights(analytics) {
 
   const concentrationLabel =
     hhi >= 2500
-      ? 'Alta Concentración (Dominio Monopolístico)'
+      ? 'Concentración muy alta'
       : hhi >= 1500
-        ? 'Concentración Moderada'
-        : 'Ecosistema Diversificado';
+        ? 'Concentración moderada'
+        : 'Distribución diversificada';
 
-  // 2. Statistical Process Control (SPC) & Robust Anomaly Detection (Z-score + Modified Z / MAD)
+  // 2. Descriptive Peak & Outlier Reference (Z-score + Modified Z / MAD; non-Gaussian heavy-tailed series)
   const vals = dailySeries.map((d) => d.engagement || 0);
   const nD = vals.length;
   const mean = nD ? vals.reduce((a, b) => a + b, 0) / nD : 0;
@@ -80,8 +80,10 @@ export function computeDataScienceInsights(analytics) {
     .sort((a, b) => b.zScore - a.zScore)
     .slice(0, 6);
 
-  // 3. OLS Linear Regression & Pearson Correlation: Cadence (posts) vs Efficiency (avgEngPerPost)
-  const activeChannels = channelRows.filter((c) => c.window.posts > 0 && c.window.engagement > 0);
+  // 3. Exploratory OLS Linear Association: Cadence (posts) vs Average per Post (descriptive only; heterogeneous platforms)
+  const activeChannels = channelRows.filter(
+    (c) => c.window.posts > 0 && c.window.engagement > 0 && c.window.avgEngPerPost !== null
+  );
   const xs = activeChannels.map((c) => c.window.posts);
   const ys = activeChannels.map((c) => c.window.avgEngPerPost);
   const nC = activeChannels.length;
@@ -191,67 +193,68 @@ export function computeDataScienceInsights(analytics) {
   const insights = [];
 
   if (topBrand) {
+    const shareText = (topBrand.sharePct ?? 0).toFixed(1).replace('.', ',');
     insights.push({
       id: 'concentration',
-      tag: 'Concentración HHI',
+      tag: 'Cálculo descriptivo · Concentración',
       tone: hhi >= 2500 ? 'rose' : 'indigo',
       metric: `HHI ${Math.round(hhi).toLocaleString('es-ES')} · Gini ${gini.toFixed(2)}`,
-      headline: `Dependencia crítica: ${topBrand.short} concentra el ${topBrand.sharePct.toFixed(1)}% del ecosistema`,
-      diagnosis: `La entropía de diversificación es ${normalizedEntropy.toFixed(0)}% (de 100% ideal). Si cae la visibilidad orgánica de una sola figura, el ecosistema pierde más de tres cuartas partes de su impacto.`,
-      action: `Diversificar pauta y narrativa hacia marcas satélite (${brandStats[1]?.short || 'Municipalidad'} y ${brandStats[2]?.short || 'Fandoms'}) para reducir la dependencia por debajo del 60%.`,
+      headline: `${topBrand.short} concentra el ${shareText} % de las interacciones de la selección`,
+      diagnosis: `La entropía normalizada de la selección es ${normalizedEntropy.toFixed(0)} % (sobre un máximo teórico de 100 % si todas las marcas participaran igual). Un HHI elevado sugiere alta dependencia respecto a una sola marca.`,
+      action: `Hipótesis editorial: evaluar la distribución hacia cuentas institucionales o temáticas (${brandStats[1]?.short || 'Municipalidad'} y ${brandStats[2]?.short || 'Fandoms'}) si el objetivo es diversificar fuentes de conversación.`,
     });
   }
 
-  if (topFmt && worstFmt && topFmt.type !== worstFmt.type) {
+  if (topFmt && worstFmt && topFmt.type !== worstFmt.type && topFmt.avg_engagement != null && worstFmt.avg_engagement != null) {
     const mult = worstFmt.avg_engagement > 0 ? topFmt.avg_engagement / worstFmt.avg_engagement : 0;
     insights.push({
       id: 'format-roi',
-      tag: 'ROI de Contenido',
+      tag: 'Muestra descriptiva · Formatos',
       tone: 'teal',
-      metric: `${mult.toFixed(1)}× mayor retorno por pieza`,
-      headline: `${topFmt.label} multiplica por ${mult.toFixed(1)}× el impacto frente a ${worstFmt.label}`,
-      diagnosis: `Publicar ${topFmt.label} promedia ${Math.round(topFmt.avg_engagement).toLocaleString('es-ES')} interacciones/post vs. ${Math.round(worstFmt.avg_engagement).toLocaleString('es-ES')} en ${worstFmt.label}.`,
-      action: `Reasignar al menos 30% de la producción estática hacia ${topFmt.label} optimizado para retención en los primeros 3 segundos.`,
+      metric: `${mult.toFixed(1).replace('.', ',')}× promedio muestral`,
+      headline: `En la muestra, ${topFmt.label} promedia ${Math.round(topFmt.avg_engagement).toLocaleString('es-ES')} inter./pub. frente a ${Math.round(worstFmt.avg_engagement).toLocaleString('es-ES')} en ${worstFmt.label}`,
+      diagnosis: `Comparativa descriptiva sobre las publicaciones visibles en el corte. El promedio por formato mezcla redes distintas y puede verse elevado por picos virales aislados; consulta mediana y dispersión en «Formatos y Temas».`,
+      action: `Interpretación cautelosa: antes de reasignar producción hacia ${topFmt.label}, valida si el promedio se repite en publicaciones típicas (mediana) y dentro de la misma red.`,
     });
   }
 
   insights.push({
     id: 'cadence-ols',
-    tag: 'Regresión Cadencia vs. Impacto',
+    tag: 'Asociación exploratoria · OLS',
     tone: 'amber',
-    metric: `Pearson r = ${pearsonR.toFixed(2)} · R² = ${(rSquared * 100).toFixed(0)}%`,
+    metric: `Pearson r = ${pearsonR.toFixed(2)} · R² = ${(rSquared * 100).toFixed(0)} %`,
     headline:
       pearsonR < 0.2
-        ? 'Más volumen no garantiza más impacto por publicación'
-        : 'Existe correlación positiva entre constancia y rendimiento',
-    diagnosis: `La regresión OLS entre posts emitidos y eficiencia/post muestra r = ${pearsonR.toFixed(2)} (el volumen explica apenas ${(rSquared * 100).toFixed(0)}% de la varianza).${topEB ? ` Por score Bayesiano Empírico, el canal más sólido ajustado por tamaño muestral es ${topEB.name} (${topEB.ebScore.toLocaleString('es-ES')} pts).` : ''}`,
-    action: `Priorizar calidad narrativa y ventana horaria sobre cuota diaria de relleno en cuentas de alto volumen con bajo retorno.`,
+        ? 'No se observa asociación lineal fuerte entre cantidad de publicaciones y promedio/pub.'
+        : 'Se observa asociación lineal positiva en el corte actual (no implica causalidad)',
+    diagnosis: `Cálculo exploratorio entre canales activos de distintas redes y audiencias (r = ${pearsonR.toFixed(2)}, R² = ${(rSquared * 100).toFixed(0)} %).${topEB ? ` En la estimación suavizada por tamaño muestral (Bayes Empírico, m = 20), encabeza ${topEB.name} (${topEB.ebScore.toLocaleString('es-ES')} pts estimados).` : ''}`,
+    action: `Advertencia metodológica: esta recta no controla diferencias de plataforma ni de seguidores; úsala solo como exploración descriptiva junto con el detalle por canal.`,
   });
 
   if (anomalies.length > 0) {
     const bestAnom = anomalies[0];
     insights.push({
       id: 'anomaly',
-      tag: 'Detección de Anomalías (Z-Score)',
+      tag: 'Anomalía descriptiva · Z-Score',
       tone: 'purple',
       metric: `Z = +${bestAnom.zScore}σ · ${bestAnom.date}`,
-      headline: `${anomalies.length} picos estadísticos superan el límite superior de control (+2σ)`,
-      diagnosis: `El pico máximo del ${bestAnom.date} alcanzó +${bestAnom.zScore} desviaciones estándar sobre la media diaria (${Math.round(mean).toLocaleString('es-ES')} inter.).${bestAnom.driverPost ? ` Detonante: "${bestAnom.driverPost.caption.slice(0, 85)}…"` : ''}`,
-      action: `Auditar e institucionalizar el formato y gancho narrativo de los ${anomalies.length} días anómalos para replicar picos orgánicos.`,
+      headline: `${anomalies.length} días superan la banda de referencia μ + 2σ`,
+      diagnosis: `El pico máximo del ${bestAnom.date} alcanzó +${bestAnom.zScore} desviaciones sobre la media diaria (${Math.round(mean).toLocaleString('es-ES')} inter.). Al ser series asimétricas, +2σ identifica días atípicos de forma descriptiva y no constituye control estadístico gaussiano.${bestAnom.driverPost ? ` Publicación destacada de esa fecha: "${(bestAnom.driverPost.caption || '').slice(0, 85)}…"` : ''}`,
+      action: `Audita el panel del día para verificar qué cuentas y formatos concentraron la actividad registrada en esas fechas.`,
     });
   }
 
   if (topViral || topAccel || zeroPostCount > 0) {
     insights.push({
       id: 'momentum-gaps',
-      tag: 'Momentum & Cobertura',
+      tag: 'Cálculo descriptivo · Cobertura',
       tone: 'emerald',
-      metric: topAccel ? `${topAccel.short}: ${topAccel.deltaPct >= 0 ? '+' : ''}${topAccel.deltaPct}%` : `${zeroPostCount} inactivos`,
+      metric: topAccel ? `${topAccel.short}: ${topAccel.deltaPct >= 0 ? '+' : ''}${topAccel.deltaPct} %` : `${zeroPostCount} sin pub.`,
       headline: topViral
-        ? `${topViral.name} lidera propagación viral (${topViral.viralityRatio}% shares/likes) y ${zeroPostCount} canales siguen sin actividad`
-        : `${zeroPostCount} canales monitoreados no registran actividad en el periodo`,
-      diagnosis: `${topAccel ? `En momentum de 2ª vs 1ª mitad del periodo, ${topAccel.short} muestra ${topAccel.deltaPct >= 0 ? '+' : ''}${topAccel.deltaPct}% (${topAccel.status}).` : ''} Existen ${zeroPostCount} perfiles con 0 publicaciones indexadas (principalmente Medios Regionales recién integrados).`,
-      action: `Activar pauta o cronograma mínimo en canales inactivos y capitalizar los formatos con alta tasa de compartidos para expansión geográfica fuera de SCP.`,
+        ? `${topViral.name} registra la razón compartidos/me gusta más alta (${topViral.viralityRatio} %) y ${zeroPostCount} perfiles no registran publicaciones`
+        : `${zeroPostCount} canales monitoreados no registran publicaciones en el periodo`,
+      diagnosis: `${topAccel ? `Comparando 2ª mitad vs. 1ª mitad del periodo, ${topAccel.short} varía ${topAccel.deltaPct >= 0 ? '+' : ''}${topAccel.deltaPct} % (${topAccel.status}). ` : ''}Existen ${zeroPostCount} perfiles sin publicaciones registradas en la ventana actual; los ratios Shares/Likes no son directamente comparables entre redes distintas.`,
+      action: `Revisa en «Canales y Marcas» qué perfiles tienen cobertura confirmada con 0 publicaciones frente a perfiles fuera de actividad.`,
     });
   }
 

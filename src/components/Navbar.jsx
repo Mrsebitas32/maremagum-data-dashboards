@@ -24,8 +24,8 @@ const BASIC_TABS = [
 ];
 
 const ADVANCED_TABS = [
+  { id: 'insights', label: 'Insights / Data Science', icon: BrainCircuit },
   { id: 'lab', label: 'Lab Visual (Catálogo)', icon: Compass },
-  { id: 'insights', label: 'Data Science Pro', icon: BrainCircuit },
 ];
 
 export default function Navbar({
@@ -65,17 +65,19 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* 5 Core Sections (Básica) or Advanced Pro Sections */}
+        {/* 5 Core Sections (Básica) or Insights/Lab Sections */}
         <nav
           aria-label="Secciones principales"
           className="order-3 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-[#471B56]/80 p-1 sm:flex-nowrap sm:justify-start lg:justify-center 2xl:order-2 2xl:w-auto 2xl:shrink-0"
         >
-          {(viewMode === 'advanced' ? ADVANCED_TABS : BASIC_TABS).map((tab) => {
+          {(viewMode === 'insights' || viewMode === 'pro' ? ADVANCED_TABS : BASIC_TABS).map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold transition sm:px-3 sm:py-1.5 sm:text-[13px] ${
                   active
@@ -103,8 +105,9 @@ export default function Navbar({
           >
             <button
               type="button"
+              aria-pressed={viewMode === 'basic'}
               onClick={() => onChangeViewMode('basic')}
-              title="Opción 1: Visualización Básica (Estándar Brum · 5 secciones)"
+              title="Opción 1: Tablero Ejecutivo Brum (5 secciones · corte 16 dic)"
               className={`rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition ${
                 viewMode === 'basic'
                   ? 'bg-white text-[#682C7C] shadow-xs'
@@ -116,16 +119,31 @@ export default function Navbar({
             </button>
             <button
               type="button"
-              onClick={() => onChangeViewMode('advanced')}
-              title="Opción 2: Visualización Avanzada Pro (Lab Visual & Data Science)"
+              aria-pressed={viewMode === 'insights'}
+              onClick={() => onChangeViewMode('insights')}
+              title="Insights, Data Science y Lab Visual sobre el corte actualizado (16 dic)"
               className={`rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition ${
-                viewMode === 'advanced'
+                viewMode === 'insights'
+                  ? 'bg-[#008991] text-white shadow-xs'
+                  : 'text-white/85 hover:text-white'
+              }`}
+            >
+              <span className="sm:hidden">Insights</span>
+              <span className="hidden sm:inline">Insights / DS</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'pro'}
+              onClick={() => onChangeViewMode('pro')}
+              title="Opción 2: Versión Pro heredada (muestra de 671 destacadas · hasta 17 dic · fechas UTC)"
+              className={`rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition ${
+                viewMode === 'pro'
                   ? 'bg-[#F2BB39] text-[#292035] shadow-xs'
                   : 'text-white/85 hover:text-white'
               }`}
             >
               <span className="sm:hidden">2 · Pro</span>
-              <span className="hidden sm:inline">Opción 2 · Avanzada</span>
+              <span className="hidden sm:inline">Opción 2 · Pro</span>
             </button>
           </div>
           {!presentationMode && (

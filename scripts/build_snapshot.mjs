@@ -1,9 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BRAIN_DIR = 'C:\\Users\\user\\.gemini\\antigravity\\brain\\57d1801f-5daa-4591-b7d4-a494c3ee39b0';
-const LOG_PATH = path.join(BRAIN_DIR, '.system_generated', 'logs', 'transcript_full.jsonl');
+const LOG_PATH =
+  process.argv[2] ||
+  process.env.TRANSCRIPT_LOG_PATH ||
+  path.resolve('logs', 'transcript_full.jsonl');
 const OUT_PATH = path.resolve('public', 'data', 'ecosistema.json');
+
+if (!fs.existsSync(LOG_PATH)) {
+  console.error(
+    `Error: no se encontró el archivo de entrada JSONL en "${LOG_PATH}".\n` +
+      'Pasa la ruta como argumento: node scripts/build_snapshot.mjs <ruta-transcript_full.jsonl>\n' +
+      'o define la variable de entorno TRANSCRIPT_LOG_PATH.'
+  );
+  process.exit(1);
+}
 
 const lines = fs
   .readFileSync(LOG_PATH, 'utf8')

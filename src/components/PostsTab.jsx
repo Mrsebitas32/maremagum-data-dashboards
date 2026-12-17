@@ -315,7 +315,7 @@ export default function PostsTab({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
             <select
               value={brandFilter}
               onChange={(e) => setBrandFilter(e.target.value)}

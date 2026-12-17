@@ -90,7 +90,7 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
 
         <div className="rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>Correlación OLS (Vol × Efic.)</span>
+            <span>Asociación OLS (Vol × Prom.)</span>
             <TrendingUp className="h-4 w-4 text-[#0092A4]" />
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -102,13 +102,13 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Pendiente β = {regression.slope} inter./post extra
+            Exploratorio · pendiente β = {regression.slope} (sin causalidad)
           </p>
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>Anomalías Z-Score (≥ +2σ)</span>
+            <span>Picos descriptivos (≥ +2σ)</span>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -122,13 +122,13 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
             )}
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            μ = {formatCompact(spc.mean)} · UCL(+2σ) = {formatCompact(spc.ucl2)}
+            μ = {formatCompact(spc.mean)} · Umbral empírico +2σ = {formatCompact(spc.ucl2)}
           </p>
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-sm shadow-slate-200/60 ring-1 ring-slate-200/60 dark:bg-slate-900/90 dark:shadow-none dark:ring-slate-800/80">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>Líder Bayesiano Empírico</span>
+            <span>Estimación Bayes Empírica</span>
             <BrainCircuit className="h-4 w-4 text-[#662B81] dark:text-purple-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
@@ -150,10 +150,10 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
           <Sparkles className="h-5 w-5 text-[#00C2D6]" />
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-              Hallazgos Estadísticos y Decisiones Recomendadas
+              Lectura Cuantitativa y Notas Metodológicas
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Síntesis explícita basada en índices econométricos, control estadístico y ajuste muestral
+              Distingue métricas descriptivas observadas, estimaciones suavizadas (Bayes Empírico) e hipótesis editoriales (sin implicar causalidad)
             </p>
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               </p>
 
               <p className="mt-2 rounded-xl bg-white/75 px-3 py-2 text-xs leading-relaxed text-slate-700 ring-1 ring-slate-200/60 dark:bg-slate-900/60 dark:text-slate-200 dark:ring-slate-700/60">
-                <strong className="text-[#662B81] dark:text-[#00C2D6]">Acción táctica:</strong> {item.action}
+                <strong className="text-[#662B81] dark:text-[#00C2D6]">Lectura y cautela:</strong> {item.action}
               </p>
             </div>
           ))}
@@ -200,11 +200,11 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-amber-500" />
                 <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                  Gráfico de Control Estadístico (μ ± 2σ) y Anomalías Z-Score
+                  Detección Descriptiva de Picos (μ + 2σ y Z-Score / MAD)
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Los puntos ámbar superan el límite superior de control (+2σ) · clic en día para auditar detonante
+                Puntos ámbar superan μ + 2σ como referencia empírica (series sociales asimétricas, no gaussianas) · clic en día para auditar
               </p>
             </div>
           </div>
@@ -267,7 +267,7 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
                   stroke="#f59e0b"
                   strokeDasharray="4 4"
                   label={{
-                    value: `UCL (+2σ): ${formatCompact(spc.ucl2)}`,
+                    value: `Umbral +2σ: ${formatCompact(spc.ucl2)}`,
                     position: 'insideTopRight',
                     fontSize: 10,
                     fontWeight: 700,
@@ -335,11 +335,11 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-indigo-500" />
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                Regresión OLS: Frecuencia vs. Retorno/Post
+                Asociación Exploratoria OLS: Volumen vs. Promedio/Pub.
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Pearson r = {regression.pearsonR} · R² = {regression.rSquared}% · ¿publicar más diluye o potencia?
+              Pearson r = {regression.pearsonR} · R² = {regression.rSquared}% · descriptivo entre redes heterogéneas (no causal)
             </p>
           </div>
 
@@ -487,10 +487,10 @@ export default function InsightsTab({ analytics, dark, onInspectDay, onInspectPr
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                Ranking Bayesiano Empírico y Ratios de Resonancia
+                Estimación Bayesiana Empírica y Ratios Relativos
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Corrige sesgo de baja muestra (m = 20 posts) y mide Viralidad (Shares/Likes) vs. Debate (Com./Likes)
+                Contracción muestral hacia μ₀ (m = 20 pub.); Shares/Likes y Com./Likes varían por plataforma
               </p>
             </div>
             <ShieldAlert className="h-4 w-4 text-slate-400" />

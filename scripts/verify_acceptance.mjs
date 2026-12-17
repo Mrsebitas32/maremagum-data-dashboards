@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeAnalytics } from '../src/utils/analytics.js';
 import { computeDataScienceInsights } from '../src/utils/dataScience.js';
+import { escapeCsvCell } from '../src/utils/formatters.js';
 import { BRAND_QUICK_GROUPS, formatExact, formatSharePct, formatSignedPp } from '../src/utils/formatters.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -168,6 +169,8 @@ check('Formatters & Metric privacy checks', () => {
   assert.equal(formatSharePct(0.067), '<0,1 %');
   assert.equal(formatSharePct(3.74), '3,7 %');
   assert.equal(formatSignedPp(-7.5), '−7,5 pp');
+  assert.equal(escapeCsvCell('=CMD()'), "'=CMD()");
+  assert.equal(escapeCsvCell('17–23 nov, 2026'), '"17–23 nov, 2026"');
 
   const a30 = computeAnalytics(snapshot, { periodDays: 30 });
   for (const d of a30.dailySeries) {
@@ -182,6 +185,9 @@ check('Advanced Pro mode (brandRadar, dayHourGrid, DataScience) works across nor
   assert.ok(a30.brandRadar.length >= 1);
   const ds30 = computeDataScienceInsights(a30);
   assert.ok(ds30 && ds30.concentration && ds30.spc && ds30.regression);
+  const allInsightText = ds30.insights.map((i) => `${i.tag} ${i.headline} ${i.diagnosis}`).join(' ');
+  assert.equal(allInsightText.includes('ROI de Contenido'), false);
+  assert.equal(allInsightText.includes('Control Estadístico de Procesos'), false);
 
   const reg = computeAnalytics(snapshot, { periodDays: 30, selectedBrands: ['Medios Regionales'] });
   assert.equal(reg.dayHourGrid.length, 168);

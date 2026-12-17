@@ -206,6 +206,7 @@ export default function FormatsTab({
             const pMean = n.avgEngagement !== null ? Math.min((n.avgEngagement / maxDotScale) * 100, 96) : 0;
             const left = Math.min(pMed, pMean);
             const width = Math.abs(pMean - pMed);
+            const isClose = width < 2.2;
             return (
               <div
                 key={n.name}
@@ -221,18 +222,24 @@ export default function FormatsTab({
                       : `Top 3 = ${formatSharePct(n.top3SharePct)}`}
                   </p>
                 </div>
-                <div className="relative col-span-5 h-5 sm:col-span-6">
+                <div className="relative col-span-5 h-6 sm:col-span-6">
                   <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#E5E0EB] dark:bg-slate-800" />
                   <div
                     className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-slate-400/70"
                     style={{ left: `${left}%`, width: `${Math.max(width, 1)}%` }}
                   />
                   <span
-                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#682C7C] ring-2 ring-white dark:bg-purple-400 dark:ring-slate-900"
+                    className={`absolute top-1/2 z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-[#682C7C] ring-2 ring-white dark:bg-purple-400 dark:ring-slate-900 ${
+                      isClose ? '-translate-y-[85%]' : '-translate-y-1/2'
+                    }`}
+                    title={`Mediana: ${n.median !== null ? formatExact(Math.round(n.median)) : '—'}`}
                     style={{ left: `${pMed}%` }}
                   />
                   <span
-                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#008991] ring-2 ring-white dark:bg-teal-400 dark:ring-slate-900"
+                    className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#008991] ring-2 ring-white dark:bg-teal-400 dark:ring-slate-900 ${
+                      isClose ? '-translate-y-[15%]' : '-translate-y-1/2'
+                    }`}
+                    title={`Promedio: ${n.avgEngagement !== null ? formatExact(Math.round(n.avgEngagement)) : '—'}`}
                     style={{ left: `${pMean}%` }}
                   />
                 </div>

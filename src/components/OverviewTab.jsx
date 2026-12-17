@@ -49,13 +49,13 @@ function KpiCard({ title, value, deltaText, deltaPositive, subtext, icon: Icon, 
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
-      className={`group relative overflow-hidden rounded-2xl border border-[#E5E0EB] bg-white p-5 transition dark:border-slate-800 dark:bg-slate-900/90 ${
+      className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#E5E0EB] bg-white p-5 transition dark:border-slate-800 dark:bg-slate-900/90 ${
         onClick ? 'cursor-pointer hover:border-[#682C7C]/50 hover:shadow-sm' : ''
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#635C72] dark:text-slate-400">
+          <p className="truncate text-xs font-bold uppercase tracking-wider text-[#635C72] dark:text-slate-400">
             {title}
           </p>
           <p className="mt-1.5 font-display text-[28px] font-extrabold leading-none tabular-nums text-[#292035] dark:text-white sm:text-[32px]">
@@ -69,11 +69,13 @@ function KpiCard({ title, value, deltaText, deltaPositive, subtext, icon: Icon, 
           <Icon className="h-5 w-5" />
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-[#635C72] dark:text-slate-400">{subtext}</span>
+      <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+        <span className="min-w-0 truncate text-[#635C72] dark:text-slate-400" title={subtext}>
+          {subtext}
+        </span>
         {deltaText && (
           <span
-            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+            className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
               deltaPositive === true
                 ? 'bg-teal-500/12 text-[#008991] dark:text-teal-300'
                 : deltaPositive === false
@@ -374,7 +376,7 @@ export default function OverviewTab({
         />
 
         <KpiCard
-          title="Interacciones / publicación"
+          title="Interacciones / pub."
           value={
             kpis.avgEngagementPerPost !== null
               ? formatExact(Math.round(kpis.avgEngagementPerPost))
@@ -401,7 +403,7 @@ export default function OverviewTab({
         <KpiCard
           title="Seguidores sumados"
           value={formatCompact(kpis.totalFollowers)}
-          subtext={`Crecimiento neto: ${kpis.totalFollowersChange >= 0 ? '+' : '−'}${formatExact(Math.abs(kpis.totalFollowersChange))} (${kpis.followersCoverageCount}/${kpis.totalChannelCount} perf.)`}
+          subtext={`Neto: ${kpis.totalFollowersChange >= 0 ? '+' : '−'}${formatExact(Math.abs(kpis.totalFollowersChange))} (${kpis.followersCoverageCount}/${kpis.totalChannelCount})`}
           deltaText={
             kpis.totalFollowersGrowthPct !== null
               ? formatPct(kpis.totalFollowersGrowthPct, true)
@@ -481,8 +483,8 @@ export default function OverviewTab({
 
           <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
             {/* Donut Chart */}
-            <div className="flex flex-col items-center sm:col-span-5">
-              <div className="relative h-[200px] w-[200px]">
+            <div className="flex flex-col items-center sm:col-span-4">
+              <div className="relative h-[184px] w-[184px]">
                 {activeDonutSlices.length === 0 ? (
                   <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-dashed border-[#E5E0EB] p-4 text-center text-xs text-[#635C72] dark:border-slate-800 dark:text-slate-400">
                     Sin publicaciones registradas
@@ -497,9 +499,10 @@ export default function OverviewTab({
                           nameKey="name"
                           cx="50%"
                           cy="50%"
-                          innerRadius={62}
-                          outerRadius={90}
+                          innerRadius={56}
+                          outerRadius={82}
                           paddingAngle={1.2}
+                          isAnimationActive={false}
                           stroke={dark ? '#0f172a' : '#ffffff'}
                           strokeWidth={1.5}
                           className="cursor-pointer"
@@ -523,7 +526,7 @@ export default function OverviewTab({
                       </PieChart>
                     </ResponsiveContainer>
                     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span className="font-display text-xl font-extrabold tabular-nums text-[#292035] dark:text-white">
+                      <span className="font-display text-lg font-extrabold tabular-nums text-[#292035] dark:text-white">
                         {formatExact(kpis.totalEngagement)}
                       </span>
                       <span className="text-[11px] text-[#635C72] dark:text-slate-400">
@@ -539,18 +542,18 @@ export default function OverviewTab({
             </div>
 
             {/* Ordered Detail Table */}
-            <div className="sm:col-span-7">
+            <div className="sm:col-span-8">
               <div className="grid grid-cols-12 border-b border-[#E5E0EB] pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#635C72] dark:border-slate-800 dark:text-slate-400">
-                <span className="col-span-5">
+                <span className="col-span-6">
                   {effectiveDonutMode === 'brands' ? 'Marca' : effectiveDonutMode === 'platform' ? 'Red' : 'Perfil'}
                 </span>
                 <span className="col-span-2 text-right">Pub.</span>
-                <span className="col-span-3 text-right">Inter.</span>
+                <span className="col-span-2 text-right">Inter.</span>
                 <span className="col-span-2 text-right">
                   {isMultiSubset ? 'Sel.' : 'Cuota'}
                 </span>
               </div>
-              <div className="mt-1 max-h-[240px] space-y-1 overflow-y-auto pr-1">
+              <div className="mt-1 max-h-[250px] space-y-1 overflow-y-auto pr-1">
                 {donutRows.map((row) => (
                   <button
                     key={row.key}
@@ -561,30 +564,30 @@ export default function OverviewTab({
                         onInspectProfile(row.rawChannel);
                       }
                     }}
-                    className="grid w-full grid-cols-12 items-center rounded-lg px-1.5 py-1 text-left text-xs transition hover:bg-[#F7F6FA] focus:outline-none focus:ring-2 focus:ring-[#682C7C]/40 dark:hover:bg-slate-800/70"
+                    className="grid w-full grid-cols-12 items-center gap-1 rounded-lg px-1 py-1 text-left text-xs transition hover:bg-[#F7F6FA] focus:outline-none focus:ring-2 focus:ring-[#682C7C]/40 dark:hover:bg-slate-800/70"
                     title={
                       isMultiSubset
-                        ? `${formatSharePct(row.selectionPct)} de selección · ${formatSharePct(row.ecosystemPct)} del ecosistema`
-                        : undefined
+                        ? `${row.name}: ${formatSharePct(row.selectionPct)} de selección · ${formatSharePct(row.ecosystemPct)} del ecosistema`
+                        : row.name
                     }
                   >
-                    <span className="col-span-5 flex min-w-0 items-center gap-1.5">
+                    <span className="col-span-6 flex min-w-0 items-center gap-1.5">
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        className="h-2 w-2 shrink-0 rounded-full"
                         style={{ backgroundColor: row.engagement > 0 ? row.color : '#cbd5e1' }}
                       />
                       {row.platform && <SocialIcon platform={row.platform} className="h-3.5 w-3.5 shrink-0" />}
                       {row.kind === 'brand' && (
                         <BrandBadge brand={row.fullName} avatarUrl={row.avatarUrl} size="xs" />
                       )}
-                      <span className="truncate font-semibold text-[#292035] dark:text-slate-200">
+                      <span className="break-words font-semibold leading-tight text-[#292035] dark:text-slate-200">
                         {row.name}
                       </span>
                     </span>
                     <span className="col-span-2 text-right tabular-nums text-[#635C72] dark:text-slate-400">
                       {formatExact(row.posts)}
                     </span>
-                    <span className="col-span-3 text-right tabular-nums text-[#292035] dark:text-slate-200">
+                    <span className="col-span-2 text-right tabular-nums text-[#292035] dark:text-slate-200">
                       {formatExact(row.engagement)}
                     </span>
                     <span className="col-span-2 text-right font-bold tabular-nums text-[#682C7C] dark:text-teal-300">
@@ -651,7 +654,7 @@ export default function OverviewTab({
               {pulseStyle === 'bar' ? (
                 <BarChart
                   data={dailySeries}
-                  margin={{ top: 10, right: 12, left: -10, bottom: 0 }}
+                  margin={{ top: 10, right: 12, left: -10, bottom: 12 }}
                   onClick={(s) => s?.activeLabel && onInspectDay(s.activeLabel)}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -670,12 +673,18 @@ export default function OverviewTab({
                     tickLine={false}
                   />
                   <Tooltip content={renderPulseTooltip} />
-                  <Bar dataKey="engagement" fill="#682C7C" radius={[4, 4, 0, 0]} className="cursor-pointer" />
+                  <Bar
+                    dataKey="engagement"
+                    fill="#682C7C"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
+                    className="cursor-pointer"
+                  />
                 </BarChart>
               ) : pulseStyle === 'line' ? (
                 <LineChart
                   data={dailySeries}
-                  margin={{ top: 10, right: 12, left: -10, bottom: 0 }}
+                  margin={{ top: 10, right: 12, left: -10, bottom: 12 }}
                   onClick={(s) => s?.activeLabel && onInspectDay(s.activeLabel)}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -700,13 +709,14 @@ export default function OverviewTab({
                     stroke="#682C7C"
                     strokeWidth={2.5}
                     dot={false}
+                    isAnimationActive={false}
                     activeDot={{ r: 5, fill: '#008991', cursor: 'pointer' }}
                   />
                 </LineChart>
               ) : (
                 <AreaChart
                   data={dailySeries}
-                  margin={{ top: 10, right: 12, left: -10, bottom: 0 }}
+                  margin={{ top: 10, right: 12, left: -10, bottom: 12 }}
                   onClick={(s) => s?.activeLabel && onInspectDay(s.activeLabel)}
                 >
                   <defs>
@@ -737,6 +747,7 @@ export default function OverviewTab({
                     stroke="#682C7C"
                     strokeWidth={2.5}
                     fill="url(#brumPulse)"
+                    isAnimationActive={false}
                     activeDot={{ r: 5, fill: '#008991', cursor: 'pointer' }}
                   />
                 </AreaChart>
