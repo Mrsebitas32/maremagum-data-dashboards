@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const distDir = path.resolve('dist-share');
 const dataPath = path.resolve('public', 'data', 'ecosistema.json');
+const faviconPath = path.resolve('public', 'favicon.png');
 const outPath = path.resolve('share', 'ecosistema-santa-catarina.html');
 
 const cssFiles = fs.readdirSync(path.join(distDir, 'assets')).filter((f) => f.endsWith('.css'));
@@ -10,13 +11,17 @@ const css = cssFiles.map((f) => fs.readFileSync(path.join(distDir, 'assets', f),
 const js = fs.readFileSync(path.join(distDir, 'assets', 'bundle.js'), 'utf8');
 const dataRaw = fs.readFileSync(dataPath, 'utf8').replace(/<\/script>/gi, '<\\/script>');
 const safeJs = js.replace(/<\/script>/gi, '<\\/script>');
+const faviconTag = fs.existsSync(faviconPath)
+  ? `<link rel="icon" type="image/png" href="data:image/png;base64,${fs.readFileSync(faviconPath).toString('base64')}" />`
+  : '';
 
 const html = `<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ecosistema Digital · Guatemala - Santa Catarina | Brum</title>
+    <title>Ecosistema Digital · Santa Catarina Pinula | Brum</title>
+    ${faviconTag}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

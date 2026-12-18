@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Activity,
   BrainCircuit,
+  CalendarCheck2,
   Compass,
   LayoutDashboard,
   Layers,
@@ -9,7 +10,7 @@ import {
   Moon,
   Palette,
   Presentation,
-  RefreshCw,
+  Printer,
   Sun,
   Users,
 } from 'lucide-react';
@@ -71,7 +72,6 @@ export default function Navbar({
   presentationMode,
   setPresentationMode,
   endDate,
-  onOpenSync,
 }) {
   const activePreset = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
 
@@ -111,7 +111,7 @@ export default function Navbar({
         {/* Center Tabs — rounded-full Pro pill bar with distinct colored section icons */}
         <nav
           aria-label="Secciones principales"
-          className="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-full bg-[#1C0B28]/75 p-1.5 shadow-inner backdrop-blur-md lg:order-2 lg:w-auto lg:shrink-0"
+          className="no-print order-3 flex w-full items-center gap-1 overflow-x-auto rounded-full bg-[#1C0B28]/75 p-1.5 shadow-inner backdrop-blur-md lg:order-2 lg:w-auto lg:shrink-0"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -139,13 +139,13 @@ export default function Navbar({
           })}
         </nav>
 
-        {/* Right Controls — Palette Color Switcher + 16 dic + Presentación + Theme */}
+        {/* Right Controls — Palette Color Switcher + 16 dic + PDF + Presentación + Theme */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3">
           {!presentationMode && setThemePreset && (
             <button
               type="button"
               onClick={cycleTheme}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
+              className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
               title={`Estilo visual: ${activePreset.label} (clic para cambiar colores)`}
               aria-label={`Cambiar paleta de colores (actual: ${activePreset.label})`}
             >
@@ -154,18 +154,25 @@ export default function Navbar({
           )}
 
           {!presentationMode && (
+            <span
+              className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-2.5 text-xs font-semibold text-white ring-1 ring-white/20"
+              title={`Último día completo incluido: ${formatDateShort(endDate)}`}
+            >
+              <CalendarCheck2 className="h-3.5 w-3.5 text-teal-300" />
+              <span className="tabular-nums">Corte: {formatDateShort(endDate)}</span>
+            </span>
+          )}
+
+          {!presentationMode && (
             <button
               type="button"
-              onClick={onOpenSync}
-              className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
-              title="Ver ficha metodológica, cobertura y corte de datos"
+              onClick={() => window.print()}
+              aria-label="Exportar vista a PDF o imprimir"
+              title="Exportar vista actual como PDF o imprimir"
+              className="no-print inline-flex h-9 w-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20 2xl:w-auto 2xl:px-3"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="tabular-nums">{formatDateShort(endDate)}</span>
-              <RefreshCw className="h-3 w-3 text-purple-200" />
+              <Printer className="h-4 w-4 text-cyan-200" />
+              <span className="hidden 2xl:inline">PDF</span>
             </button>
           )}
 
@@ -178,14 +185,14 @@ export default function Navbar({
                 ? 'Salir de modo presentación'
                 : 'Modo presentación: oculta controles técnicos para reuniones'
             }
-            className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold ring-1 transition ${
+            className={`no-print inline-flex h-9 w-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs font-semibold ring-1 transition 2xl:w-auto 2xl:px-3 ${
               presentationMode
                 ? 'bg-[#F2BB39] text-[#292035] ring-[#F2BB39]'
                 : 'bg-white/10 text-white ring-white/20 hover:bg-white/20'
             }`}
           >
             <Presentation className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">
+            <span className="hidden 2xl:inline">
               {presentationMode ? 'Presentación ON' : 'Presentación'}
             </span>
           </button>
@@ -194,7 +201,7 @@ export default function Navbar({
             type="button"
             onClick={() => setDark(!dark)}
             aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
+            className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
           >
             {dark ? <Sun className="h-4 w-4 text-[#F2BB39]" /> : <Moon className="h-4 w-4" />}
           </button>

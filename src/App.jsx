@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import Navbar, { THEME_PRESETS } from './components/Navbar';
 import FilterBar from './components/FilterBar';
 import OverviewTab from './components/OverviewTab';
@@ -9,8 +10,28 @@ import FormatsTab from './components/FormatsTab';
 import VisualLabTab from './components/VisualLabTab';
 import InsightsTab from './components/InsightsTab';
 import DetailDrawer from './components/DetailDrawer';
-import SyncModal from './components/SyncModal';
+import BrumAiDrawer from './components/BrumAiDrawer';
+import Guatemala3DMap from './components/Guatemala3DMap';
 import { computeAnalytics } from './utils/analytics';
+import {
+  BRAND_META,
+  PLATFORM_META,
+  SIERO_BRAND_KEY,
+  formatDateShort,
+  formatExact,
+  formatPct,
+  formatSharePct,
+} from './utils/formatters';
+
+const TAB_LABELS = {
+  overview: 'Resumen',
+  insights: 'Insights',
+  trends: 'Tendencias',
+  lab: 'Lab Visual',
+  formats: 'Formatos',
+  channels: 'Canales',
+  posts: 'Top Posts',
+};
 
 const VALID_TABS = ['overview', 'insights', 'trends', 'lab', 'formats', 'channels', 'posts'];
 
@@ -75,10 +96,89 @@ export default function App() {
 
   const [inspectedDay, setInspectedDay] = useState(null);
   const [inspectedProfileKey, setInspectedProfileKey] = useState(null);
-  const [syncOpen, setSyncOpen] = useState(false);
   const [jumpNarrative, setJumpNarrative] = useState('ALL');
   const [jumpFormat, setJumpFormat] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Auto-hide sticky header when scrolled; reveal smoothly on hover/top-edge peek
+  const headerRef = useRef(null);
+  const closeMenuTimerRef = useRef(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [isScrolledPast, setIsScrolledPast] = useState(false);
+  const [menuHoverOpen, setMenuHoverOpen] = useState(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateHeight = () => {
+      const h = el.offsetHeight;
+      if (h > 0) setHeaderHeight(h);
+    };
+    updateHeight();
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [snapshot, presentationMode]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      setIsScrolledPast((prev) => {
+        if (!prev && y > 170) return true;
+        if (prev && y < 100) {
+          setMenuHoverOpen(false);
+          return false;
+        }
+        return prev;
+      });
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuHoverOpen(false);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  const openFloatingMenu = () => {
+    if (closeMenuTimerRef.current) {
+      clearTimeout(closeMenuTimerRef.current);
+      closeMenuTimerRef.current = null;
+    }
+    setMenuHoverOpen(true);
+  };
+
+  const scheduleCloseFloatingMenu = () => {
+    if (closeMenuTimerRef.current) clearTimeout(closeMenuTimerRef.current);
+    closeMenuTimerRef.current = setTimeout(() => {
+      const active = document.activeElement;
+      if (active && headerRef.current?.contains(active) && active.tagName === 'INPUT') {
+        return;
+      }
+      setMenuHoverOpen(false);
+    }, 180);
+  };
+
+  useEffect(() => {
+    if (!isScrolledPast || !menuHoverOpen) return undefined;
+    const onPointerMove = (e) => {
+      const rect = headerRef.current?.getBoundingClientRect();
+      const limitY = (rect?.bottom ?? 220) + 12;
+      if (e.clientY > limitY) {
+        scheduleCloseFloatingMenu();
+      } else {
+        openFloatingMenu();
+      }
+    };
+    window.addEventListener('mousemove', onPointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onPointerMove);
+      if (closeMenuTimerRef.current) clearTimeout(closeMenuTimerRef.current);
+    };
+  }, [isScrolledPast, menuHoverOpen]);
 
   useEffect(() => {
     document.documentElement.removeAttribute('data-zen');
@@ -170,6 +270,43 @@ export default function App() {
     return map;
   }, [snapshot]);
 
+  const heroTakeaway = useMemo(() => {
+    if (!snapshot || !analytics) return null;
+    const brandsActive = analytics.brandStats || [];
+    const totalEng = analytics.kpis?.totalEngagement || 0;
+    const totalPosts = analytics.kpis?.totalPosts || 0;
+    const deltaPct = analytics.kpis?.deltaEngagementPct;
+    const deltaSuffix =
+      deltaPct !== null && deltaPct !== undefined
+        ? ` (${formatPct(deltaPct, true)} frente al periodo previo)`
+        : '';
+
+    if (totalEng === 0) {
+      return 'Sin interacciones registradas con esta combinación de filtros; prueba ampliar el periodo o cambiar de marca.';
+    }
+    if (brandsActive.length === 1) {
+      const only = brandsActive[0];
+      return `${only.short} registra ${formatExact(only.engagement)} interacciones en ${formatExact(only.posts)} publicaciones (${formatExact(Math.round(only.avgPerPost || 0))} por post)${deltaSuffix}.`;
+    }
+    const leader = brandsActive[0];
+    const second = brandsActive[1];
+    const isSieroExcluded =
+      snapshot.brands.some((b) => b.name === SIERO_BRAND_KEY) &&
+      !brandsActive.some((b) => b.name === SIERO_BRAND_KEY);
+
+    if (isSieroExcluded && leader) {
+      return `Sin Sebastián Siero, ${leader.short} lidera con el ${formatSharePct(leader.sharePct)} de las ${formatExact(totalEng)} interacciones restantes en ${formatExact(totalPosts)} posts${deltaSuffix}.`;
+    }
+    if (leader) {
+      const runnerUp =
+        second && second.engagement > 0
+          ? `, seguido por ${second.short} (${formatSharePct(second.sharePct)})`
+          : '';
+      return `${leader.short} concentra el ${formatSharePct(leader.sharePct)} de las interacciones del periodo (${formatExact(leader.engagement)})${runnerUp}${deltaSuffix}.`;
+    }
+    return null;
+  }, [analytics, snapshot]);
+
   const handleSelectBrandsWithHistory = (nextBrands) => {
     const normalized = Array.isArray(nextBrands) && nextBrands.length > 0 ? nextBrands : null;
     if (normalized && normalized.length === 1) {
@@ -247,9 +384,75 @@ export default function App() {
 
   const activeTheme = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
 
+  const brandSummaryLabel = !selectedBrands || selectedBrands.length === 0
+    ? 'Todas las marcas'
+    : selectedBrands.length === 8 && !selectedBrands.includes('Oficiales Sebastian Siero')
+      ? 'Sin Sebastián Siero'
+      : selectedBrands.length === 1
+        ? BRAND_META[selectedBrands[0]]?.short || selectedBrands[0]
+        : `${selectedBrands.length} marcas`;
+
+  const periodSummaryLabel = periodDays === 'custom'
+    ? 'Fechas'
+    : Number(periodDays) === 360
+      ? '1 año'
+      : `${periodDays}d`;
+
+  const platformSummaryLabel = selectedPlatform === 'ALL'
+    ? null
+    : PLATFORM_META[selectedPlatform]?.label || selectedPlatform;
+
   return (
     <div className={`min-h-screen ${activeTheme.lightBg} text-[#292035] transition-colors ${activeTheme.darkBg} dark:text-[#F3F0F8]`}>
-      <div className="z-40 shadow-xs md:sticky md:top-0">
+      {/* Slim Floating Hover Trigger when scrolled down */}
+      {isScrolledPast && !menuHoverOpen && (
+        <div
+          onMouseEnter={openFloatingMenu}
+          className="no-print fixed inset-x-0 top-0 z-50 flex h-4 justify-center"
+        >
+          <button
+            type="button"
+            onClick={openFloatingMenu}
+            aria-label="Mostrar menú y filtros"
+            className="mt-2 inline-flex h-8 items-center gap-2 rounded-full border border-white/25 px-3.5 text-xs font-semibold text-white shadow-lg shadow-purple-950/25 backdrop-blur-md transition hover:scale-[1.02]"
+            style={{ background: activeTheme.headerBg }}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#00D4E5]" />
+            <span>{TAB_LABELS[activeTab] || 'Menú'}</span>
+            <span className="text-white/40">·</span>
+            <span className="text-teal-200">{periodSummaryLabel}</span>
+            <span className="hidden text-white/40 sm:inline">·</span>
+            <span className="hidden max-w-[160px] truncate text-purple-100 sm:inline">
+              {brandSummaryLabel}
+              {platformSummaryLabel ? ` (${platformSummaryLabel})` : ''}
+            </span>
+            <span className="hidden text-[10px] font-medium text-white/70 md:inline">
+              · pasa el mouse para menú
+            </span>
+            <ChevronDown className="h-3.5 w-3.5 text-white/80" />
+          </button>
+        </div>
+      )}
+
+      {/* Reserved height container prevents layout jump when header switches to fixed overlay */}
+      <div
+        className="print:min-h-0"
+        style={isScrolledPast && headerHeight > 0 ? { minHeight: `${headerHeight}px` } : undefined}
+      >
+        <div
+          ref={headerRef}
+          onMouseEnter={isScrolledPast ? openFloatingMenu : undefined}
+          onMouseLeave={isScrolledPast ? scheduleCloseFloatingMenu : undefined}
+          className={
+            isScrolledPast
+              ? `print-header-only fixed inset-x-0 top-0 z-50 shadow-2xl transition-all duration-200 ease-out ${
+                  menuHoverOpen
+                    ? 'translate-y-0 opacity-100 pointer-events-auto'
+                    : '-translate-y-full opacity-0 pointer-events-none'
+                }`
+              : 'relative z-40 shadow-xs'
+          }
+        >
         <Navbar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -264,36 +467,103 @@ export default function App() {
           dayCount={analytics.dayCount}
           brandCount={snapshot.brands.length}
           profileCount={snapshot.profiles.length}
-          onOpenSync={() => setSyncOpen(true)}
         />
 
-        <FilterBar
-          periodDays={periodDays}
-          setPeriodDays={setPeriodDays}
-          customStart={customStart}
-          setCustomStart={setCustomStart}
-          customEnd={customEnd}
-          setCustomEnd={setCustomEnd}
-          minDate={analytics.minDate}
-          maxDate={analytics.maxDate}
-          dayCount={analytics.dayCount}
-          startDate={analytics.startDate}
-          endDate={analytics.endDate}
-          prevStartDate={analytics.prevStartDate}
-          prevEndDate={analytics.prevEndDate}
-          hasComparableHistory={analytics.hasComparableHistory}
-          selectedBrands={selectedBrands}
-          setSelectedBrands={handleSelectBrandsWithHistory}
-          selectedPlatform={selectedPlatform}
-          setSelectedPlatform={setSelectedPlatform}
-          brands={snapshot.brands}
-          brandAvatars={brandAvatars}
-          themeAccent={activeTheme.accent}
-          onResetAll={handleResetAll}
-        />
+        <div className="no-print">
+          <FilterBar
+            periodDays={periodDays}
+            setPeriodDays={setPeriodDays}
+            customStart={customStart}
+            setCustomStart={setCustomStart}
+            customEnd={customEnd}
+            setCustomEnd={setCustomEnd}
+            minDate={analytics.minDate}
+            maxDate={analytics.maxDate}
+            dayCount={analytics.dayCount}
+            startDate={analytics.startDate}
+            endDate={analytics.endDate}
+            prevStartDate={analytics.prevStartDate}
+            prevEndDate={analytics.prevEndDate}
+            hasComparableHistory={analytics.hasComparableHistory}
+            selectedBrands={selectedBrands}
+            setSelectedBrands={handleSelectBrandsWithHistory}
+            selectedPlatform={selectedPlatform}
+            setSelectedPlatform={setSelectedPlatform}
+            brands={snapshot.brands}
+            brandAvatars={brandAvatars}
+            themeAccent={activeTheme.accent}
+            onResetAll={handleResetAll}
+          />
+        </div>
+
+        {isScrolledPast && menuHoverOpen && (
+          <div className="no-print flex justify-center border-b border-[#E5E0EB]/70 bg-white/95 py-1 md:hidden dark:border-slate-800 dark:bg-slate-900/95">
+            <button
+              type="button"
+              onClick={() => setMenuHoverOpen(false)}
+              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-0.5 text-[11px] font-semibold text-[#635C72] dark:bg-slate-800 dark:text-slate-300"
+            >
+              <X className="h-3 w-3" />
+              Ocultar menú
+            </button>
+          </div>
+        )}
+        </div>
       </div>
 
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+        {activeTab === 'overview' ? (
+          <div className="mb-6 grid grid-cols-1 items-center gap-5 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/90 lg:grid-cols-12">
+            <div className="space-y-2.5 lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#008991]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#008991] dark:bg-teal-500/15 dark:text-teal-300">
+                <span>Territorio · Santa Catarina Pinula, Guatemala</span>
+              </div>
+              <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#662B81] dark:text-white sm:text-3xl lg:text-[34px] lg:leading-tight">
+                ECOSISTEMA DIGITAL SEBASTIÁN SIERO
+              </h1>
+              <p className="max-w-2xl text-xs leading-relaxed text-[#635C72] dark:text-slate-300 sm:text-sm">
+                Panorama ejecutivo de actividad y respuesta pública en redes sociales ·{' '}
+                <strong className="text-[#292035] dark:text-white">{snapshot.brands.length} marcas</strong> ·{' '}
+                <strong className="text-[#292035] dark:text-white">{snapshot.profiles.length} perfiles monitoreados</strong> · corte al{' '}
+                <strong className="text-[#292035] dark:text-white">{formatDateShort(analytics.endDate)}</strong>.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <span className="rounded-xl bg-[#F7F6FA] px-3 py-1.5 font-bold tabular-nums text-[#662B81] ring-1 ring-[#E5E0EB] dark:bg-slate-800 dark:text-purple-200 dark:ring-slate-700">
+                  {formatExact(analytics.kpis.totalEngagement)} interacciones
+                </span>
+                <span className="rounded-xl bg-[#F7F6FA] px-3 py-1.5 font-bold tabular-nums text-[#008991] ring-1 ring-[#E5E0EB] dark:bg-slate-800 dark:text-teal-300 dark:ring-slate-700">
+                  {analytics.kpis.activeChannelCount} / {analytics.kpis.totalChannelCount} cuentas activas
+                </span>
+                <span className="rounded-xl bg-[#F7F6FA] px-3 py-1.5 font-semibold text-[#635C72] ring-1 ring-[#E5E0EB] dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
+                  Región Metropolitana · 14.57° N, 90.50° O
+                </span>
+              </div>
+              {heroTakeaway && (
+                <div className="flex items-start gap-2 rounded-xl border border-[#008991]/20 bg-[#F7F6FA] px-3.5 py-2 text-xs leading-relaxed text-[#292035] dark:border-teal-800/50 dark:bg-slate-800/70 dark:text-slate-200">
+                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#008991] dark:text-teal-300" />
+                  <span>
+                    <strong className="text-[#662B81] dark:text-purple-200">Lectura clave:</strong>{' '}
+                    {heroTakeaway}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-5">
+              <Guatemala3DMap analytics={analytics} dark={dark} compact />
+            </div>
+          </div>
+        ) : (
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E0EB] pb-3 dark:border-slate-800">
+            <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#662B81] dark:text-white sm:text-3xl">
+              ECOSISTEMA DIGITAL SEBASTIÁN SIERO
+            </h1>
+            <span className="text-xs font-semibold text-[#635C72] dark:text-slate-400">
+              Santa Catarina Pinula · {snapshot.brands.length} marcas · {snapshot.profiles.length} perfiles
+            </span>
+          </div>
+        )}
+
         {activeTab === 'overview' && (
           <OverviewTab
             analytics={analytics}
@@ -423,11 +693,17 @@ export default function App() {
         }}
       />
 
-      <SyncModal
-        open={syncOpen}
-        onClose={() => setSyncOpen(false)}
+      <BrumAiDrawer
         snapshot={snapshot}
         analytics={analytics}
+        activeTab={activeTab}
+        periodDays={periodDays}
+        customStart={customStart}
+        customEnd={customEnd}
+        selectedBrands={selectedBrands}
+        selectedPlatform={selectedPlatform}
+        contentScope={contentScope}
+        manualOverrides={manualOverrides}
       />
     </div>
   );

@@ -341,33 +341,63 @@ export default function DataVizCatalogCharts({ analytics, dark }) {
             {brandNetMix.rows.length === 0 ? (
               <p className="py-12 text-center text-xs text-[#635C72]">Sin interacciones registradas en esta selección.</p>
             ) : (
-              <div className="space-y-2.5">
-                {brandNetMix.rows.slice(0, 7).map((row) => (
-                  <div key={row.brand} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <BrandBadge brand={row.brand} avatarUrl={row.avatarUrl} size="xs" />
-                        <span className="truncate font-bold text-[#292035] dark:text-white">{row.short}</span>
-                      </span>
-                      <span className="shrink-0 tabular-nums text-[11px]">
-                        <strong className="text-[#682C7C] dark:text-teal-300">{row.sharePct.toFixed(1).replace('.', ',')} %</strong>{' '}
-                        <span className="text-[#635C72] dark:text-slate-400">({formatCompact(row.engagement)})</span>
-                      </span>
+              <div className="space-y-3">
+                {brandNetMix.rows.slice(0, 7).map((row) => {
+                  const barTotalPct = Math.max(row.sharePct, 4);
+                  return (
+                    <div key={row.brand} className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <BrandBadge brand={row.brand} avatarUrl={row.avatarUrl} size="xs" />
+                          <span className="truncate font-bold text-[#292035] dark:text-white">{row.short}</span>
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {row.stacks.map((st) => (
+                            <span
+                              key={st.platform}
+                              title={`${row.short} en ${st.label}: ${st.pctOfBrand.toFixed(1).replace('.', ',')} % (${formatExact(st.val)})`}
+                              className="inline-flex items-center gap-1 rounded-md bg-[#F7F6FA] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#292035] ring-1 ring-[#E5E0EB]/80 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
+                            >
+                              <SocialIcon platform={st.platform} className="h-3 w-3 shrink-0" />
+                              <span>{st.pctOfBrand >= 1 ? `${st.pctOfBrand.toFixed(0)}%` : '<1%'}</span>
+                            </span>
+                          ))}
+                          <span className="ml-1 shrink-0 tabular-nums text-[11px]">
+                            <strong className="text-[#682C7C] dark:text-teal-300">{row.sharePct.toFixed(1).replace('.', ',')} %</strong>{' '}
+                            <span className="text-[#635C72] dark:text-slate-400">({formatCompact(row.engagement)})</span>
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex h-6 w-full gap-[1px] overflow-hidden rounded-lg bg-[#F7F6FA] dark:bg-slate-800">
+                        {row.stacks.map((st) => {
+                          const segWidth = Math.max((st.pctOfBrand * barTotalPct) / 100, 1.4);
+                          const showIcon = segWidth >= 4.2;
+                          const showPct = segWidth >= 10.5;
+                          return (
+                            <div
+                              key={st.platform}
+                              title={`${row.short} · ${st.label}: ${st.pctOfBrand.toFixed(1).replace('.', ',')} % de la marca (${formatExact(st.val)})`}
+                              className="flex items-center justify-center gap-1 overflow-hidden px-1 transition-opacity hover:opacity-90"
+                              style={{
+                                width: `${segWidth}%`,
+                                backgroundColor: st.color,
+                              }}
+                            >
+                              {showIcon && (
+                                <SocialIcon platform={st.platform} className="h-3.5 w-3.5 shrink-0" color="#ffffff" />
+                              )}
+                              {showPct && (
+                                <span className="truncate text-[10px] font-bold tabular-nums text-white">
+                                  {st.pctOfBrand.toFixed(0)}%
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#F7F6FA] dark:bg-slate-800">
-                      {row.stacks.map((st) => (
-                        <div
-                          key={st.platform}
-                          title={`${row.short} · ${st.label}: ${st.pctOfBrand.toFixed(1).replace('.', ',')} % de la marca (${formatExact(st.val)})`}
-                          style={{
-                            width: `${Math.max((st.pctOfBrand * Math.max(row.sharePct, 4)) / 100, 1)}%`,
-                            backgroundColor: st.color,
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
 
                 <div className="mt-2 flex flex-wrap items-center gap-4 pt-1 text-[11px] text-[#635C72] dark:text-slate-300">
                   {['facebook', 'instagram', 'tiktok', 'twitter'].map((pl) => (

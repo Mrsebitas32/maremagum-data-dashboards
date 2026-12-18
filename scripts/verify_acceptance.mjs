@@ -4,6 +4,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeAnalytics } from '../src/utils/analytics.js';
 import { computeDataScienceInsights } from '../src/utils/dataScience.js';
+import {
+  answerWithDeterministicEngine,
+  buildBrumAiContext,
+  getSuggestedQuestions,
+} from '../src/utils/brumAiEngine.js';
+import brumAiHandler from '../netlify/functions/brum-ai.mjs';
 import { escapeCsvCell, SIERO_BRAND_KEY } from '../src/utils/formatters.js';
 import { BRAND_QUICK_GROUPS, formatExact, formatSharePct, formatSignedPp } from '../src/utils/formatters.js';
 
@@ -208,5 +214,172 @@ check('Excluding Sebastian Siero recalculates totals across all 8 remaining bran
   const shareSum = ex.brandStats.reduce((s, b) => s + (b.selectionSharePct || 0), 0);
   assert.ok(Math.abs(shareSum - 100) < 1e-9);
 });
+
+check('BRUM AI grounded context & deterministic answers respect filters, universe vs sample, and unavailable metrics', () => {
+  const a30 = computeAnalytics(snapshot, { periodDays: 30 });
+  const ctx30 = buildBrumAiContext({
+    snapshot,
+    analytics: a30,
+    activeTab: 'trends',
+    periodDays: 30,
+  });
+  assert.equal(ctx30.universe_kpis.total_engagement, 293343);
+  assert.equal(ctx30.universe_kpis.total_posts, 596);
+  assert.equal(ctx30.sample_metrics.sample_posts_count, 130);
+  assert.equal(ctx30.active_view.siero_excluded, false);
+  assert.equal(ctx30.capabilities_and_limits.reach, false);
+  assert.equal(ctx30.capabilities_and_limits.impressions, false);
+  assert.equal(ctx30.capabilities_and_limits.realtime, false);
+
+  const reachAns = answerWithDeterministicEngine('¿Cuál fue el alcance e impresiones?', ctx30);
+  assert.equal(reachAns.title, 'Métrica no disponible en esta extracción');
+  assert.ok(reachAns.sections[0].text.includes('no están disponibles'));
+
+  const realtimeAns = answerWithDeterministicEngine('¿Esto se actualiza en tiempo real?', ctx30);
+  assert.equal(realtimeAns.title, 'Modo de actualización de datos');
+  assert.ok(realtimeAns.sections[0].text.includes('2026-12-16'));
+
+  const sieroAns = answerWithDeterministicEngine('¿Qué cambia cuando excluimos a Sebastián Siero?', ctx30);
+  assert.ok(sieroAns.sections.some((s) => (s.items || []).some((i) => i.includes('69.964'))));
+
+  const withoutSieroBrands = a30.allBrandStats.map((b) => b.name).filter((n) => n !== SIERO_BRAND_KEY);
+  const exAnalytics = computeAnalytics(snapshot, { periodDays: 30, selectedBrands: withoutSieroBrands });
+  const ctxNoSiero = buildBrumAiContext({
+    snapshot,
+    analytics: exAnalytics,
+    activeTab: 'channels',
+    periodDays: 30,
+    selectedBrands: withoutSieroBrands,
+  });
+  assert.equal(ctxNoSiero.active_view.siero_excluded, true);
+  assert.equal(ctxNoSiero.universe_kpis.total_engagement, 69964);
+  const summaryNoSiero = answerWithDeterministicEngine('Resumen ejecutivo', ctxNoSiero);
+  assert.ok(summaryNoSiero.sections[0].text.includes('69.964'));
+  assert.ok(summaryNoSiero.scopeNote.includes('Sin Sebastián Siero'));
+
+  const suggTrends = getSuggestedQuestions('trends', ctx30);
+  assert.ok(suggTrends.some((q) => q.includes('picos diarios')));
+});
+
+await (async () => {
+  const prevOpenAi = process.env.OPENAI_API_KEY;
+  const prevGemini = process.env.GEMINI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+
+  try {
+    const a30 = computeAnalytics(snapshot, { periodDays: 30 });
+    const ctx30 = buildBrumAiContext({ snapshot, analytics: a30, periodDays: 30 });
+
+    const getRes = await brumAiHandler(new Request('http://localhost/.netlify/functions/brum-ai', { method: 'GET' }));
+    assert.equal(getRes.status, 200);
+    const getBody = await getRes.json();
+    assert.equal(getBody.configured, false);
+
+    const postUnconf = await brumAiHandler(
+      new Request('http://localhost/.netlify/functions/brum-ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: 'Resumen', context: ctx30 }),
+      })
+    );
+    assert.equal(postUnconf.status, 503);
+    const unconfBody = await postUnconf.json();
+    assert.equal(unconfBody.code, 'PROVIDER_NOT_CONFIGURED');
+
+    const putRes = await brumAiHandler(new Request('http://localhost/.netlify/functions/brum-ai', { method: 'PUT' }));
+    assert.equal(putRes.status, 405);
+
+    const badOriginRes = await brumAiHandler(
+      new Request('http://localhost/.netlify/functions/brum-ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example.com' },
+        body: JSON.stringify({ question: 'Resumen', context: ctx30 }),
+      })
+    );
+    assert.equal(badOriginRes.status, 403);
+
+    const oversizedRes = await brumAiHandler(
+      new Request('http://localhost/.netlify/functions/brum-ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Content-Length': '50000' },
+        body: JSON.stringify({ question: 'Resumen', context: ctx30 }),
+      })
+    );
+    assert.equal(oversizedRes.status, 413);
+
+    // Verify Gemini header auth (x-goog-api-key, no ?key= in URL) & prompt isolation with mocked fetch
+    process.env.GEMINI_API_KEY = 'dummy-test-key';
+    const origFetch = globalThis.fetch;
+    let capturedUrl = '';
+    let capturedHeaders = {};
+    let capturedBody = null;
+    globalThis.fetch = async (url, init) => {
+      capturedUrl = String(url);
+      capturedHeaders = init?.headers || {};
+      capturedBody = JSON.parse(init?.body || '{}');
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      title: 'Resumen test',
+                      sections: [{ label: 'Hallazgo principal', text: '293.343 interacciones.' }],
+                      followUps: [],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
+    try {
+      const okRes = await brumAiHandler(
+        new Request('https://siero.dashboardsbrum.digital/.netlify/functions/brum-ai', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: 'https://siero.dashboardsbrum.digital',
+          },
+          body: JSON.stringify({ question: 'Resumen', context: ctx30 }),
+        })
+      );
+      assert.equal(okRes.status, 200);
+      assert.equal(capturedUrl.includes('?key='), false, 'API key must not appear in URL query string');
+      assert.equal(capturedHeaders['x-goog-api-key'], 'dummy-test-key');
+      const sysText = capturedBody?.systemInstruction?.parts?.[0]?.text || '';
+      const usrText = capturedBody?.contents?.[0]?.parts?.[0]?.text || '';
+      const sampleCap = ctx30.top_posts[0]?.caption_preview?.slice(0, 25) || '';
+      if (sampleCap) {
+        assert.equal(sysText.includes(sampleCap), false, 'External captions must not live inside systemInstruction');
+        assert.ok(usrText.includes(sampleCap), 'External captions must live inside user data block');
+      }
+      assert.ok(usrText.includes('<GROUNDED_DATA_JSON>'), 'Grounded context must live in delimited user data block');
+    } finally {
+      globalThis.fetch = origFetch;
+      delete process.env.GEMINI_API_KEY;
+    }
+
+    // Ensure no API keys leaked into src/ or VITE_ variables
+    const srcFiles = fs.readdirSync(path.join(rootDir, 'src'), { recursive: true })
+      .filter((f) => /\.(js|jsx)$/.test(f));
+    for (const rel of srcFiles) {
+      const content = fs.readFileSync(path.join(rootDir, 'src', rel), 'utf8');
+      assert.equal(/VITE_.*(OPENAI|GEMINI|API_KEY)/i.test(content), false, `Forbidden VITE key in src/${rel}`);
+    }
+
+    passed += 1;
+    console.log('PASS: BRUM AI serverless endpoint guards (503, 405, 403 origin, 413 payload, x-goog-api-key header & prompt isolation)');
+  } finally {
+    if (prevOpenAi !== undefined) process.env.OPENAI_API_KEY = prevOpenAi;
+    if (prevGemini !== undefined) process.env.GEMINI_API_KEY = prevGemini;
+  }
+})();
 
 console.log(`\nAll ${passed} acceptance assertions passed.`);
