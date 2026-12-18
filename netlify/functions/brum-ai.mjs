@@ -3,7 +3,8 @@ const MAX_QUESTION_CHARS = 600;
 const MAX_HISTORY_TURNS = 6;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 20;
-const PROVIDER_TIMEOUT_MS = 18000;
+const PROVIDER_TIMEOUT_MS = 24000;
+const PER_MODEL_TIMEOUT_MS = 8500;
 
 const ipHits = new Map();
 
@@ -203,10 +204,10 @@ async function callOpenAI({ apiKey, model, systemPrompt, history, userPrompt, si
   };
 }
 
-let discoveredGeminiModel = '';
+let discoveredGeminiModels = [];
 
-async function discoverGeminiFlashModel({ apiKey, signal }) {
-  if (discoveredGeminiModel) return discoveredGeminiModel;
+async function discoverGeminiFlashModels({ apiKey, signal }) {
+  if (discoveredGeminiModels.length > 0) return discoveredGeminiModels;
   const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
     method: 'GET',
     signal,
@@ -221,19 +222,33 @@ async function discoverGeminiFlashModel({ apiKey, signal }) {
       (m) =>
         Array.isArray(m.supportedGenerationMethods) &&
         m.supportedGenerationMethods.includes('generateContent') &&
-        !/embedding|aqa|imagen|veo|tts|audio|robotics|computer-use/i.test(m.name || '')
+        !/embedding|aqa|imagen|veo|tts|audio|robotics|computer-use|image/i.test(m.name || '')
     )
     .map((m) => String(m.name || '').replace(/^models\//, ''));
 
-  const flashPreferred =
-    candidates.find((n) => /^gemini-.*flash(?!.*lite)/i.test(n)) ||
-    candidates.find((n) => /flash/i.test(n)) ||
-    candidates.find((n) => /^gemini-/i.test(n)) ||
-    candidates[0];
+  const preferredOrder = [
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
+    'gemini-2.0-flash-lite',
+  ];
+  const ranked = [];
+  for (const p of preferredOrder) {
+    if (candidates.includes(p)) ranked.push(p);
+  }
+  for (const c of candidates) {
+    if (/flash/i.test(c) && !/preview|exp/i.test(c) && !ranked.includes(c)) ranked.push(c);
+  }
+  for (const c of candidates) {
+    if (/flash/i.test(c) && !ranked.includes(c)) ranked.push(c);
+  }
+  for (const c of candidates) {
+    if (/^gemini-/i.test(c) && !ranked.includes(c)) ranked.push(c);
+  }
 
-  if (!flashPreferred) throw new Error('GEMINI_NO_SUPPORTED_MODEL');
-  discoveredGeminiModel = flashPreferred;
-  return flashPreferred;
+  if (ranked.length === 0) throw new Error('GEMINI_NO_SUPPORTED_MODEL');
+  discoveredGeminiModels = ranked;
+  return ranked;
 }
 
 async function postGeminiGenerate({ apiKey, model, systemPrompt, contents, signal }) {
@@ -246,19 +261,31 @@ async function postGeminiGenerate({ apiKey, model, systemPrompt, contents, signa
     generationConfig.thinkingConfig = { thinkingBudget: 0 };
   }
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  return fetch(url, {
-    method: 'POST',
-    signal,
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents,
-      generationConfig,
-    }),
-  });
+  const modelController = new AbortController();
+  const onParentAbort = () => modelController.abort();
+  if (signal) {
+    if (signal.aborted) modelController.abort();
+    else signal.addEventListener('abort', onParentAbort, { once: true });
+  }
+  const modelTimer = setTimeout(() => modelController.abort(), PER_MODEL_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      method: 'POST',
+      signal: modelController.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig,
+      }),
+    });
+  } finally {
+    clearTimeout(modelTimer);
+    if (signal) signal.removeEventListener('abort', onParentAbort);
+  }
 }
 
 async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, signal }) {
@@ -270,31 +297,67 @@ async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, si
     { role: 'user', parts: [{ text: userPrompt }] },
   ];
 
-  let activeModel = discoveredGeminiModel || model;
-  let res = await postGeminiGenerate({ apiKey, model: activeModel, systemPrompt, contents, signal });
+  const queue = discoveredGeminiModels.length > 0 ? [...discoveredGeminiModels] : [model];
+  let lastError = null;
+  let listFetched = discoveredGeminiModels.length > 0;
 
-  if (res.status === 404) {
-    discoveredGeminiModel = '';
-    activeModel = await discoverGeminiFlashModel({ apiKey, signal });
-    res = await postGeminiGenerate({ apiKey, model: activeModel, systemPrompt, contents, signal });
+  for (let i = 0; i < 4 && queue.length > 0; i += 1) {
+    const activeModel = queue.shift();
+    let res;
+    try {
+      res = await postGeminiGenerate({ apiKey, model: activeModel, systemPrompt, contents, signal });
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      lastError = err;
+      if (!listFetched) {
+        listFetched = true;
+        const found = await discoverGeminiFlashModels({ apiKey, signal });
+        for (const m of found) {
+          if (m !== activeModel && !queue.includes(m)) queue.push(m);
+        }
+      }
+      continue;
+    }
+
+    if (res.status === 404 || res.status === 503 || res.status === 429) {
+      const errText = await res.text().catch(() => '');
+      lastError = new Error(`GEMINI_HTTP_${res.status}:${errText.slice(0, 180)}`);
+      if (!listFetched) {
+        listFetched = true;
+        const found = await discoverGeminiFlashModels({ apiKey, signal });
+        for (const m of found) {
+          if (m !== activeModel && !queue.includes(m)) queue.push(m);
+        }
+      }
+      continue;
+    }
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error(`GEMINI_HTTP_${res.status}:${errText.slice(0, 180)}`);
+    }
+
+    const data = await res.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const textPart =
+      parts.find((p) => typeof p?.text === 'string' && !p?.thought) ||
+      parts.find((p) => typeof p?.text === 'string');
+    const content = textPart?.text;
+    if (!content) {
+      lastError = new Error('GEMINI_EMPTY_RESPONSE');
+      continue;
+    }
+
+    // Cache working model at front for subsequent calls in warm container
+    discoveredGeminiModels = [activeModel, ...discoveredGeminiModels.filter((m) => m !== activeModel)];
+    return {
+      modelUsed: activeModel,
+      answer: normalizeModelJson(content),
+      usage: data?.usageMetadata || null,
+    };
   }
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`GEMINI_HTTP_${res.status}:${errText.slice(0, 180)}`);
-  }
-  const data = await res.json();
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const textPart =
-    parts.find((p) => typeof p?.text === 'string' && !p?.thought) ||
-    parts.find((p) => typeof p?.text === 'string');
-  const content = textPart?.text;
-  if (!content) throw new Error('GEMINI_EMPTY_RESPONSE');
-  return {
-    modelUsed: activeModel,
-    answer: normalizeModelJson(content),
-    usage: data?.usageMetadata || null,
-  };
+  throw lastError || new Error('GEMINI_UNAVAILABLE');
 }
 
 export default async function handler(req, netlifyContext) {
