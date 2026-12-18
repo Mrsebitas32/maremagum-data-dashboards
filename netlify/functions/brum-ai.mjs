@@ -203,25 +203,50 @@ async function callOpenAI({ apiKey, model, systemPrompt, history, userPrompt, si
   };
 }
 
-async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, signal }) {
-  const contents = [
-    ...history.map((h) => ({
-      role: h.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: h.text }],
-    })),
-    { role: 'user', parts: [{ text: userPrompt }] },
-  ];
+let discoveredGeminiModel = '';
+
+async function discoverGeminiFlashModel({ apiKey, signal }) {
+  if (discoveredGeminiModel) return discoveredGeminiModel;
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+    method: 'GET',
+    signal,
+    headers: { 'x-goog-api-key': apiKey },
+  });
+  if (!res.ok) {
+    throw new Error(`GEMINI_MODELS_HTTP_${res.status}`);
+  }
+  const data = await res.json();
+  const candidates = (data?.models || [])
+    .filter(
+      (m) =>
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes('generateContent') &&
+        !/embedding|aqa|imagen|veo|tts|audio|robotics|computer-use/i.test(m.name || '')
+    )
+    .map((m) => String(m.name || '').replace(/^models\//, ''));
+
+  const flashPreferred =
+    candidates.find((n) => /^gemini-.*flash(?!.*lite)/i.test(n)) ||
+    candidates.find((n) => /flash/i.test(n)) ||
+    candidates.find((n) => /^gemini-/i.test(n)) ||
+    candidates[0];
+
+  if (!flashPreferred) throw new Error('GEMINI_NO_SUPPORTED_MODEL');
+  discoveredGeminiModel = flashPreferred;
+  return flashPreferred;
+}
+
+async function postGeminiGenerate({ apiKey, model, systemPrompt, contents, signal }) {
   const generationConfig = {
     temperature: 0.15,
     maxOutputTokens: 2500,
     responseMimeType: 'application/json',
   };
-  if (model.startsWith('gemini-2.5')) {
+  if (/gemini-2\.5|gemini-3/i.test(model)) {
     generationConfig.thinkingConfig = { thinkingBudget: 0 };
   }
-
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const res = await fetch(url, {
+  return fetch(url, {
     method: 'POST',
     signal,
     headers: {
@@ -234,16 +259,39 @@ async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, si
       generationConfig,
     }),
   });
+}
+
+async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, signal }) {
+  const contents = [
+    ...history.map((h) => ({
+      role: h.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: h.text }],
+    })),
+    { role: 'user', parts: [{ text: userPrompt }] },
+  ];
+
+  let activeModel = discoveredGeminiModel || model;
+  let res = await postGeminiGenerate({ apiKey, model: activeModel, systemPrompt, contents, signal });
+
+  if (res.status === 404) {
+    discoveredGeminiModel = '';
+    activeModel = await discoverGeminiFlashModel({ apiKey, signal });
+    res = await postGeminiGenerate({ apiKey, model: activeModel, systemPrompt, contents, signal });
+  }
+
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
     throw new Error(`GEMINI_HTTP_${res.status}:${errText.slice(0, 180)}`);
   }
   const data = await res.json();
   const parts = data?.candidates?.[0]?.content?.parts || [];
-  const textPart = parts.find((p) => typeof p?.text === 'string' && !p?.thought) || parts.find((p) => typeof p?.text === 'string');
+  const textPart =
+    parts.find((p) => typeof p?.text === 'string' && !p?.thought) ||
+    parts.find((p) => typeof p?.text === 'string');
   const content = textPart?.text;
   if (!content) throw new Error('GEMINI_EMPTY_RESPONSE');
   return {
+    modelUsed: activeModel,
     answer: normalizeModelJson(content),
     usage: data?.usageMetadata || null,
   };
@@ -377,7 +425,7 @@ export default async function handler(req, netlifyContext) {
       ok: true,
       mode: 'llm',
       provider: providerCfg.provider,
-      model: providerCfg.model,
+      model: result.modelUsed || providerCfg.model,
       answer: result.answer,
       usage: result.usage,
     });
