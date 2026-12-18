@@ -72,17 +72,17 @@ function resolveProviderConfig() {
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
   const customModel = (process.env.BRUM_AI_MODEL || '').trim();
 
-  if (requested === 'openai' && openaiKey) {
-    return { provider: 'openai', apiKey: openaiKey, model: customModel || 'gpt-4o-mini' };
-  }
   if (requested === 'gemini' && geminiKey) {
     return { provider: 'gemini', apiKey: geminiKey, model: customModel || 'gemini-2.5-flash' };
   }
-  if (!requested && openaiKey) {
+  if (requested === 'openai' && openaiKey) {
     return { provider: 'openai', apiKey: openaiKey, model: customModel || 'gpt-4o-mini' };
   }
   if (!requested && geminiKey) {
     return { provider: 'gemini', apiKey: geminiKey, model: customModel || 'gemini-2.5-flash' };
+  }
+  if (!requested && openaiKey) {
+    return { provider: 'openai', apiKey: openaiKey, model: customModel || 'gpt-4o-mini' };
   }
   return null;
 }
