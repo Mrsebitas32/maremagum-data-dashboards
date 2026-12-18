@@ -211,6 +211,15 @@ async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, si
     })),
     { role: 'user', parts: [{ text: userPrompt }] },
   ];
+  const generationConfig = {
+    temperature: 0.15,
+    maxOutputTokens: 2500,
+    responseMimeType: 'application/json',
+  };
+  if (model.startsWith('gemini-2.5')) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetch(url, {
     method: 'POST',
@@ -222,11 +231,7 @@ async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, si
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents,
-      generationConfig: {
-        temperature: 0.15,
-        maxOutputTokens: 850,
-        responseMimeType: 'application/json',
-      },
+      generationConfig,
     }),
   });
   if (!res.ok) {
@@ -234,7 +239,9 @@ async function callGemini({ apiKey, model, systemPrompt, history, userPrompt, si
     throw new Error(`GEMINI_HTTP_${res.status}:${errText.slice(0, 180)}`);
   }
   const data = await res.json();
-  const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const textPart = parts.find((p) => typeof p?.text === 'string' && !p?.thought) || parts.find((p) => typeof p?.text === 'string');
+  const content = textPart?.text;
   if (!content) throw new Error('GEMINI_EMPTY_RESPONSE');
   return {
     answer: normalizeModelJson(content),
@@ -376,9 +383,19 @@ export default async function handler(req, netlifyContext) {
     });
   } catch (err) {
     const isAbort = err?.name === 'AbortError';
+    const rawMsg = String(err?.message || 'UNKNOWN');
+    const safeReason = isAbort
+      ? 'TIMEOUT'
+      : /^(OPENAI|GEMINI)_[A-Z0-9_]+|INVALID_MODEL_STRUCTURE/.test(rawMsg)
+        ? rawMsg.split(':')[0]
+        : err?.name === 'SyntaxError'
+          ? 'JSON_PARSE_ERROR'
+          : 'UPSTREAM_ERROR';
+    console.error('BRUM_AI_ERROR:', safeReason);
     return jsonResponse(isAbort ? 504 : 502, {
       ok: false,
       code: isAbort ? 'PROVIDER_TIMEOUT' : 'PROVIDER_ERROR',
+      reason: safeReason,
       message: isAbort
         ? 'El proveedor de IA tardó demasiado en responder.'
         : 'Error temporal consultando el proveedor de IA en el servidor.',
