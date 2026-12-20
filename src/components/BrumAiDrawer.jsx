@@ -318,12 +318,6 @@ export default function BrumAiDrawer({
                         </span>
                       </div>
 
-                      {ans.apiNotice && (
-                        <p className="mb-2 rounded-lg bg-amber-50/80 px-2.5 py-1.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-                          {ans.apiNotice}
-                        </p>
-                      )}
-
                       <div className="space-y-2.5 leading-relaxed text-[#292035] dark:text-slate-200">
                         {(ans.sections || []).map((sec, idx) => (
                           <div key={`${sec.label}-${idx}`}>

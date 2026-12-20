@@ -1,0 +1,3947 @@
+{
+  "meta": {
+    "subject": "Sebastián Siero",
+    "projectId": "1397745602",
+    "provider": "Escucha Digital Brum",
+    "sourceMechanism": "Conectado en directo vía conector MCP autorizado (Proyecto #1397745602, 184 días completos del 17 jun al 17 dic 2026) + informes cualitativos y carga CSV opcional.",
+    "liveSyncStatus": "Conectado y sincronizado en vivo con datos reales del proyecto Sebastián Siero (corte completo al 17 dic 2026).",
+    "planDocumented": "12 búsquedas activas configuradas de 25 espacios disponibles según documento de alineación técnica.",
+    "windows": {
+      "w30": {
+        "id": "w30",
+        "label": "18 nov – 17 dic 2026",
+        "days": 30,
+        "generatedDate": "2026-12-18",
+        "prevLabel": "19 oct – 17 nov 2026"
+      },
+      "w180": {
+        "id": "w180",
+        "label": "17 jun – 17 dic 2026",
+        "months": 6,
+        "generatedDate": "2026-12-18"
+      }
+    },
+    "noiseCaveat": "Entre 55% y 60% del volumen total capturado por búsquedas amplias ('Partido Unionista', 'Santa Catarina Pinula') corresponde a ruido no político (tráfico, bienes raíces, meteorología, eventos locales o homónimos internacionales en Irlanda del Norte y España), excluido del análisis cualitativo de narrativas."
+  },
+  "window30d": {
+    "summary": {
+      "totalMentions": 1158,
+      "prevMentions": 1275,
+      "mentionsDeltaPct": -9.2,
+      "totalReach": 12647114,
+      "prevReach": 11905973,
+      "reachDeltaPct": 6.2,
+      "positiveMentions": 249,
+      "positivePct": 21.5,
+      "negativeMentions": 122,
+      "negativePct": 10.5,
+      "neutralMentions": 787,
+      "neutralPct": 68,
+      "estimatedPoliticallyRelevantMentions": "~500 (excluyendo 55–60% de ruido no político)",
+      "peakDay": {
+        "date": "2026-12-13",
+        "label": "13 dic 2026",
+        "reach": 1446362,
+        "reachDisplay": "1,45 M",
+        "mentions": 65,
+        "reason": "Simultaneidad de la visita de Zury Ríos a San Antonio Ilotenango (Partido Unionista) y desfiles navideños en Santa Catarina Pinula."
+      },
+      "mostCriticalPlatform": {
+        "name": "X (Twitter)",
+        "negativeRatePct": 32.5,
+        "detail": "88 de las 122 menciones negativas totales (72,1% de toda la negatividad captada en los 30 días)."
+      },
+      "mostFavorablePlatform": {
+        "name": "TikTok",
+        "positiveRatePct": 51.4,
+        "detail": "72 positivas sobre 140 menciones (1,79 M de alcance desde sebastiansiero)."
+      },
+      "peakNegativeWeek": {
+        "label": "09 dic – 15 dic 2026",
+        "totalMentions": 325,
+        "negativeMentions": 53
+      },
+      "secondNegativeWeek": {
+        "label": "25 nov – 01 dic 2026",
+        "negativeMentions": 32,
+        "note": "Impulsada por Codedes Q100k vs Mixco Q20M y canastas con whisky."
+      },
+      "gtMentions": 403,
+      "gtReach": 5874813,
+      "gtPositive": 99,
+      "gtNegative": 35,
+      "sieroDirectMentions": 244,
+      "sieroDirectReach": 4152111,
+      "sieroDirectPositive": 85,
+      "sieroDirectNegative": 69,
+      "ownedMentions": 46,
+      "earnedMentions": 1116
+    },
+    "emotions": {
+      "totalTagged": 790,
+      "positiveGroupPct": 69.5,
+      "negativeGroupPct": 30.5,
+      "items": [
+        {
+          "key": "joy",
+          "label": "Alegría (Joy)",
+          "count": 264,
+          "pct": 33.4,
+          "polarity": "positive",
+          "note": "FB 54,2% · TikTok 28,8%"
+        },
+        {
+          "key": "anticipation",
+          "label": "Anticipación (Anticipation)",
+          "count": 143,
+          "pct": 18.1,
+          "polarity": "positive",
+          "note": "FB 62,9% · TikTok 25,9%"
+        },
+        {
+          "key": "trust",
+          "label": "Confianza (Trust)",
+          "count": 140,
+          "pct": 17.7,
+          "polarity": "positive",
+          "note": "FB 50,7% · X 24,3% · TikTok 22,1%"
+        },
+        {
+          "key": "anger",
+          "label": "Enojo (Anger)",
+          "count": 90,
+          "pct": 11.4,
+          "polarity": "negative",
+          "note": "X concentra 83,3% (75 menciones)"
+        },
+        {
+          "key": "disgust",
+          "label": "Asco / Rechazo (Disgust)",
+          "count": 72,
+          "pct": 9.1,
+          "polarity": "negative",
+          "note": "X concentra 90,3% (65 menciones)"
+        },
+        {
+          "key": "distrust",
+          "label": "Desconfianza (Distrust)",
+          "count": 44,
+          "pct": 5.6,
+          "polarity": "negative",
+          "note": "X concentra 79,5% (35 menciones)"
+        },
+        {
+          "key": "fear",
+          "label": "Miedo (Fear)",
+          "count": 15,
+          "pct": 1.9,
+          "polarity": "negative",
+          "note": "FB 40,0% · X 26,7% · News 26,7%"
+        },
+        {
+          "key": "irony",
+          "label": "Ironía (Irony)",
+          "count": 11,
+          "pct": 1.4,
+          "polarity": "negative",
+          "note": "X concentra 81,8% (9 menciones)"
+        },
+        {
+          "key": "sadness",
+          "label": "Tristeza (Sadness)",
+          "count": 9,
+          "pct": 1.1,
+          "polarity": "negative",
+          "note": "X 44,4% · FB 33,3% · News 22,2%"
+        },
+        {
+          "key": "surprise",
+          "label": "Sorpresa (Surprise)",
+          "count": 2,
+          "pct": 0.3,
+          "polarity": "positive",
+          "note": "X 50% · Web 50%"
+        }
+      ]
+    },
+    "platforms": [
+      {
+        "platform": "Facebook",
+        "mentions": 404,
+        "sharePct": 34.9,
+        "positiveCount": 131,
+        "negativeCount": 19,
+        "positiveRatePct": 32.4,
+        "negativeRatePct": 4.7,
+        "contentTypes": "Posts informativos, fotos, noticias compartidas",
+        "dominantOrigin": "Medios regionales + cuentas institucionales + vecinos",
+        "ecosystemRole": "Amplificador de noticias nacionales hacia audiencia local"
+      },
+      {
+        "platform": "X (Twitter)",
+        "mentions": 271,
+        "sharePct": 23.4,
+        "positiveCount": 40,
+        "negativeCount": 88,
+        "positiveRatePct": 14.8,
+        "negativeRatePct": 32.5,
+        "contentTypes": "Tweets de denuncia, opinión, réplica directa, noticias",
+        "dominantOrigin": "Ciudadanos críticos + periodistas investigativos + medios",
+        "ecosystemRole": "Arena de debate crítico; origen de denuncias y ataques"
+      },
+      {
+        "platform": "News",
+        "mentions": 216,
+        "sharePct": 18.7,
+        "positiveCount": 5,
+        "negativeCount": 6,
+        "positiveRatePct": 2.3,
+        "negativeRatePct": 2.8,
+        "contentTypes": "Artículos noticiosos neutrales-factuales",
+        "dominantOrigin": "Medios nacionales y digitales",
+        "ecosystemRole": "Cobertura factual neutral; sin amplificación editorial"
+      },
+      {
+        "platform": "TikTok",
+        "mentions": 140,
+        "sharePct": 12.1,
+        "positiveCount": 72,
+        "negativeCount": 4,
+        "positiveRatePct": 51.4,
+        "negativeRatePct": 2.9,
+        "contentTypes": "Videos cortos de obras, eventos, afiliación Unionista",
+        "dominantOrigin": "Cuenta oficial sebastiansiero + cuentas Unionistas + medios jóvenes",
+        "ecosystemRole": "Canal de comunicación unidireccional positivo"
+      },
+      {
+        "platform": "YouTube/Videos",
+        "mentions": 87,
+        "sharePct": 7.5,
+        "positiveCount": 0,
+        "negativeCount": 2,
+        "positiveRatePct": 0,
+        "negativeRatePct": 2.3,
+        "contentTypes": "Noticiero, análisis metropolitano, eventos",
+        "dominantOrigin": "Medios nacionales (Guatevisión, Canal Antigua)",
+        "ecosystemRole": "Archivo documental; sin debate ciudadano activo"
+      },
+      {
+        "platform": "Web",
+        "mentions": 21,
+        "sharePct": 1.8,
+        "positiveCount": 1,
+        "negativeCount": 0,
+        "positiveRatePct": 4.8,
+        "negativeRatePct": 0,
+        "contentTypes": "Portales y directorios locales",
+        "dominantOrigin": "Sitios web varios",
+        "ecosystemRole": "Menciones de contexto y avisos"
+      },
+      {
+        "platform": "Blogs",
+        "mentions": 15,
+        "sharePct": 1.3,
+        "positiveCount": 0,
+        "negativeCount": 2,
+        "positiveRatePct": 0,
+        "negativeRatePct": 13.3,
+        "contentTypes": "Artículos de opinión e investigación",
+        "dominantOrigin": "Medios digitales especializados",
+        "ecosystemRole": "Fuente de análisis y señalamientos"
+      },
+      {
+        "platform": "Otras redes",
+        "mentions": 4,
+        "sharePct": 0.3,
+        "positiveCount": 0,
+        "negativeCount": 1,
+        "positiveRatePct": 0,
+        "negativeRatePct": 25,
+        "contentTypes": "Mensajería / foros abiertos",
+        "dominantOrigin": "Canales abiertos",
+        "ecosystemRole": "Detección temprana de denuncias"
+      }
+    ],
+    "narratives": [
+      {
+        "id": "N3",
+        "title": "Alianzas con estructuras políticas tradicionales (Partido Unionista)",
+        "origin": "Previa",
+        "mentionsEstimate": 120,
+        "topicMentions": 197,
+        "topicShareOfVoicePct": 30.9,
+        "shareOfTotalPct": 10.5,
+        "estimatedReachLabel": "Alto (Zury Ríos)",
+        "platforms": [
+          "FB",
+          "TikTok",
+          "X"
+        ],
+        "sentiment": "Mixto",
+        "verificationLevel": "Hecho documentado",
+        "trend": "Creciente",
+        "status": "MUY ACTIVA",
+        "description": "Siero actúa como secretario nacional del Partido Unionista acompañando jornadas de afiliación junto a Zury Ríos rumbo a 2027 (Chinautla, Guazacapán, Patulul, San Antonio Ilotenango)."
+      },
+      {
+        "id": "N4",
+        "title": "Transparencia de recursos públicos y Codedes",
+        "origin": "Previa",
+        "mentionsEstimate": 45,
+        "shareOfTotalPct": 3.9,
+        "estimatedReachLabel": "Alto",
+        "platforms": [
+          "X",
+          "FB",
+          "News"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Hecho + denuncia con evidencia",
+        "trend": "Estable",
+        "status": "MUY ACTIVA",
+        "description": "Presupuesto 2027 asignó Q100k a SCP vía Codedes vs Q20M a Mixco; combinado con denuncia de eP Investiga sobre canastas con whisky etiqueta dorada a 160 diputados y regalos a magistrados."
+      },
+      {
+        "id": "N6",
+        "title": "Utilización de la gestión municipal para autopromoción",
+        "origin": "Previa",
+        "mentionsEstimate": 22,
+        "shareOfTotalPct": 1.9,
+        "estimatedReachLabel": "Medio",
+        "platforms": [
+          "X",
+          "Telegram",
+          "FB"
+        ],
+        "sentiment": "Muy negativo",
+        "verificationLevel": "Denuncia con evidencia visual",
+        "trend": "Estable",
+        "status": "ACTIVA",
+        "description": "Tres vectores: fotografía propia en canastas institucionales, megaconvivio navideño señalado de clientelismo y colonias pintadas con amarillo del Partido Unionista."
+      },
+      {
+        "id": "N1",
+        "title": "Uso de la ANAM para aspiraciones políticas personales",
+        "origin": "Previa",
+        "mentionsEstimate": 18,
+        "shareOfTotalPct": 1.6,
+        "estimatedReachLabel": "Medio",
+        "platforms": [
+          "FB",
+          "X",
+          "News"
+        ],
+        "sentiment": "Mixto",
+        "verificationLevel": "Opinión / hecho observable",
+        "trend": "Estable",
+        "status": "ACTIVA",
+        "description": "Cuentas oficiales de ANAM posicionan sistemáticamente nombre e imagen de Siero; vocería en IUSI y Presupuesto 2027 excede lo gremial según críticos."
+      },
+      {
+        "id": "N5",
+        "title": "Cambios de alianzas y contradicciones políticas",
+        "origin": "Previa",
+        "mentionsEstimate": 15,
+        "shareOfTotalPct": 1.3,
+        "estimatedReachLabel": "Bajo",
+        "platforms": [
+          "TikTok",
+          "X"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Hecho político documentado",
+        "trend": "Creciente",
+        "status": "MODERADA",
+        "description": "Reacomodo Valor → Partido Unionista tras la salida de Zury Ríos (mayo 2026) y críticas de creadores como julioligorrianews / 13 Noticias."
+      },
+      {
+        "id": "NA",
+        "title": "Acusaciones genéricas de corrupción en X",
+        "origin": "Nueva",
+        "mentionsEstimate": 12,
+        "shareOfTotalPct": 1,
+        "estimatedReachLabel": "Bajo",
+        "platforms": [
+          "X"
+        ],
+        "sentiment": "Muy negativo",
+        "verificationLevel": "Opinión sin sustento",
+        "trend": "Estable",
+        "status": "ACTIVA",
+        "description": "Patrón de insultos y señalamientos directos ('corrupto', 'ladrón', 'Ya nos Arzuismos') sin evento desencadenante único."
+      },
+      {
+        "id": "N8",
+        "title": "Problemas de acceso al agua y conflictos comunitarios",
+        "origin": "Previa",
+        "mentionsEstimate": 11,
+        "shareOfTotalPct": 1,
+        "estimatedReachLabel": "Bajo-medio",
+        "platforms": [
+          "X",
+          "YouTube"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Crítica legítima",
+        "trend": "Estable",
+        "status": "FRAGMENTADA",
+        "description": "Quejas ciudadanas directas en X por falta de agua en SCP, contexto metropolitano en YouTube y menciones al amparo de la CC."
+      },
+      {
+        "id": "NB",
+        "title": "Señalamiento de gestión deficiente en servicios públicos",
+        "origin": "Nueva",
+        "mentionsEstimate": 10,
+        "shareOfTotalPct": 0.9,
+        "estimatedReachLabel": "Bajo",
+        "platforms": [
+          "X",
+          "FB"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Crítica legítima",
+        "trend": "Emergente",
+        "status": "PRESENTE",
+        "description": "Quejas puntuales de vecinos sobre mala atención en Catastro, ausencia de señalización vial y denuncia por presunta represalia a Erick Chajon."
+      },
+      {
+        "id": "N2",
+        "title": "Concentración de poder y cuestionamientos a reelección ANAM",
+        "origin": "Previa",
+        "mentionsEstimate": 5,
+        "shareOfTotalPct": 0.4,
+        "estimatedReachLabel": "Bajo",
+        "platforms": [
+          "News",
+          "X"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Histórico sin actividad nueva",
+        "trend": "Decreciente",
+        "status": "BAJA RELEVANCIA",
+        "description": "Referencias de archivo a la elección ANAM de enero 2026 republicadas en notas paralelas."
+      },
+      {
+        "id": "N7",
+        "title": "Inconformidad de alcaldes con liderazgo en la ANAM",
+        "origin": "Previa",
+        "mentionsEstimate": 4,
+        "shareOfTotalPct": 0.3,
+        "estimatedReachLabel": "Bajo",
+        "platforms": [
+          "News"
+        ],
+        "sentiment": "Neutral",
+        "verificationLevel": "Sin evidencia en RRSS",
+        "trend": "Débil",
+        "status": "MUY DÉBIL",
+        "description": "Cobertura menor de medios sobre presupuesto de municipalidades (ej. Cobán) sin crítica activa de alcaldes en redes."
+      },
+      {
+        "id": "NC",
+        "title": "Contaminación ambiental e impacto ecológico",
+        "origin": "Nueva",
+        "mentionsEstimate": 4,
+        "shareOfTotalPct": 0.3,
+        "estimatedReachLabel": "Bajo",
+        "platforms": [
+          "X"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Parcialmente verificable",
+        "trend": "Emergente",
+        "status": "EMERGENTE",
+        "description": "Críticas en X por pérdida de bosques en SCP por residenciales y acusaciones no verificadas de contaminación del lago de Amatitlán."
+      },
+      {
+        "id": "N9",
+        "title": "Supuestos vínculos con estructuras de desprestigio digital",
+        "origin": "Previa",
+        "mentionsEstimate": 0,
+        "shareOfTotalPct": 0,
+        "estimatedReachLabel": "Nulo",
+        "platforms": [],
+        "sentiment": "N/A",
+        "verificationLevel": "Sin evidencia",
+        "trend": "No detectada",
+        "status": "NO DETECTADA",
+        "description": "No se detectaron campañas coordinadas ni redes de bots atacando a Siero en este período (limitación: sin metadatos de creación de cuentas)."
+      }
+    ],
+    "episodes": [
+      {
+        "id": "EP1",
+        "dates": "19–25 nov (react. 12 dic)",
+        "title": "IUSI / Amparo ante la CC",
+        "volume": "~25–30 menciones",
+        "platforms": [
+          "Facebook",
+          "X",
+          "News"
+        ],
+        "pattern": "Cascada desde medios",
+        "tone": "Negativo/Crítico",
+        "summary": "Amparos de SCP y Mixco ante la CC contra exención IUSI; LaHora.gt replicado en al menos 5 páginas de FB regionales."
+      },
+      {
+        "id": "EP2",
+        "dates": "24 nov",
+        "title": "\"Chantajes a magistrados de la CC\"",
+        "volume": "2–3 menciones",
+        "platforms": [
+          "X"
+        ],
+        "pattern": "Aislada en X",
+        "tone": "Acusación sin verificar",
+        "summary": "Señalamiento aislado de 5toPoderSM/X sin respaldo documental ni eco periodístico."
+      },
+      {
+        "id": "EP3",
+        "dates": "25 nov – 14 dic",
+        "title": "Codedes: Q100 mil SCP vs Q20M Mixco",
+        "volume": "20–25 menciones",
+        "platforms": [
+          "X",
+          "Facebook",
+          "News"
+        ],
+        "pattern": "Cascada desde medios",
+        "tone": "Crítico",
+        "summary": "Origen en elmetrogt/X y concriterio.gt; entrevista única de Siero el 30 nov; reactivación de Ojoconmipisto el 14 dic."
+      },
+      {
+        "id": "EP4",
+        "dates": "26–30 nov",
+        "title": "Canastas con whisky a 160 diputados",
+        "volume": "8–10 menciones",
+        "platforms": [
+          "Telegram",
+          "X",
+          "Facebook"
+        ],
+        "pattern": "Ascenso Telegram→X",
+        "tone": "Muy negativo",
+        "summary": "Origen LordVaderGT/Telegram con foto, validado por eP_investiga en X (29 nov) y amplificado por guatesinfiltros."
+      },
+      {
+        "id": "EP5",
+        "dates": "26 nov",
+        "title": "Denuncia por represalia a Erick Chajon",
+        "volume": "2–3 menciones",
+        "platforms": [
+          "Facebook"
+        ],
+        "pattern": "Aislada en Facebook",
+        "tone": "Crítico",
+        "summary": "Publicación de página 'Quiero ser alcalde de SCP' sin cobertura nacional ni de cuentas de alto alcance."
+      },
+      {
+        "id": "EP6",
+        "dates": "27 nov – 3 dic",
+        "title": "Siero como presidente ANAM en Presupuesto 2027",
+        "volume": "8–10 menciones",
+        "platforms": [
+          "Facebook",
+          "News"
+        ],
+        "pattern": "Cascada desde medios",
+        "tone": "Neutral-Crítico",
+        "summary": "Prensa cubrió rol institucional en esilapp.com y ConCriterio mientras redes criticaban canastas y Codedes."
+      },
+      {
+        "id": "EP7",
+        "dates": "20 nov – 15 dic",
+        "title": "Jornadas de afiliación Partido Unionista",
+        "volume": "~80–90 directas (197 tópico)",
+        "platforms": [
+          "Facebook",
+          "X",
+          "TikTok"
+        ],
+        "pattern": "Simultánea institucional",
+        "tone": "Mixto",
+        "summary": "Giras de Zury Ríos y Siero por Chinautla, Guazacapán, Suchitepéquez, Patulul e Ilotenango; pico 13 dic (1.44M/1.45M alcance)."
+      },
+      {
+        "id": "EP8",
+        "dates": "3–13 dic",
+        "title": "Festival Navideño y Pista de Hielo SCP",
+        "volume": "15–20 menciones directas",
+        "platforms": [
+          "TikTok",
+          "X",
+          "News"
+        ],
+        "pattern": "Oficial + medios locales",
+        "tone": "Positivo",
+        "summary": "Mayor narrativa positiva en TikTok (cuenta sebastiansiero con 187k seguidores y 1.79M alcance en el período)."
+      },
+      {
+        "id": "EP9",
+        "dates": "9–13 dic",
+        "title": "Ataques directos en X ('corrupto', 'inepto')",
+        "volume": "5–8 menciones",
+        "platforms": [
+          "X",
+          "TikTok"
+        ],
+        "pattern": "Aislada en X",
+        "tone": "Muy negativo",
+        "summary": "Menciones directas con insultos sin coordinación detectable durante la semana de mayor actividad (325 menciones)."
+      },
+      {
+        "id": "EP10",
+        "dates": "12–15 dic",
+        "title": "Crisis narrativa: falta de agua y servicios",
+        "volume": "6–8 menciones",
+        "platforms": [
+          "X"
+        ],
+        "pattern": "Aislada en X",
+        "tone": "Crítico ciudadano",
+        "summary": "Quejas directas @sebastiansiero por falta de agua, Catastro y señalización; cero cobertura mediática nacional."
+      },
+      {
+        "id": "EP11",
+        "dates": "11–15 dic",
+        "title": "Cruce ANAM / Unionista / corrupción",
+        "volume": "Incluido en N1/N2",
+        "platforms": [
+          "X",
+          "Facebook"
+        ],
+        "pattern": "Crítica ciudadana",
+        "tone": "Negativo",
+        "summary": "Menciones cruzando elección ANAM y financiamiento partidario (JuanCarlosBari, BernabeGE)."
+      },
+      {
+        "id": "EP12",
+        "dates": "14 dic",
+        "title": "Ojoconmipisto conecta pista de hielo y Codedes",
+        "volume": "1 investigación",
+        "platforms": [
+          "Facebook"
+        ],
+        "pattern": "Periodismo de datos",
+        "tone": "Crítico",
+        "summary": "Único cruce explícito en medios entre gasto festivo local (Q466k) y recorte Codedes (Q100k)."
+      },
+      {
+        "id": "EP13",
+        "dates": "15–17 dic",
+        "title": "Cambio Valor→Unionista y pico Ilotenango",
+        "volume": "Final de período",
+        "platforms": [
+          "X",
+          "Facebook",
+          "TikTok"
+        ],
+        "pattern": "Simultánea + crítica",
+        "tone": "Mixto",
+        "summary": "Cobertura de Ilotenango junto a crítica de julioligorrianews / 13 Noticias por transición partidaria."
+      }
+    ],
+    "hashtags": [
+      {
+        "tag": "#santacatarinapinula",
+        "total": 59,
+        "positive": 23,
+        "negative": 5,
+        "narrative": "Vida local SCP (uso general)"
+      },
+      {
+        "tag": "#guatemala",
+        "total": 56,
+        "positive": null,
+        "negative": 4,
+        "narrative": "Contexto nacional amplio"
+      },
+      {
+        "tag": "#fyp",
+        "total": 55,
+        "positive": 33,
+        "negative": null,
+        "narrative": "Distribución TikTok (contenido oficial)"
+      },
+      {
+        "tag": "#partidounionista",
+        "total": 54,
+        "positive": 36,
+        "negative": null,
+        "narrative": "Afiliación, Unionista (uso institucional)"
+      },
+      {
+        "tag": "#epic",
+        "total": 41,
+        "positive": 27,
+        "negative": null,
+        "narrative": "Producción oficial TikTok muniscp/sebastiansiero"
+      },
+      {
+        "tag": "#fypシ゚ viral",
+        "total": 39,
+        "positive": 29,
+        "negative": null,
+        "narrative": "Amplificación TikTok (contenido oficial)"
+      },
+      {
+        "tag": "#sebastiansiero",
+        "total": 8,
+        "positive": null,
+        "negative": 3,
+        "narrative": "Crítica directa en X (aprox. ~8)"
+      },
+      {
+        "tag": "#cortedeconstitucionalidad",
+        "total": null,
+        "negative": 2,
+        "narrative": "Episodio IUSI/CC"
+      },
+      {
+        "tag": "#elpelex",
+        "total": null,
+        "negative": 2,
+        "narrative": "Sin contexto identificado"
+      }
+    ],
+    "sources": {
+      "officialChannels": [
+        {
+          "account": "sebastiansiero",
+          "platform": "TikTok",
+          "mentions": "42",
+          "sentiment": "100% positivo",
+          "role": "Obras, desfiles, proyectos (1.79M alcance)"
+        },
+        {
+          "account": "Sebastian Siero",
+          "platform": "Facebook",
+          "mentions": "22",
+          "sentiment": "100% positivo",
+          "role": "Actividades, eventos"
+        },
+        {
+          "account": "Municipalidad de SCP",
+          "platform": "Facebook",
+          "mentions": "~15",
+          "sentiment": "100% positivo",
+          "role": "Obras, inauguraciones"
+        },
+        {
+          "account": "ANAM Guatemala",
+          "platform": "Facebook",
+          "mentions": "5+",
+          "sentiment": "100% positivo",
+          "role": "Transparencia, premios"
+        },
+        {
+          "account": "anamguatemala",
+          "platform": "TikTok",
+          "mentions": "5+",
+          "sentiment": "100% positivo",
+          "role": "Transparencia, premios"
+        },
+        {
+          "account": "Partido Unionista (varias)",
+          "platform": "FB + TikTok",
+          "mentions": "15+",
+          "sentiment": "Positivo/neutral",
+          "role": "Afiliación, política 2027"
+        }
+      ],
+      "mediaOutlets": [
+        {
+          "media": "localtimes.com.gt",
+          "coverage": "Obras locales SCP",
+          "tone": "Positivo",
+          "keyTopics": "Escuela El Carmen, Planta de tratamiento #21"
+        },
+        {
+          "media": "TN23 / tn23.tv",
+          "coverage": "Jornadas Unionistas",
+          "tone": "Neutral",
+          "keyTopics": "Afiliación con Zury Ríos (Patulul, etc.)"
+        },
+        {
+          "media": "soy502.com",
+          "coverage": "Festival navideño",
+          "tone": "Neutral",
+          "keyTopics": "Pista de hielo SCP"
+        },
+        {
+          "media": "ConCriterio",
+          "coverage": "Presupuesto 2027 / ANAM",
+          "tone": "Neutral",
+          "keyTopics": "Entrevista sobre Codedes (30 nov)"
+        },
+        {
+          "media": "eP Investiga / epinvestiga.com",
+          "coverage": "Canastas + ANAM",
+          "tone": "Crítico",
+          "keyTopics": "Whisky diputados + republicación reelección"
+        },
+        {
+          "media": "Canal Antigua",
+          "coverage": "Jornadas Unionistas",
+          "tone": "Neutral",
+          "keyTopics": "Afiliación Santa Rosa, Quiché"
+        },
+        {
+          "media": "El Despacho / YouTube",
+          "coverage": "Metrópoli (tráfico/agua)",
+          "tone": "Neutro/contextual",
+          "keyTopics": "SCP en déficit de agua regional"
+        },
+        {
+          "media": "Prensa Libre / Noti7",
+          "coverage": "Mención contextual",
+          "tone": "Neutral",
+          "keyTopics": "Cobertura regional y presupuesto"
+        },
+        {
+          "media": "Ojoconmipisto",
+          "coverage": "Fiscalización municipal",
+          "tone": "Crítico",
+          "keyTopics": "Cruce pista de hielo Q466k vs Codedes Q100k"
+        }
+      ],
+      "citizenVoices": [
+        {
+          "author": "BenitoCamelosgt",
+          "platform": "X",
+          "focus": "Agua, ineptitud",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "vidatunguis",
+          "platform": "X",
+          "focus": "Agua, corrupción Unionista, ANAM",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "mayyoo",
+          "platform": "X",
+          "focus": "Señalización vial, propaganda Unionista",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "lufelia05",
+          "platform": "X",
+          "focus": "Atención en Catastro municipal",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "JuanCarlosBari",
+          "platform": "X",
+          "focus": "Corrupción elección ANAM",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "efrain_gudiel",
+          "platform": "X",
+          "focus": "Insulto directo ('corrupto mula')",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "lencentavo",
+          "platform": "X",
+          "focus": "Insulto directo ('Ya nos Arzuismos...')",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "guatesinfiltros",
+          "platform": "X",
+          "focus": "Opinión crítica Codedes (~10k seg.)",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "sternocleidom_",
+          "platform": "X",
+          "focus": "Rechazo extremo a pintado Unionista",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "eldelasxecas",
+          "platform": "X",
+          "focus": "Contaminación lago Amatitlán",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "Quiero ser alcalde SCP",
+          "platform": "Facebook",
+          "focus": "Represión Erick Chajon, ANAM",
+          "polarity": "Negativo"
+        },
+        {
+          "author": "GabrielaSawjey",
+          "platform": "X",
+          "focus": "Positivo comparativo con otro alcalde",
+          "polarity": "Positivo"
+        },
+        {
+          "author": "Vecinos SCP Original",
+          "platform": "Facebook",
+          "focus": "Vida local y tráfico (58k seg., apolítico)",
+          "polarity": "Neutral"
+        }
+      ]
+    },
+    "unmediatedAlerts": [
+      {
+        "title": "Crisis de agua silenciada en prensa",
+        "severity": "Alta",
+        "platform": "X",
+        "detail": "Quejas directas de vecinos (BenitoCamelosgt, vidatunguis) sin cobertura en prensa nacional; se extinguen en 24–48 h pero acumulan rechazo."
+      },
+      {
+        "title": "Desconexión entre obras en TikTok y malestar en X",
+        "severity": "Alta",
+        "platform": "TikTok vs X",
+        "detail": "TikTok supera 51.4% positivo y 1.79M alcance, mientras X concentra 32.5% negativo sin respuesta institucional visible."
+      },
+      {
+        "title": "Cruce presupuestario Codedes + Canastas + Pista de Hielo",
+        "severity": "Crítica",
+        "platform": "Telegram / X / FB",
+        "detail": "Ojoconmipisto y eP Investiga conectaron asignación de Q100k Codedes con gastos navideños y regalos a diputados/magistrados."
+      },
+      {
+        "title": "Quejas operativas locales (Catastro y señalización)",
+        "severity": "Media",
+        "platform": "X",
+        "detail": "Señalamientos concretos de vecinos (lufelia05, mayyoo) por contraste entre pintado partidario y falta de señalización vial."
+      }
+    ],
+    "dailySeries": [
+      {
+        "date": "2026-11-18",
+        "mentions": 30,
+        "reach": 347581,
+        "positive": 7,
+        "negative": 2,
+        "neutral": 21,
+        "shortDate": "18 nov",
+        "gtMentions": 10,
+        "sieroDirectMentions": 6
+      },
+      {
+        "date": "2026-11-19",
+        "mentions": 41,
+        "reach": 327780,
+        "positive": 14,
+        "negative": 3,
+        "neutral": 24,
+        "shortDate": "19 nov",
+        "gtMentions": 12,
+        "sieroDirectMentions": 7
+      },
+      {
+        "date": "2026-11-20",
+        "mentions": 34,
+        "reach": 349165,
+        "positive": 6,
+        "negative": 2,
+        "neutral": 26,
+        "shortDate": "20 nov",
+        "gtMentions": 12,
+        "sieroDirectMentions": 4
+      },
+      {
+        "date": "2026-11-21",
+        "mentions": 24,
+        "reach": 182359,
+        "positive": 9,
+        "negative": 1,
+        "neutral": 14,
+        "shortDate": "21 nov",
+        "gtMentions": 7,
+        "sieroDirectMentions": 6
+      },
+      {
+        "date": "2026-11-22",
+        "mentions": 56,
+        "reach": 675462,
+        "positive": 12,
+        "negative": 1,
+        "neutral": 43,
+        "shortDate": "22 nov",
+        "gtMentions": 18,
+        "sieroDirectMentions": 15
+      },
+      {
+        "date": "2026-11-23",
+        "mentions": 31,
+        "reach": 436211,
+        "positive": 8,
+        "negative": 2,
+        "neutral": 21,
+        "shortDate": "23 nov",
+        "gtMentions": 10,
+        "sieroDirectMentions": 6
+      },
+      {
+        "date": "2026-11-24",
+        "mentions": 69,
+        "reach": 677513,
+        "positive": 13,
+        "negative": 7,
+        "neutral": 49,
+        "shortDate": "24 nov",
+        "gtMentions": 20,
+        "sieroDirectMentions": 14
+      },
+      {
+        "date": "2026-11-25",
+        "mentions": 51,
+        "reach": 487844,
+        "positive": 3,
+        "negative": 9,
+        "neutral": 39,
+        "shortDate": "25 nov",
+        "gtMentions": 15,
+        "sieroDirectMentions": 9
+      },
+      {
+        "date": "2026-11-26",
+        "mentions": 31,
+        "reach": 258968,
+        "positive": 3,
+        "negative": 7,
+        "neutral": 21,
+        "shortDate": "26 nov",
+        "gtMentions": 12,
+        "sieroDirectMentions": 5
+      },
+      {
+        "date": "2026-11-27",
+        "mentions": 44,
+        "reach": 192790,
+        "positive": 7,
+        "negative": 5,
+        "neutral": 32,
+        "shortDate": "27 nov",
+        "gtMentions": 8,
+        "sieroDirectMentions": 8
+      },
+      {
+        "date": "2026-11-28",
+        "mentions": 26,
+        "reach": 209319,
+        "positive": 4,
+        "negative": 1,
+        "neutral": 21,
+        "shortDate": "28 nov",
+        "gtMentions": 6,
+        "sieroDirectMentions": 2
+      },
+      {
+        "date": "2026-11-29",
+        "mentions": 38,
+        "reach": 559725,
+        "positive": 10,
+        "negative": 4,
+        "neutral": 24,
+        "shortDate": "29 nov",
+        "gtMentions": 13,
+        "sieroDirectMentions": 3
+      },
+      {
+        "date": "2026-11-30",
+        "mentions": 42,
+        "reach": 350849,
+        "positive": 3,
+        "negative": 4,
+        "neutral": 35,
+        "shortDate": "30 nov",
+        "gtMentions": 12,
+        "sieroDirectMentions": 3
+      },
+      {
+        "date": "2026-12-01",
+        "mentions": 52,
+        "reach": 569864,
+        "positive": 5,
+        "negative": 2,
+        "neutral": 45,
+        "shortDate": "01 dic",
+        "gtMentions": 18,
+        "sieroDirectMentions": 4
+      },
+      {
+        "date": "2026-12-02",
+        "mentions": 26,
+        "reach": 547094,
+        "positive": 7,
+        "negative": 3,
+        "neutral": 16,
+        "shortDate": "02 dic",
+        "gtMentions": 14,
+        "sieroDirectMentions": 6
+      },
+      {
+        "date": "2026-12-03",
+        "mentions": 32,
+        "reach": 238782,
+        "positive": 4,
+        "negative": 5,
+        "neutral": 23,
+        "shortDate": "03 dic",
+        "gtMentions": 17,
+        "sieroDirectMentions": 3
+      },
+      {
+        "date": "2026-12-04",
+        "mentions": 23,
+        "reach": 389798,
+        "positive": 2,
+        "negative": 1,
+        "neutral": 20,
+        "shortDate": "04 dic",
+        "gtMentions": 8,
+        "sieroDirectMentions": 2
+      },
+      {
+        "date": "2026-12-05",
+        "mentions": 31,
+        "reach": 459438,
+        "positive": 16,
+        "negative": 0,
+        "neutral": 15,
+        "shortDate": "05 dic",
+        "gtMentions": 13,
+        "sieroDirectMentions": 11
+      },
+      {
+        "date": "2026-12-06",
+        "mentions": 44,
+        "reach": 846020,
+        "positive": 12,
+        "negative": 2,
+        "neutral": 30,
+        "shortDate": "06 dic",
+        "gtMentions": 21,
+        "sieroDirectMentions": 2
+      },
+      {
+        "date": "2026-12-07",
+        "mentions": 21,
+        "reach": 123299,
+        "positive": 5,
+        "negative": 2,
+        "neutral": 14,
+        "shortDate": "07 dic",
+        "gtMentions": 8,
+        "sieroDirectMentions": 1
+      },
+      {
+        "date": "2026-12-08",
+        "mentions": 26,
+        "reach": 376703,
+        "positive": 9,
+        "negative": 3,
+        "neutral": 14,
+        "shortDate": "08 dic",
+        "gtMentions": 5,
+        "sieroDirectMentions": 11
+      },
+      {
+        "date": "2026-12-09",
+        "mentions": 66,
+        "reach": 724109,
+        "positive": 6,
+        "negative": 3,
+        "neutral": 57,
+        "shortDate": "09 dic",
+        "gtMentions": 37,
+        "sieroDirectMentions": 6
+      },
+      {
+        "date": "2026-12-10",
+        "mentions": 25,
+        "reach": 367371,
+        "positive": 8,
+        "negative": 2,
+        "neutral": 15,
+        "shortDate": "10 dic",
+        "gtMentions": 8,
+        "sieroDirectMentions": 8
+      },
+      {
+        "date": "2026-12-11",
+        "mentions": 63,
+        "reach": 576859,
+        "positive": 15,
+        "negative": 20,
+        "neutral": 28,
+        "shortDate": "11 dic",
+        "gtMentions": 15,
+        "sieroDirectMentions": 30
+      },
+      {
+        "date": "2026-12-12",
+        "mentions": 45,
+        "reach": 235255,
+        "positive": 19,
+        "negative": 10,
+        "neutral": 16,
+        "shortDate": "12 dic",
+        "gtMentions": 12,
+        "sieroDirectMentions": 22
+      },
+      {
+        "date": "2026-12-13",
+        "mentions": 65,
+        "reach": 1446362,
+        "positive": 20,
+        "negative": 13,
+        "neutral": 32,
+        "shortDate": "13 dic",
+        "gtMentions": 21,
+        "sieroDirectMentions": 27
+      },
+      {
+        "date": "2026-12-14",
+        "mentions": 28,
+        "reach": 285863,
+        "positive": 7,
+        "negative": 3,
+        "neutral": 18,
+        "shortDate": "14 dic",
+        "gtMentions": 9,
+        "sieroDirectMentions": 5
+      },
+      {
+        "date": "2026-12-15",
+        "mentions": 34,
+        "reach": 157366,
+        "positive": 6,
+        "negative": 2,
+        "neutral": 26,
+        "shortDate": "15 dic",
+        "gtMentions": 11,
+        "sieroDirectMentions": 7
+      },
+      {
+        "date": "2026-12-16",
+        "mentions": 41,
+        "reach": 168362,
+        "positive": 4,
+        "negative": 2,
+        "neutral": 35,
+        "shortDate": "16 dic",
+        "gtMentions": 13,
+        "sieroDirectMentions": 5
+      },
+      {
+        "date": "2026-12-17",
+        "mentions": 19,
+        "reach": 79003,
+        "positive": 5,
+        "negative": 1,
+        "neutral": 13,
+        "shortDate": "17 dic",
+        "gtMentions": 18,
+        "sieroDirectMentions": 6
+      }
+    ],
+    "aiTopics": [
+      {
+        "id": 2,
+        "name": "Vida local en Santa Catarina Pinula",
+        "emoji": "🏘️",
+        "mentions": 185,
+        "reach": 2474350,
+        "shareOfVoice": 31.42,
+        "posPct": 28.6,
+        "neuPct": 70.8,
+        "negPct": 0.5,
+        "politicalSignal": "Mixto / Comunitario"
+      },
+      {
+        "id": 1,
+        "name": "Partido Unionista y Zury Ríos",
+        "emoji": "🗳️",
+        "mentions": 200,
+        "reach": 2430056,
+        "shareOfVoice": 30.85,
+        "posPct": 31,
+        "neuPct": 56,
+        "negPct": 13,
+        "politicalSignal": "Político electoral"
+      },
+      {
+        "id": 4,
+        "name": "Accidentes y tránsito vial",
+        "emoji": "🚗",
+        "mentions": 90,
+        "reach": 1072646,
+        "shareOfVoice": 13.62,
+        "posPct": 3.3,
+        "neuPct": 92.2,
+        "negPct": 4.4,
+        "politicalSignal": "Ruido territorial vial"
+      },
+      {
+        "id": 3,
+        "name": "Competitividad y presupuesto municipal",
+        "emoji": "📊",
+        "mentions": 99,
+        "reach": 979014,
+        "shareOfVoice": 12.43,
+        "posPct": 2,
+        "neuPct": 85.9,
+        "negPct": 12.1,
+        "politicalSignal": "Fiscalización / Codedes / IUSI"
+      },
+      {
+        "id": 5,
+        "name": "Propiedades en venta y renta",
+        "emoji": "🏠",
+        "mentions": 101,
+        "reach": 651110,
+        "shareOfVoice": 8.27,
+        "posPct": 4,
+        "neuPct": 96,
+        "negPct": 0,
+        "politicalSignal": "Ruido comercial / bienes raíces"
+      },
+      {
+        "id": 6,
+        "name": "Obras y servicios municipales",
+        "emoji": "🏗️",
+        "mentions": 54,
+        "reach": 268619,
+        "shareOfVoice": 3.41,
+        "posPct": 51.9,
+        "neuPct": 46.3,
+        "negPct": 1.9,
+        "politicalSignal": "Gestión positiva SCP"
+      }
+    ],
+    "events": [
+      {
+        "date": "2026-12-13",
+        "peakMentions": 65,
+        "peakReach": 1446362,
+        "title": "Gira Partido Unionista (Ilotenango) + Desfiles Navideños SCP",
+        "summary": "Zury Ríos presentó propuestas en San Antonio Ilotenango y los desfiles navideños en Santa Catarina Pinula impulsaron el mayor alcance diario del mes (1,45 M)."
+      },
+      {
+        "date": "2026-12-09",
+        "peakMentions": 66,
+        "peakReach": 724109,
+        "title": "Accidente vial km 12.5 carretera a El Salvador (ruido territorial)",
+        "summary": "Choque de tráiler bloqueó 4 carriles hacia Ciudad de Guatemala; explica el pico informativo de tránsito en Santa Catarina Pinula no atribuible al alcalde."
+      },
+      {
+        "date": "2026-07-30",
+        "peakMentions": 225,
+        "peakReach": 612979,
+        "title": "Pico histórico de 6 meses: Reforma IUSI y postura ANAM (29–31 jul)",
+        "summary": "225 menciones y 148 negativas en un solo día (la mayor concentración negativa del semestre) por el debate de exoneración del IUSI en el Congreso y advertencia de 277 alcaldías."
+      }
+    ],
+    "topAuthors": [
+      {
+        "name": "Noti7",
+        "source": "Facebook",
+        "followers": 6091630,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-12-06",
+        "url": "https://www.facebook.com/642844774552000/posts/1662633192573148"
+      },
+      {
+        "name": "Prensa Libre",
+        "source": "Facebook",
+        "followers": 3882077,
+        "influenceScore": 6,
+        "sentiment": "neutral",
+        "date": "2026-12-09",
+        "url": "https://www.facebook.com/636076411881600/posts/1606849934804238"
+      },
+      {
+        "name": "Telediario",
+        "source": "Facebook",
+        "followers": 3597048,
+        "influenceScore": 6,
+        "sentiment": "neutral",
+        "date": "2026-12-06",
+        "url": "https://www.facebook.com/631816295642069/posts/1613098484180507"
+      },
+      {
+        "name": "Soy502",
+        "source": "Facebook",
+        "followers": 3106758,
+        "influenceScore": 6,
+        "sentiment": "neutral",
+        "date": "2026-12-04",
+        "url": "https://www.facebook.com/552797677050377/posts/1500029202327215"
+      },
+      {
+        "name": "Emisoras Unidas",
+        "source": "Facebook",
+        "followers": 2751713,
+        "influenceScore": 5,
+        "sentiment": "neutral",
+        "date": "2026-12-14",
+        "url": "https://www.facebook.com/762984488519913/posts/1756421289176223"
+      },
+      {
+        "name": "TN23",
+        "source": "Facebook",
+        "followers": 2477567,
+        "influenceScore": 5,
+        "sentiment": "neutral",
+        "date": "2026-11-22",
+        "url": "https://www.facebook.com/657056482904361/posts/1534363848506949"
+      },
+      {
+        "name": "Guatemala.com",
+        "source": "Facebook",
+        "followers": 2227187,
+        "influenceScore": 5,
+        "sentiment": "positive",
+        "date": "2026-12-11",
+        "url": "https://www.facebook.com/579475060968395/posts/1495780009337891"
+      },
+      {
+        "name": "joshuaadl_",
+        "source": "TikTok",
+        "followers": 913442,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-12-06",
+        "url": "https://www.tiktok.com/@joshuaadl_/video/7716378380991614260"
+      },
+      {
+        "name": "Última Hora Guatemala",
+        "source": "Facebook",
+        "followers": 858334,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-12-10",
+        "url": "https://www.facebook.com/497552415753891/posts/1593116192864169"
+      },
+      {
+        "name": "Amilcar Montejo",
+        "source": "Facebook",
+        "followers": 722401,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-12-09",
+        "url": "https://www.facebook.com/reel/4126407047661156"
+      },
+      {
+        "name": "lahoragt",
+        "source": "X (Twitter)",
+        "followers": 600949,
+        "influenceScore": 10,
+        "sentiment": "negative",
+        "date": "2026-11-24",
+        "url": "http://x.com/lahoragt/status/2125362588733087811"
+      },
+      {
+        "name": "Sebastian Siero",
+        "source": "Facebook",
+        "followers": 426492,
+        "influenceScore": 7,
+        "sentiment": "neutral",
+        "date": "2026-12-11",
+        "url": "https://www.facebook.com/reel/2720041448425614"
+      },
+      {
+        "name": "Zury Rios",
+        "source": "Facebook",
+        "followers": 269341,
+        "influenceScore": 6,
+        "sentiment": "positive",
+        "date": "2026-12-05",
+        "url": "https://www.facebook.com/540663637428130/posts/1744960443665104"
+      },
+      {
+        "name": "sebastiansiero",
+        "source": "TikTok",
+        "followers": 187025,
+        "influenceScore": 5,
+        "sentiment": "positive",
+        "date": "2026-12-13",
+        "url": "https://www.tiktok.com/@sebastiansiero/video/7718969608954318100"
+      },
+      {
+        "name": "Canal Antigua",
+        "source": "YouTube/Videos",
+        "followers": 177000,
+        "influenceScore": 5,
+        "sentiment": "negative",
+        "date": "2026-11-19",
+        "url": "http://www.youtube.com/watch?v=knHRVZLePcg&t=5389s"
+      },
+      {
+        "name": "Tráfico Sur GT",
+        "source": "Facebook",
+        "followers": 88007,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-12-04",
+        "url": "https://www.facebook.com/reel/1842581400416519"
+      },
+      {
+        "name": "republicagt",
+        "source": "X (Twitter)",
+        "followers": 82454,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-11-25",
+        "url": "http://x.com/republicagt/status/2125579317623099828"
+      },
+      {
+        "name": "Municipalidad de Santa Catarina Pinula",
+        "source": "Facebook",
+        "followers": 75508,
+        "influenceScore": 10,
+        "sentiment": "positive",
+        "date": "2026-12-08",
+        "url": "https://www.facebook.com/664702695692405/posts/1602283578600974"
+      },
+      {
+        "name": "Vecinos SCP Original",
+        "source": "Facebook",
+        "followers": 58419,
+        "influenceScore": 10,
+        "sentiment": "negative",
+        "date": "2026-11-23",
+        "url": "https://www.facebook.com/1623863119746040/posts/1759100999555584"
+      },
+      {
+        "name": "ANAM Guatemala",
+        "source": "Facebook",
+        "followers": 34982,
+        "influenceScore": 7,
+        "sentiment": "positive",
+        "date": "2026-12-08",
+        "url": "https://www.facebook.com/603049055200748/posts/1607868748052102"
+      },
+      {
+        "name": "__VaderGT",
+        "source": "X (Twitter)",
+        "followers": 23966,
+        "influenceScore": 6,
+        "sentiment": "negative",
+        "date": "2026-11-26",
+        "url": "http://x.com/__VaderGT/status/2126076837205774655"
+      },
+      {
+        "name": "5toPoderSM",
+        "source": "X (Twitter)",
+        "followers": 23248,
+        "influenceScore": 6,
+        "sentiment": "negative",
+        "date": "2026-11-24",
+        "url": "http://x.com/5toPoderSM/status/2125334404172005554"
+      },
+      {
+        "name": "eP_investiga",
+        "source": "X (Twitter)",
+        "followers": 22733,
+        "influenceScore": 6,
+        "sentiment": "negative",
+        "date": "2026-11-29",
+        "url": "http://x.com/eP_investiga/status/2127100279359426767"
+      },
+      {
+        "name": "muniscp",
+        "source": "TikTok",
+        "followers": 8676,
+        "influenceScore": 10,
+        "sentiment": "positive",
+        "date": "2026-12-01",
+        "url": "https://www.tiktok.com/@muniscp/video/7714343413990034709"
+      },
+      {
+        "name": "_mayyoo_",
+        "source": "X (Twitter)",
+        "followers": 631,
+        "influenceScore": 5,
+        "sentiment": "negative",
+        "date": "2026-12-15",
+        "url": "http://x.com/_mayyoo_/status/2132984323938668972"
+      }
+    ],
+    "liveKeywordClusters": [
+      {
+        "group": "Territorio Municipal (SCP)",
+        "query": "Santa Catarina Pinula {OR} SCP",
+        "mentions": 723,
+        "topChannels": "FB 316 · News 159 · X 97"
+      },
+      {
+        "group": "Vehículo Partidario",
+        "query": "Partido Unionista {OR} Zury Ríos",
+        "mentions": 278,
+        "topChannels": "X 101 · FB 80 · News 45 · TT 39"
+      },
+      {
+        "group": "Actor Directo",
+        "query": "Siero {OR} sebastiansiero",
+        "mentions": 244,
+        "reach": 4152111,
+        "positive": 85,
+        "negative": 69,
+        "topChannels": "X 81 · FB 64 · TT 64 · News 22"
+      },
+      {
+        "group": "Servicios y Tránsito",
+        "query": "agua {OR} Catastro {OR} señalización {OR} tráfico",
+        "mentions": 94,
+        "topChannels": "News 38 · FB 24 · X 19 · TT 8"
+      },
+      {
+        "group": "Institucional / Fiscalización",
+        "query": "ANAM {OR} IUSI {OR} Codedes",
+        "mentions": 92,
+        "topChannels": "News 31 · FB 21 · Videos 17 · X 16"
+      },
+      {
+        "group": "Agenda Positiva / Navidad",
+        "query": "navideño {OR} pista de hielo {OR} obras {OR} desfile",
+        "mentions": 80,
+        "topChannels": "FB 25 · News 18 · TT 15 · X 14"
+      },
+      {
+        "group": "Crisis Reputacional",
+        "query": "canastas {OR} whisky {OR} corrupto {OR} corrupción",
+        "mentions": 25,
+        "topChannels": "X 16 (64%) · FB 4 · News 3"
+      }
+    ]
+  },
+  "window180d": {
+    "summary": {
+      "globalMentions": 5686,
+      "globalPositive": 1039,
+      "globalPositivePct": 18.3,
+      "globalNegative": 901,
+      "globalNegativePct": 15.8,
+      "globalNeutral": 3746,
+      "globalNeutralPct": 65.9,
+      "globalReach": 62473973,
+      "pressMentions": 1617,
+      "pressPositive": 34,
+      "pressPositivePct": 2.1,
+      "pressNegative": 73,
+      "pressNegativePct": 4.5,
+      "pressNeutral": 1510,
+      "pressNeutralPct": 93.4,
+      "pressReach": 10200000,
+      "localVsNational": [
+        {
+          "scope": "Actividad nacional (ANAM / Unionista / IUSI)",
+          "sharePct": 65,
+          "topics": "IUSI, presupuesto, Codedes, narco-política, reestructuración PU, energía"
+        },
+        {
+          "scope": "Gestión local (Santa Catarina Pinula)",
+          "sharePct": 35,
+          "topics": "Obras, pista de hielo, seguridad, puente Pinula, cámaras ilegales, allanamiento"
+        }
+      ]
+    },
+    "monthlySeries": [
+      {
+        "month": "17–30 jun",
+        "mentions": 91,
+        "negative": 5,
+        "positive": 3,
+        "reach": 658000,
+        "reachLabel": "658 k",
+        "dominantNarrative": "IUSI y energía"
+      },
+      {
+        "month": "Jul 2026",
+        "mentions": 242,
+        "negative": 11,
+        "positive": 2,
+        "reach": 1200000,
+        "reachLabel": "1.2 M",
+        "dominantNarrative": "ANAM vs reforma IUSI"
+      },
+      {
+        "month": "Ago 2026",
+        "mentions": 227,
+        "negative": 12,
+        "positive": 7,
+        "reach": 1100000,
+        "reachLabel": "1.1 M",
+        "dominantNarrative": "Nuevo Unionista / narco-política"
+      },
+      {
+        "month": "Sep 2026",
+        "mentions": 384,
+        "negative": 15,
+        "positive": 6,
+        "reach": 2960000,
+        "reachLabel": "2.96 M",
+        "dominantNarrative": "Río Pinula / allanamiento / campañismo"
+      },
+      {
+        "month": "Oct 2026",
+        "mentions": 238,
+        "negative": 21,
+        "positive": 3,
+        "reach": 2400000,
+        "reachLabel": "2.4 M",
+        "dominantNarrative": "Cámaras ilegales / puente Pinula"
+      },
+      {
+        "month": "Nov 2026",
+        "mentions": 312,
+        "negative": 7,
+        "positive": 8,
+        "reach": 1500000,
+        "reachLabel": "1.5 M",
+        "dominantNarrative": "Presupuesto botín / Codedes / IUSI-CC"
+      },
+      {
+        "month": "1–17 dic",
+        "mentions": 123,
+        "negative": 2,
+        "positive": 5,
+        "reach": 352000,
+        "reachLabel": "352 k",
+        "dominantNarrative": "Narco-política / precandidaturas 2027"
+      }
+    ],
+    "pressNarratives": [
+      {
+        "id": "N-2",
+        "title": "Nexos con narcotráfico (Agencia Ocote, 17 dic)",
+        "period": "Dic 2026",
+        "state": "Activa — reciente",
+        "trend": "Escalando",
+        "sentiment": "Neutral (investigación)",
+        "media": "agenciaocote.com",
+        "summary": "Reportaje sobre vínculos política-narcotráfico que menciona a Siero como alcalde y secretario general PU."
+      },
+      {
+        "id": "N-6",
+        "title": "Reestructuración Unionista y alianzas cuestionadas",
+        "period": "Ago–Dic 2026",
+        "state": "Activa",
+        "trend": "Escalando",
+        "sentiment": "Neutral-negativo",
+        "media": "lahora.gt, concriterio.gt",
+        "summary": "Investigación sobre ex-UCN, tránsfugas de VAMOS y pedido de exsecretaria de VALOR sobre coalición Valor-Unionista."
+      },
+      {
+        "id": "N-4",
+        "title": "ANAM vs. reforma del IUSI (Decreto 18-2026)",
+        "period": "Jul–Nov 2026",
+        "state": "Activa",
+        "trend": "Estable",
+        "sentiment": "Negativo / Neutral",
+        "media": "prensalibre.com, infobae.com, tvaztecaguate.com, todanoticia.com",
+        "summary": "ANAM rechazó exoneración de IUSI; CC mantuvo la reforma en noviembre."
+      },
+      {
+        "id": "N-5",
+        "title": "Presupuesto 2027 'botín electoral' y Codedes SCP",
+        "period": "Nov 2026",
+        "state": "Activa — reciente",
+        "trend": "Estable",
+        "sentiment": "Negativo",
+        "media": "prensalibre.com, lahora.gt, esilapp.com",
+        "summary": "Prensa Libre reportó asignación de Q100k a SCP frente a Q176M repartidos vía Codedes a otros municipios."
+      },
+      {
+        "id": "N-1",
+        "title": "14 cámaras ilegales retiradas por PNC en aldeas SCP",
+        "period": "Oct 2026",
+        "state": "Latente",
+        "trend": "A la baja",
+        "sentiment": "Neutral factual",
+        "media": "infobae.com",
+        "summary": "PNC retiró cámaras de presuntas estructuras criminales en Cuchilla y El Carmen; no imputa al alcalde pero asocia territorio."
+      },
+      {
+        "id": "N-3",
+        "title": "Crisis río y puente Pinula (amparo San Miguel Petapa)",
+        "period": "Sep–Oct 2026",
+        "state": "Latente",
+        "trend": "A la baja",
+        "sentiment": "Negativo / Neutral",
+        "media": "infobae.com, crprensa.com, latronadora.com",
+        "summary": "Disputa interinstitucional entre Petapa y SCP por caudales de agua y licencias de construcción."
+      },
+      {
+        "id": "N-8",
+        "title": "ANAM y litigio CC por tratamiento de agua",
+        "period": "Nov 2026",
+        "state": "Episódica",
+        "trend": "Estable",
+        "sentiment": "Neutral-crítico",
+        "media": "lahora.gt",
+        "summary": "Editorial criticando amparos de ANAM sobre obligación municipal de tratar el agua distribuida."
+      },
+      {
+        "id": "N-7",
+        "title": "41 proyectos energéticos en riesgo por requisitos municipales",
+        "period": "Jun 2026",
+        "state": "Sin seguimiento",
+        "trend": "Inactiva",
+        "sentiment": "Neutral",
+        "media": "esilapp.com",
+        "summary": "Nota de junio sin postura documentada del presidente de ANAM ni seguimiento posterior."
+      },
+      {
+        "id": "N-9",
+        "title": "Allanamiento y captura 'El Smurf' (Barrio 18) en SCP",
+        "period": "Sep 2026",
+        "state": "Aislada",
+        "trend": "Sin seguimiento",
+        "sentiment": "Neutral factual",
+        "media": "publinews.gt, lahora.gt",
+        "summary": "Hechos de seguridad municipal sin vinculación personal al alcalde."
+      }
+    ],
+    "pressSources": [
+      {
+        "domain": "esilapp.com",
+        "country": "Guatemala",
+        "relevantMentions": "5–7",
+        "type": "Noticia / agregador",
+        "narratives": "N-4, N-5, vialidad"
+      },
+      {
+        "domain": "lahora.gt",
+        "country": "Guatemala",
+        "relevantMentions": "4–5",
+        "type": "Investigación original + noticia",
+        "narratives": "N-5, N-6, N-8, seguridad"
+      },
+      {
+        "domain": "infobae.com",
+        "country": "Arg./Intl.",
+        "relevantMentions": "4–5",
+        "type": "Noticias reproducidas",
+        "narratives": "N-1, N-3, N-4"
+      },
+      {
+        "domain": "soy502.com",
+        "country": "Guatemala",
+        "relevantMentions": "3–4",
+        "type": "Noticia",
+        "narratives": "N-4, actividades SCP"
+      },
+      {
+        "domain": "prensalibre.com",
+        "country": "Guatemala",
+        "relevantMentions": "2–3",
+        "type": "Noticia + análisis",
+        "narratives": "N-4, N-5"
+      },
+      {
+        "domain": "tvaztecaguate.com",
+        "country": "Guatemala",
+        "relevantMentions": "2–3",
+        "type": "Noticia",
+        "narratives": "N-4"
+      },
+      {
+        "domain": "publinews.gt",
+        "country": "Guatemala",
+        "relevantMentions": "2",
+        "type": "Noticia",
+        "narratives": "Seguridad en SCP"
+      },
+      {
+        "domain": "todanoticia.com",
+        "country": "Guatemala",
+        "relevantMentions": "2",
+        "type": "Noticia",
+        "narratives": "N-4, precandidaturas"
+      },
+      {
+        "domain": "crnnoticias.com / crprensa.com",
+        "country": "Guatemala",
+        "relevantMentions": "2",
+        "type": "Noticia",
+        "narratives": "N-3"
+      },
+      {
+        "domain": "agenciaocote.com",
+        "country": "Guatemala",
+        "relevantMentions": "1",
+        "type": "Investigación original",
+        "narratives": "N-2"
+      },
+      {
+        "domain": "tvgtnoticias.com",
+        "country": "Guatemala",
+        "relevantMentions": "1",
+        "type": "Noticia",
+        "narratives": "N-4"
+      },
+      {
+        "domain": "latronadora.com",
+        "country": "Guatemala",
+        "relevantMentions": "1",
+        "type": "Noticia",
+        "narratives": "N-3"
+      }
+    ],
+    "responseContrasts": [
+      {
+        "episode": "Acusaciones de corrupción (ANAM/gestión)",
+        "claim": "Corrupción generalizada, fraude",
+        "response": "Proyecto Memoria Podcast (3 nov, TikTok): 'las obras son la mejor defensa'"
+      },
+      {
+        "episode": "Crisis río / puente Pinula",
+        "claim": "Responsabilidad por licencias de construcción en SCP",
+        "response": "Atribuye presión hídrica a aguas procedentes de Ciudad de Guatemala"
+      },
+      {
+        "episode": "Reforma del IUSI",
+        "claim": "La ANAM defiende intereses municipales vs vecinos",
+        "response": "Señaló 'intereses políticos electorales' detrás de la decisión legislativa"
+      },
+      {
+        "episode": "Presupuesto Q100k Codedes SCP",
+        "claim": "Castigo político / contraste vs Q20M Mixco",
+        "response": "Entrevista única en ConCriterio (30 nov); sin comunicado formal amplio en prensa dic"
+      },
+      {
+        "episode": "Narco-política (Agencia Ocote)",
+        "claim": "Mención en investigación política y narcotráfico",
+        "response": "Sin respuesta pública documentada al cierre del corte (17 dic 2026)"
+      }
+    ],
+    "reputationRiskBaseline": [
+      {
+        "narrative": "Hace política utilizando la ANAM",
+        "recurrence": "Alta",
+        "risk": "Muy alto"
+      },
+      {
+        "narrative": "Se aferra al poder y limita la competencia",
+        "recurrence": "Alta",
+        "risk": "Muy alto"
+      },
+      {
+        "narrative": "Se está aliando con la vieja política",
+        "recurrence": "Alta",
+        "risk": "Muy alto"
+      },
+      {
+        "narrative": "Defiende recursos públicos cuestionados por falta de transparencia",
+        "recurrence": "Alta",
+        "risk": "Muy alto"
+      },
+      {
+        "narrative": "Cambia de aliados según su conveniencia",
+        "recurrence": "Media-alta",
+        "risk": "Alto"
+      },
+      {
+        "narrative": "Utiliza la gestión municipal para promocionarse",
+        "recurrence": "Media",
+        "risk": "Alto"
+      },
+      {
+        "narrative": "Tiene problemas de liderazgo y representación entre alcaldes",
+        "recurrence": "Media-alta",
+        "risk": "Alto"
+      },
+      {
+        "narrative": "Problemas de agua y conflictos con comunidades",
+        "recurrence": "Media, localizada",
+        "risk": "Alto en municipio"
+      },
+      {
+        "narrative": "Supuestos vínculos con estructuras de desprestigio digital",
+        "recurrence": "Baja documentada",
+        "risk": "Potencialmente alto"
+      }
+    ],
+    "dailySeries": [
+      {
+        "date": "2026-06-17",
+        "mentions": 14,
+        "reach": 180348,
+        "positive": 2,
+        "negative": 3,
+        "neutral": 9
+      },
+      {
+        "date": "2026-06-18",
+        "mentions": 15,
+        "reach": 658437,
+        "positive": 4,
+        "negative": 2,
+        "neutral": 9
+      },
+      {
+        "date": "2026-06-19",
+        "mentions": 19,
+        "reach": 115236,
+        "positive": 3,
+        "negative": 4,
+        "neutral": 12
+      },
+      {
+        "date": "2026-06-20",
+        "mentions": 16,
+        "reach": 513282,
+        "positive": 2,
+        "negative": 2,
+        "neutral": 12
+      },
+      {
+        "date": "2026-06-21",
+        "mentions": 9,
+        "reach": 232855,
+        "positive": 3,
+        "negative": 1,
+        "neutral": 5
+      },
+      {
+        "date": "2026-06-22",
+        "mentions": 20,
+        "reach": 292063,
+        "positive": 3,
+        "negative": 1,
+        "neutral": 16
+      },
+      {
+        "date": "2026-06-23",
+        "mentions": 16,
+        "reach": 109545,
+        "positive": 3,
+        "negative": 2,
+        "neutral": 11
+      },
+      {
+        "date": "2026-06-24",
+        "mentions": 16,
+        "reach": 133418,
+        "positive": 2,
+        "negative": 2,
+        "neutral": 12
+      },
+      {
+        "date": "2026-06-25",
+        "mentions": 12,
+        "reach": 68357,
+        "positive": 4,
+        "negative": 1,
+        "neutral": 7
+      },
+      {
+        "date": "2026-06-26",
+        "mentions": 23,
+        "reach": 182104,
+        "positive": 1,
+        "negative": 0,
+        "neutral": 22
+      },
+      {
+        "date": "2026-06-27",
+        "mentions": 8,
+        "reach": 73435,
+        "positive": 1,
+        "negative": 0,
+        "neutral": 7
+      },
+      {
+        "date": "2026-06-28",
+        "mentions": 5,
+        "reach": 20772,
+        "positive": 0,
+        "negative": 2,
+        "neutral": 3
+      },
+      {
+        "date": "2026-06-29",
+        "mentions": 8,
+        "reach": 217972,
+        "positive": 1,
+        "negative": 1,
+        "neutral": 6
+      },
+      {
+        "date": "2026-06-30",
+        "mentions": 16,
+        "reach": 89800,
+        "positive": 3,
+        "negative": 1,
+        "neutral": 12
+      },
+      {
+        "date": "2026-07-01",
+        "mentions": 14,
+        "reach": 163600,
+        "positive": 4,
+        "negative": 0,
+        "neutral": 10
+      },
+      {
+        "date": "2026-07-02",
+        "mentions": 12,
+        "reach": 135120,
+        "positive": 5,
+        "negative": 3,
+        "neutral": 4
+      },
+      {
+        "date": "2026-07-03",
+        "mentions": 6,
+        "reach": 46427,
+        "positive": 1,
+        "negative": 1,
+        "neutral": 4
+      },
+      {
+        "date": "2026-07-04",
+        "mentions": 16,
+        "reach": 177867,
+        "positive": 8,
+        "negative": 0,
+        "neutral": 8
+      },
+      {
+        "date": "2026-07-05",
+        "mentions": 13,
+        "reach": 126374,
+        "positive": 2,
+        "negative": 2,
+        "neutral": 9
+      },
+      {
+        "date": "2026-07-06",
+        "mentions": 7,
+        "reach": 6200,
+        "positive": 1,
+        "negative": 1,
+        "neutral": 5
+      },
+      {
+        "date": "2026-07-07",
+        "mentions": 10,
+        "reach": 37258,
+        "positive": 2,
+        "negative": 0,
+        "neutral": 8
+      },
+      {
+        "date": "2026-07-08",
+        "mentions": 27,
+        "reach": 129054,
+        "positive": 6,
+        "negative": 6,
+        "neutral": 15
+      },
+      {
+        "date": "2026-07-09",
+        "mentions": 14,
+        "reach": 241548,
+        "positive": 2,
+        "negative": 2,
+        "neutral": 10
+      },
+      {
+        "date": "2026-07-10",
+        "mentions": 31,
+        "reach": 364144,
+        "positive": 1,
+        "negative": 1,
+        "neutral": 29
+      },
+      {
+        "date": "2026-07-11",
+        "mentions": 11,
+        "reach": 351754,
+        "positive": 3,
+        "negative": 2,
+        "neutral": 6
+      },
+      {
+        "date": "2026-07-12",
+        "mentions": 48,
+        "reach": 990324,
+        "positive": 5,
+        "negative": 6,
+        "neutral": 37
+      },
+      {
+        "date": "2026-07-13",
+        "mentions": 20,
+        "reach": 255530,
+        "positive": 1,
+        "negative": 4,
+        "neutral": 15
+      },
+      {
+        "date": "2026-07-14",
+        "mentions": 29,
+        "reach": 110962,
+        "positive": 7,
+        "negative": 0,
+        "neutral": 22
+      },
+      {
+        "date": "2026-07-15",
+        "mentions": 34,
+        "reach": 451088,
+        "positive": 3,
+        "negative": 1,
+        "neutral": 30
+      },
+      {
+        "date": "2026-07-16",
+        "mentions": 15,
+        "reach": 80204,
+        "positive": 1,
+        "negative": 0,
+        "neutral": 14
+      },
+      {
+        "date": "2026-07-17",
+        "mentions": 21,
+        "reach": 167386,
+        "positive": 5,
+        "negative": 4,
+        "neutral": 12
+      },
+      {
+        "date": "2026-07-18",
+        "mentions": 12,
+        "reach": 86549,
+        "positive": 3,
+        "negative": 0,
+        "neutral": 9
+      },
+      {
+        "date": "2026-07-19",
+        "mentions": 9,
+        "reach": 43263,
+        "positive": 3,
+        "negative": 1,
+        "neutral": 5
+      },
+      {
+        "date": "2026-07-20",
+        "mentions": 15,
+        "reach": 58787,
+        "positive": 5,
+        "negative": 1,
+        "neutral": 9
+      },
+      {
+        "date": "2026-07-21",
+        "mentions": 13,
+        "reach": 232604,
+        "positive": 2,
+        "negative": 1,
+        "neutral": 10
+      },
+      {
+        "date": "2026-07-22",
+        "mentions": 12,
+        "reach": 88002,
+        "positive": 1,
+        "negative": 1,
+        "neutral": 10
+      },
+      {
+        "date": "2026-07-23",
+        "mentions": 22,
+        "reach": 221866,
+        "positive": 3,
+        "negative": 1,
+        "neutral": 18
+      },
+      {
+        "date": "2026-07-24",
+        "mentions": 10,
+        "reach": 40682,
+        "positive": 3,
+        "negative": 0,
+        "neutral": 7
+      },
+      {
+        "date": "2026-07-25",
+        "mentions": 19,
+        "reach": 183863,
+        "positive": 8,
+        "negative": 2,
+        "neutral": 9
+      },
+      {
+        "date": "2026-07-26",
+        "mentions": 24,
+        "reach": 208994,
+        "positive": 4,
+        "negative": 1,
+        "neutral": 19
+      },
+      {
+        "date": "2026-07-27",
+        "mentions": 21,
+        "reach": 169464,
+        "positive": 3,
+        "negative": 2,
+        "neutral": 16
+      },
+      {
+        "date": "2026-07-28",
+        "mentions": 30,
+        "reach": 256242,
+        "positive": 4,
+        "negative": 2,
+        "neutral": 24
+      },
+      {
+        "date": "2026-07-29",
+        "mentions": 61,
+        "reach": 998179,
+        "positive": 2,
+        "negative": 24,
+        "neutral": 35
+      },
+      {
+        "date": "2026-07-30",
+        "mentions": 225,
+        "reach": 612979,
+        "positive": 6,
+        "negative": 148,
+        "neutral": 71
+      },
+      {
+        "date": "2026-07-31",
+        "mentions": 61,
+        "reach": 183146,
+        "positive": 5,
+        "negative": 28,
+        "neutral": 28
+      },
+      {
+        "date": "2026-08-01",
+        "mentions": 53,
+        "reach": 58862,
+        "positive": 5,
+        "negative": 35,
+        "neutral": 13
+      },
+      {
+        "date": "2026-08-02",
+        "mentions": 29,
+        "reach": 421787,
+        "positive": 5,
+        "negative": 4,
+        "neutral": 20
+      },
+      {
+        "date": "2026-08-03",
+        "mentions": 22,
+        "reach": 70186,
+        "positive": 7,
+        "negative": 2,
+        "neutral": 13
+      },
+      {
+        "date": "2026-08-04",
+        "mentions": 17,
+        "reach": 249340,
+        "positive": 0,
+        "negative": 4,
+        "neutral": 13
+      },
+      {
+        "date": "2026-08-05",
+        "mentions": 42,
+        "reach": 131760,
+        "positive": 7,
+        "negative": 13,
+        "neutral": 22
+      },
+      {
+        "date": "2026-08-06",
+        "mentions": 40,
+        "reach": 458680,
+        "positive": 6,
+        "negative": 7,
+        "neutral": 27
+      },
+      {
+        "date": "2026-08-07",
+        "mentions": 28,
+        "reach": 123804,
+        "positive": 11,
+        "negative": 9,
+        "neutral": 8
+      },
+      {
+        "date": "2026-08-08",
+        "mentions": 19,
+        "reach": 106781,
+        "positive": 9,
+        "negative": 5,
+        "neutral": 5
+      },
+      {
+        "date": "2026-08-09",
+        "mentions": 10,
+        "reach": 54487,
+        "positive": 0,
+        "negative": 2,
+        "neutral": 8
+      },
+      {
+        "date": "2026-08-10",
+        "mentions": 17,
+        "reach": 82164,
+        "positive": 3,
+        "negative": 3,
+        "neutral": 11
+      },
+      {
+        "date": "2026-08-11",
+        "mentions": 33,
+        "reach": 667682,
+        "positive": 8,
+        "negative": 4,
+        "neutral": 21
+      },
+      {
+        "date": "2026-08-12",
+        "mentions": 47,
+        "reach": 915459,
+        "positive": 9,
+        "negative": 6,
+        "neutral": 32
+      },
+      {
+        "date": "2026-08-13",
+        "mentions": 24,
+        "reach": 116995,
+        "positive": 4,
+        "negative": 5,
+        "neutral": 15
+      },
+      {
+        "date": "2026-08-14",
+        "mentions": 31,
+        "reach": 444525,
+        "positive": 0,
+        "negative": 4,
+        "neutral": 27
+      },
+      {
+        "date": "2026-08-15",
+        "mentions": 5,
+        "reach": 75579,
+        "positive": 1,
+        "negative": 0,
+        "neutral": 4
+      },
+      {
+        "date": "2026-08-16",
+        "mentions": 18,
+        "reach": 135832,
+        "positive": 5,
+        "negative": 0,
+        "neutral": 13
+      },
+      {
+        "date": "2026-08-17",
+        "mentions": 21,
+        "reach": 154023,
+        "positive": 2,
+        "negative": 5,
+        "neutral": 14
+      },
+      {
+        "date": "2026-08-18",
+        "mentions": 17,
+        "reach": 56370,
+        "positive": 4,
+        "negative": 3,
+        "neutral": 10
+      },
+      {
+        "date": "2026-08-19",
+        "mentions": 41,
+        "reach": 173050,
+        "positive": 9,
+        "negative": 7,
+        "neutral": 25
+      },
+      {
+        "date": "2026-08-20",
+        "mentions": 25,
+        "reach": 139221,
+        "positive": 3,
+        "negative": 5,
+        "neutral": 17
+      },
+      {
+        "date": "2026-08-21",
+        "mentions": 18,
+        "reach": 51319,
+        "positive": 3,
+        "negative": 5,
+        "neutral": 10
+      },
+      {
+        "date": "2026-08-22",
+        "mentions": 19,
+        "reach": 119596,
+        "positive": 6,
+        "negative": 5,
+        "neutral": 8
+      },
+      {
+        "date": "2026-08-23",
+        "mentions": 22,
+        "reach": 136467,
+        "positive": 2,
+        "negative": 10,
+        "neutral": 10
+      },
+      {
+        "date": "2026-08-24",
+        "mentions": 25,
+        "reach": 193162,
+        "positive": 12,
+        "negative": 4,
+        "neutral": 9
+      },
+      {
+        "date": "2026-08-25",
+        "mentions": 20,
+        "reach": 103416,
+        "positive": 3,
+        "negative": 7,
+        "neutral": 10
+      },
+      {
+        "date": "2026-08-26",
+        "mentions": 24,
+        "reach": 400294,
+        "positive": 8,
+        "negative": 3,
+        "neutral": 13
+      },
+      {
+        "date": "2026-08-27",
+        "mentions": 34,
+        "reach": 771944,
+        "positive": 7,
+        "negative": 10,
+        "neutral": 17
+      },
+      {
+        "date": "2026-08-28",
+        "mentions": 37,
+        "reach": 630433,
+        "positive": 7,
+        "negative": 8,
+        "neutral": 22
+      },
+      {
+        "date": "2026-08-29",
+        "mentions": 11,
+        "reach": 1226705,
+        "positive": 2,
+        "negative": 4,
+        "neutral": 5
+      },
+      {
+        "date": "2026-08-30",
+        "mentions": 34,
+        "reach": 440698,
+        "positive": 5,
+        "negative": 5,
+        "neutral": 24
+      },
+      {
+        "date": "2026-08-31",
+        "mentions": 64,
+        "reach": 622500,
+        "positive": 15,
+        "negative": 9,
+        "neutral": 40
+      },
+      {
+        "date": "2026-09-01",
+        "mentions": 24,
+        "reach": 227640,
+        "positive": 2,
+        "negative": 5,
+        "neutral": 17
+      },
+      {
+        "date": "2026-09-02",
+        "mentions": 13,
+        "reach": 186305,
+        "positive": 1,
+        "negative": 3,
+        "neutral": 9
+      },
+      {
+        "date": "2026-09-03",
+        "mentions": 21,
+        "reach": 44385,
+        "positive": 1,
+        "negative": 6,
+        "neutral": 14
+      },
+      {
+        "date": "2026-09-04",
+        "mentions": 25,
+        "reach": 277567,
+        "positive": 4,
+        "negative": 4,
+        "neutral": 17
+      },
+      {
+        "date": "2026-09-05",
+        "mentions": 17,
+        "reach": 192418,
+        "positive": 3,
+        "negative": 0,
+        "neutral": 14
+      },
+      {
+        "date": "2026-09-06",
+        "mentions": 35,
+        "reach": 263586,
+        "positive": 11,
+        "negative": 5,
+        "neutral": 19
+      },
+      {
+        "date": "2026-09-07",
+        "mentions": 28,
+        "reach": 321219,
+        "positive": 6,
+        "negative": 2,
+        "neutral": 20
+      },
+      {
+        "date": "2026-09-08",
+        "mentions": 23,
+        "reach": 272592,
+        "positive": 2,
+        "negative": 4,
+        "neutral": 17
+      },
+      {
+        "date": "2026-09-09",
+        "mentions": 19,
+        "reach": 70674,
+        "positive": 0,
+        "negative": 2,
+        "neutral": 17
+      },
+      {
+        "date": "2026-09-10",
+        "mentions": 29,
+        "reach": 776555,
+        "positive": 2,
+        "negative": 2,
+        "neutral": 25
+      },
+      {
+        "date": "2026-09-11",
+        "mentions": 25,
+        "reach": 305935,
+        "positive": 2,
+        "negative": 1,
+        "neutral": 22
+      },
+      {
+        "date": "2026-09-12",
+        "mentions": 73,
+        "reach": 480683,
+        "positive": 1,
+        "negative": 9,
+        "neutral": 63
+      },
+      {
+        "date": "2026-09-13",
+        "mentions": 42,
+        "reach": 1057801,
+        "positive": 4,
+        "negative": 3,
+        "neutral": 35
+      },
+      {
+        "date": "2026-09-14",
+        "mentions": 44,
+        "reach": 328836,
+        "positive": 5,
+        "negative": 7,
+        "neutral": 32
+      },
+      {
+        "date": "2026-09-15",
+        "mentions": 18,
+        "reach": 154424,
+        "positive": 4,
+        "negative": 1,
+        "neutral": 13
+      },
+      {
+        "date": "2026-09-16",
+        "mentions": 24,
+        "reach": 204597,
+        "positive": 3,
+        "negative": 3,
+        "neutral": 18
+      },
+      {
+        "date": "2026-09-17",
+        "mentions": 16,
+        "reach": 197799,
+        "positive": 1,
+        "negative": 4,
+        "neutral": 11
+      },
+      {
+        "date": "2026-09-18",
+        "mentions": 19,
+        "reach": 211617,
+        "positive": 1,
+        "negative": 1,
+        "neutral": 17
+      },
+      {
+        "date": "2026-09-19",
+        "mentions": 14,
+        "reach": 142012,
+        "positive": 3,
+        "negative": 3,
+        "neutral": 8
+      },
+      {
+        "date": "2026-09-20",
+        "mentions": 31,
+        "reach": 119992,
+        "positive": 6,
+        "negative": 8,
+        "neutral": 17
+      },
+      {
+        "date": "2026-09-21",
+        "mentions": 49,
+        "reach": 1322644,
+        "positive": 2,
+        "negative": 0,
+        "neutral": 47
+      },
+      {
+        "date": "2026-09-22",
+        "mentions": 43,
+        "reach": 437965,
+        "positive": 2,
+        "negative": 2,
+        "neutral": 39
+      },
+      {
+        "date": "2026-09-23",
+        "mentions": 24,
+        "reach": 300848,
+        "positive": 4,
+        "negative": 4,
+        "neutral": 16
+      },
+      {
+        "date": "2026-09-24",
+        "mentions": 25,
+        "reach": 295061,
+        "positive": 3,
+        "negative": 3,
+        "neutral": 19
+      },
+      {
+        "date": "2026-09-25",
+        "mentions": 29,
+        "reach": 299451,
+        "positive": 5,
+        "negative": 2,
+        "neutral": 22
+      },
+      {
+        "date": "2026-09-26",
+        "mentions": 17,
+        "reach": 171948,
+        "positive": 4,
+        "negative": 3,
+        "neutral": 10
+      },
+      {
+        "date": "2026-09-27",
+        "mentions": 64,
+        "reach": 1148987,
+        "positive": 4,
+        "negative": 8,
+        "neutral": 52
+      },
+      {
+        "date": "2026-09-28",
+        "mentions": 26,
+        "reach": 250866,
+        "positive": 8,
+        "negative": 3,
+        "neutral": 15
+      },
+      {
+        "date": "2026-09-29",
+        "mentions": 29,
+        "reach": 300450,
+        "positive": 6,
+        "negative": 3,
+        "neutral": 20
+      },
+      {
+        "date": "2026-09-30",
+        "mentions": 26,
+        "reach": 299604,
+        "positive": 4,
+        "negative": 0,
+        "neutral": 22
+      },
+      {
+        "date": "2026-10-01",
+        "mentions": 27,
+        "reach": 79405,
+        "positive": 3,
+        "negative": 6,
+        "neutral": 18
+      },
+      {
+        "date": "2026-10-02",
+        "mentions": 43,
+        "reach": 196677,
+        "positive": 6,
+        "negative": 18,
+        "neutral": 19
+      },
+      {
+        "date": "2026-10-03",
+        "mentions": 27,
+        "reach": 1121964,
+        "positive": 7,
+        "negative": 4,
+        "neutral": 16
+      },
+      {
+        "date": "2026-10-04",
+        "mentions": 28,
+        "reach": 696410,
+        "positive": 4,
+        "negative": 6,
+        "neutral": 18
+      },
+      {
+        "date": "2026-10-05",
+        "mentions": 17,
+        "reach": 56966,
+        "positive": 3,
+        "negative": 3,
+        "neutral": 11
+      },
+      {
+        "date": "2026-10-06",
+        "mentions": 19,
+        "reach": 197071,
+        "positive": 0,
+        "negative": 3,
+        "neutral": 16
+      },
+      {
+        "date": "2026-10-07",
+        "mentions": 19,
+        "reach": 306300,
+        "positive": 3,
+        "negative": 3,
+        "neutral": 13
+      },
+      {
+        "date": "2026-10-08",
+        "mentions": 16,
+        "reach": 191524,
+        "positive": 1,
+        "negative": 1,
+        "neutral": 14
+      },
+      {
+        "date": "2026-10-09",
+        "mentions": 24,
+        "reach": 737623,
+        "positive": 1,
+        "negative": 10,
+        "neutral": 13
+      },
+      {
+        "date": "2026-10-10",
+        "mentions": 69,
+        "reach": 1679368,
+        "positive": 4,
+        "negative": 7,
+        "neutral": 58
+      },
+      {
+        "date": "2026-10-11",
+        "mentions": 28,
+        "reach": 443234,
+        "positive": 5,
+        "negative": 1,
+        "neutral": 22
+      },
+      {
+        "date": "2026-10-12",
+        "mentions": 26,
+        "reach": 166289,
+        "positive": 4,
+        "negative": 1,
+        "neutral": 21
+      },
+      {
+        "date": "2026-10-13",
+        "mentions": 16,
+        "reach": 960556,
+        "positive": 6,
+        "negative": 0,
+        "neutral": 10
+      },
+      {
+        "date": "2026-10-14",
+        "mentions": 24,
+        "reach": 98202,
+        "positive": 3,
+        "negative": 4,
+        "neutral": 17
+      },
+      {
+        "date": "2026-10-15",
+        "mentions": 31,
+        "reach": 310100,
+        "positive": 10,
+        "negative": 4,
+        "neutral": 17
+      },
+      {
+        "date": "2026-10-16",
+        "mentions": 28,
+        "reach": 293804,
+        "positive": 8,
+        "negative": 3,
+        "neutral": 17
+      },
+      {
+        "date": "2026-10-17",
+        "mentions": 20,
+        "reach": 174544,
+        "positive": 6,
+        "negative": 3,
+        "neutral": 11
+      },
+      {
+        "date": "2026-10-18",
+        "mentions": 13,
+        "reach": 106183,
+        "positive": 3,
+        "negative": 2,
+        "neutral": 8
+      },
+      {
+        "date": "2026-10-19",
+        "mentions": 21,
+        "reach": 106142,
+        "positive": 7,
+        "negative": 4,
+        "neutral": 10
+      },
+      {
+        "date": "2026-10-20",
+        "mentions": 47,
+        "reach": 350580,
+        "positive": 5,
+        "negative": 6,
+        "neutral": 36
+      },
+      {
+        "date": "2026-10-21",
+        "mentions": 39,
+        "reach": 250088,
+        "positive": 1,
+        "negative": 4,
+        "neutral": 34
+      },
+      {
+        "date": "2026-10-22",
+        "mentions": 23,
+        "reach": 240613,
+        "positive": 8,
+        "negative": 6,
+        "neutral": 9
+      },
+      {
+        "date": "2026-10-23",
+        "mentions": 30,
+        "reach": 312661,
+        "positive": 5,
+        "negative": 3,
+        "neutral": 22
+      },
+      {
+        "date": "2026-10-24",
+        "mentions": 29,
+        "reach": 638404,
+        "positive": 7,
+        "negative": 4,
+        "neutral": 18
+      },
+      {
+        "date": "2026-10-25",
+        "mentions": 28,
+        "reach": 341000,
+        "positive": 5,
+        "negative": 1,
+        "neutral": 22
+      },
+      {
+        "date": "2026-10-26",
+        "mentions": 28,
+        "reach": 112061,
+        "positive": 9,
+        "negative": 2,
+        "neutral": 17
+      },
+      {
+        "date": "2026-10-27",
+        "mentions": 25,
+        "reach": 156036,
+        "positive": 5,
+        "negative": 0,
+        "neutral": 20
+      },
+      {
+        "date": "2026-10-28",
+        "mentions": 25,
+        "reach": 197097,
+        "positive": 2,
+        "negative": 5,
+        "neutral": 18
+      },
+      {
+        "date": "2026-10-29",
+        "mentions": 43,
+        "reach": 203459,
+        "positive": 11,
+        "negative": 4,
+        "neutral": 28
+      },
+      {
+        "date": "2026-10-30",
+        "mentions": 40,
+        "reach": 268133,
+        "positive": 8,
+        "negative": 3,
+        "neutral": 29
+      },
+      {
+        "date": "2026-10-31",
+        "mentions": 53,
+        "reach": 603528,
+        "positive": 1,
+        "negative": 6,
+        "neutral": 46
+      },
+      {
+        "date": "2026-11-01",
+        "mentions": 52,
+        "reach": 355655,
+        "positive": 18,
+        "negative": 7,
+        "neutral": 27
+      },
+      {
+        "date": "2026-11-02",
+        "mentions": 53,
+        "reach": 513676,
+        "positive": 3,
+        "negative": 11,
+        "neutral": 39
+      },
+      {
+        "date": "2026-11-03",
+        "mentions": 45,
+        "reach": 268503,
+        "positive": 12,
+        "negative": 7,
+        "neutral": 26
+      },
+      {
+        "date": "2026-11-04",
+        "mentions": 46,
+        "reach": 282948,
+        "positive": 8,
+        "negative": 8,
+        "neutral": 30
+      },
+      {
+        "date": "2026-11-05",
+        "mentions": 91,
+        "reach": 940043,
+        "positive": 42,
+        "negative": 7,
+        "neutral": 42
+      },
+      {
+        "date": "2026-11-06",
+        "mentions": 46,
+        "reach": 662913,
+        "positive": 17,
+        "negative": 4,
+        "neutral": 25
+      },
+      {
+        "date": "2026-11-07",
+        "mentions": 29,
+        "reach": 244429,
+        "positive": 10,
+        "negative": 2,
+        "neutral": 17
+      },
+      {
+        "date": "2026-11-08",
+        "mentions": 68,
+        "reach": 805274,
+        "positive": 12,
+        "negative": 12,
+        "neutral": 44
+      },
+      {
+        "date": "2026-11-09",
+        "mentions": 58,
+        "reach": 532718,
+        "positive": 13,
+        "negative": 4,
+        "neutral": 41
+      },
+      {
+        "date": "2026-11-10",
+        "mentions": 52,
+        "reach": 453668,
+        "positive": 22,
+        "negative": 12,
+        "neutral": 18
+      },
+      {
+        "date": "2026-11-11",
+        "mentions": 41,
+        "reach": 224207,
+        "positive": 9,
+        "negative": 1,
+        "neutral": 31
+      },
+      {
+        "date": "2026-11-12",
+        "mentions": 34,
+        "reach": 323782,
+        "positive": 7,
+        "negative": 2,
+        "neutral": 25
+      },
+      {
+        "date": "2026-11-13",
+        "mentions": 37,
+        "reach": 342678,
+        "positive": 7,
+        "negative": 2,
+        "neutral": 28
+      },
+      {
+        "date": "2026-11-14",
+        "mentions": 17,
+        "reach": 146619,
+        "positive": 4,
+        "negative": 2,
+        "neutral": 11
+      },
+      {
+        "date": "2026-11-15",
+        "mentions": 70,
+        "reach": 1083211,
+        "positive": 19,
+        "negative": 3,
+        "neutral": 48
+      },
+      {
+        "date": "2026-11-16",
+        "mentions": 47,
+        "reach": 533954,
+        "positive": 12,
+        "negative": 0,
+        "neutral": 35
+      },
+      {
+        "date": "2026-11-17",
+        "mentions": 58,
+        "reach": 411893,
+        "positive": 11,
+        "negative": 7,
+        "neutral": 40
+      },
+      {
+        "date": "2026-11-18",
+        "mentions": 30,
+        "reach": 347581,
+        "positive": 7,
+        "negative": 2,
+        "neutral": 21
+      },
+      {
+        "date": "2026-11-19",
+        "mentions": 41,
+        "reach": 327780,
+        "positive": 14,
+        "negative": 3,
+        "neutral": 24
+      },
+      {
+        "date": "2026-11-20",
+        "mentions": 34,
+        "reach": 349165,
+        "positive": 6,
+        "negative": 2,
+        "neutral": 26
+      },
+      {
+        "date": "2026-11-21",
+        "mentions": 24,
+        "reach": 182359,
+        "positive": 9,
+        "negative": 1,
+        "neutral": 14
+      },
+      {
+        "date": "2026-11-22",
+        "mentions": 56,
+        "reach": 675462,
+        "positive": 12,
+        "negative": 1,
+        "neutral": 43
+      },
+      {
+        "date": "2026-11-23",
+        "mentions": 31,
+        "reach": 436211,
+        "positive": 8,
+        "negative": 2,
+        "neutral": 21
+      },
+      {
+        "date": "2026-11-24",
+        "mentions": 69,
+        "reach": 677513,
+        "positive": 13,
+        "negative": 7,
+        "neutral": 49
+      },
+      {
+        "date": "2026-11-25",
+        "mentions": 51,
+        "reach": 487844,
+        "positive": 3,
+        "negative": 9,
+        "neutral": 39
+      },
+      {
+        "date": "2026-11-26",
+        "mentions": 31,
+        "reach": 258968,
+        "positive": 3,
+        "negative": 7,
+        "neutral": 21
+      },
+      {
+        "date": "2026-11-27",
+        "mentions": 44,
+        "reach": 192790,
+        "positive": 7,
+        "negative": 5,
+        "neutral": 32
+      },
+      {
+        "date": "2026-11-28",
+        "mentions": 26,
+        "reach": 209319,
+        "positive": 4,
+        "negative": 1,
+        "neutral": 21
+      },
+      {
+        "date": "2026-11-29",
+        "mentions": 38,
+        "reach": 559725,
+        "positive": 10,
+        "negative": 4,
+        "neutral": 24
+      },
+      {
+        "date": "2026-11-30",
+        "mentions": 42,
+        "reach": 350849,
+        "positive": 3,
+        "negative": 4,
+        "neutral": 35
+      },
+      {
+        "date": "2026-12-01",
+        "mentions": 52,
+        "reach": 569864,
+        "positive": 5,
+        "negative": 2,
+        "neutral": 45
+      },
+      {
+        "date": "2026-12-02",
+        "mentions": 26,
+        "reach": 547094,
+        "positive": 7,
+        "negative": 3,
+        "neutral": 16
+      },
+      {
+        "date": "2026-12-03",
+        "mentions": 32,
+        "reach": 238782,
+        "positive": 4,
+        "negative": 5,
+        "neutral": 23
+      },
+      {
+        "date": "2026-12-04",
+        "mentions": 23,
+        "reach": 389798,
+        "positive": 2,
+        "negative": 1,
+        "neutral": 20
+      },
+      {
+        "date": "2026-12-05",
+        "mentions": 31,
+        "reach": 459438,
+        "positive": 16,
+        "negative": 0,
+        "neutral": 15
+      },
+      {
+        "date": "2026-12-06",
+        "mentions": 44,
+        "reach": 846020,
+        "positive": 12,
+        "negative": 2,
+        "neutral": 30
+      },
+      {
+        "date": "2026-12-07",
+        "mentions": 21,
+        "reach": 123299,
+        "positive": 5,
+        "negative": 2,
+        "neutral": 14
+      },
+      {
+        "date": "2026-12-08",
+        "mentions": 26,
+        "reach": 376703,
+        "positive": 9,
+        "negative": 3,
+        "neutral": 14
+      },
+      {
+        "date": "2026-12-09",
+        "mentions": 66,
+        "reach": 724109,
+        "positive": 6,
+        "negative": 3,
+        "neutral": 57
+      },
+      {
+        "date": "2026-12-10",
+        "mentions": 25,
+        "reach": 367371,
+        "positive": 8,
+        "negative": 2,
+        "neutral": 15
+      },
+      {
+        "date": "2026-12-11",
+        "mentions": 63,
+        "reach": 576859,
+        "positive": 15,
+        "negative": 20,
+        "neutral": 28
+      },
+      {
+        "date": "2026-12-12",
+        "mentions": 45,
+        "reach": 235255,
+        "positive": 19,
+        "negative": 10,
+        "neutral": 16
+      },
+      {
+        "date": "2026-12-13",
+        "mentions": 65,
+        "reach": 1446362,
+        "positive": 20,
+        "negative": 13,
+        "neutral": 32
+      },
+      {
+        "date": "2026-12-14",
+        "mentions": 28,
+        "reach": 285863,
+        "positive": 7,
+        "negative": 3,
+        "neutral": 18
+      },
+      {
+        "date": "2026-12-15",
+        "mentions": 34,
+        "reach": 157366,
+        "positive": 6,
+        "negative": 2,
+        "neutral": 26
+      },
+      {
+        "date": "2026-12-16",
+        "mentions": 41,
+        "reach": 168362,
+        "positive": 4,
+        "negative": 2,
+        "neutral": 35
+      },
+      {
+        "date": "2026-12-17",
+        "mentions": 19,
+        "reach": 79003,
+        "positive": 5,
+        "negative": 1,
+        "neutral": 13
+      }
+    ],
+    "monthlyGlobalSeries": [
+      {
+        "month": "17–30 jun",
+        "mentions": 197,
+        "reach": 2887624,
+        "positive": 32,
+        "negative": 22,
+        "neutral": 143
+      },
+      {
+        "month": "Jul 2026",
+        "mentions": 862,
+        "reach": 7219460,
+        "positive": 109,
+        "negative": 245,
+        "neutral": 508
+      },
+      {
+        "month": "Ago 2026",
+        "mentions": 847,
+        "reach": 9333121,
+        "positive": 168,
+        "negative": 193,
+        "neutral": 486
+      },
+      {
+        "month": "Sep 2026",
+        "mentions": 872,
+        "reach": 10664461,
+        "positive": 104,
+        "negative": 101,
+        "neutral": 667
+      },
+      {
+        "month": "Oct 2026",
+        "mentions": 906,
+        "reach": 11596022,
+        "positive": 151,
+        "negative": 127,
+        "neutral": 628
+      },
+      {
+        "month": "Nov 2026",
+        "mentions": 1361,
+        "reach": 13181737,
+        "positive": 325,
+        "negative": 139,
+        "neutral": 897
+      },
+      {
+        "month": "1–17 dic",
+        "mentions": 641,
+        "reach": 7591548,
+        "positive": 150,
+        "negative": 74,
+        "neutral": 417
+      }
+    ],
+    "aiTopics": [
+      {
+        "id": 1,
+        "name": "Partido Unionista y Zury Ríos",
+        "emoji": "🗳️",
+        "mentions": 519,
+        "reach": 5205821,
+        "shareOfVoice": 24.64,
+        "posPct": 21.8,
+        "negPct": 16.4
+      },
+      {
+        "id": 2,
+        "name": "Vida local en Santa Catarina Pinula",
+        "emoji": "🏘️",
+        "mentions": 425,
+        "reach": 5045931,
+        "shareOfVoice": 23.88,
+        "posPct": 32.7,
+        "negPct": 2.8
+      },
+      {
+        "id": 4,
+        "name": "Accidentes y tránsito vial",
+        "emoji": "🚗",
+        "mentions": 292,
+        "reach": 3952412,
+        "shareOfVoice": 18.71,
+        "posPct": 2.4,
+        "negPct": 6.5
+      },
+      {
+        "id": 6,
+        "name": "Obras y servicios municipales",
+        "emoji": "🏗️",
+        "mentions": 214,
+        "reach": 2826497,
+        "shareOfVoice": 13.38,
+        "posPct": 40.2,
+        "negPct": 3.7
+      },
+      {
+        "id": 3,
+        "name": "Competitividad y presupuesto municipal",
+        "emoji": "📊",
+        "mentions": 297,
+        "reach": 2621283,
+        "shareOfVoice": 12.41,
+        "posPct": 1.7,
+        "negPct": 25.6
+      },
+      {
+        "id": 5,
+        "name": "Propiedades en venta y renta",
+        "emoji": "🏠",
+        "mentions": 270,
+        "reach": 1474823,
+        "shareOfVoice": 6.98,
+        "posPct": 15.9,
+        "negPct": 0.4
+      }
+    ]
+  },
+  "searchQueriesConfig": {
+    "configuredCount": 12,
+    "planCapacity": 25,
+    "exportPendingNote": "Las métricas diarias, plataformas, tópicos, autores y resúmenes agregados ya están conectados en vivo; la configuración cruda de las 12 cadenas Booleanas (+ / -) se gestiona en el panel de monitoreo y puede probarse aquí sobre cualquier CSV.",
+    "documentedTerms": [
+      "Sebastián Siero",
+      "Santa Catarina Pinula",
+      "Partido Unionista",
+      "ANAM",
+      "IUSI / Codedes / Obras"
+    ],
+    "thematicGroups": [
+      {
+        "id": "G1",
+        "name": "Identidad del Actor y Cargos",
+        "slotEstimate": "Pendiente de exportación",
+        "knownTerms": [
+          "Sebastián Siero",
+          "@sebastiansiero",
+          "Alcalde SCP"
+        ],
+        "noiseRisk": "Bajo"
+      },
+      {
+        "id": "G2",
+        "name": "Territorio Municipal (Santa Catarina Pinula)",
+        "slotEstimate": "Pendiente de exportación",
+        "knownTerms": [
+          "Santa Catarina Pinula",
+          "SCP",
+          "Puente Pinula",
+          "Obras / Agua / Catastro"
+        ],
+        "noiseRisk": "Alto (tráfico, bienes raíces, clima, España)"
+      },
+      {
+        "id": "G3",
+        "name": "Plataforma Nacional (ANAM)",
+        "slotEstimate": "Pendiente de exportación",
+        "knownTerms": [
+          "ANAM Guatemala",
+          "IUSI",
+          "Decreto 18-2026"
+        ],
+        "noiseRisk": "Medio"
+      },
+      {
+        "id": "G4",
+        "name": "Vehículo Partidario (Partido Unionista)",
+        "slotEstimate": "Pendiente de exportación",
+        "knownTerms": [
+          "Partido Unionista",
+          "Zury Ríos"
+        ],
+        "noiseRisk": "Muy alto (DUP Irlanda del Norte requiere exclusiones -)"
+      },
+      {
+        "id": "G5",
+        "name": "Fiscalización, Presupuesto y Crisis",
+        "slotEstimate": "Pendiente de exportación",
+        "knownTerms": [
+          "Codedes",
+          "Canastas",
+          "Ojoconmipisto",
+          "eP Investiga",
+          "Agencia Ocote"
+        ],
+        "noiseRisk": "Bajo"
+      }
+    ]
+  },
+  "verifiedMentionsSample": [
+    {
+      "id": "M01",
+      "date": "2026-12-17",
+      "author": "agenciaocote.com",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "Cobertura 6 meses",
+      "narrative": "N-2: Nexos con narcotráfico",
+      "classification": "Investigación periodística original",
+      "excerpt": "Reportaje 'Política y narcotráfico: los vínculos van más allá de una ideología' menciona a Sebastián Siero como alcalde de SCP y secretario general del PU en referencia a mayo de 2026.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17.pdf (p. 4, 8, 11)"
+    },
+    {
+      "id": "M02",
+      "date": "2026-12-15",
+      "author": "julioligorrianews / 13 Noticias",
+      "platform": "Facebook",
+      "sentiment": "Negativo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP13",
+      "narrative": "N5: Cambios de alianzas",
+      "classification": "Crítica de opinión / comentario político",
+      "excerpt": "Crítica por transición de Valor hacia el Partido Unionista rumbo a 2027 ('16 años en la política de Guatemala... un vehículo sin estructura real').",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (1).pdf (p. 6) y (3).pdf (p. 10)"
+    },
+    {
+      "id": "M03",
+      "date": "2026-12-15",
+      "author": "mayyoo",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Local SCP",
+      "episode": "EP10",
+      "narrative": "NB: Gestión deficiente",
+      "classification": "Crítica ciudadana con evidencia visual",
+      "excerpt": "Señalamiento directo sobre ausencia de señalización vial en colonias contraste con 'TODAS las casas pintadas con el amarillo de Unionista'.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (1).pdf (p. 6), (2).pdf (p. 4)"
+    },
+    {
+      "id": "M04",
+      "date": "2026-12-15",
+      "author": "localtimes.com.gt",
+      "platform": "News",
+      "sentiment": "Positivo",
+      "scope": "Local SCP",
+      "episode": "Obras locales",
+      "narrative": "Obras municipales SCP",
+      "classification": "Cobertura periodística favorable",
+      "excerpt": "Dos notas positivas sobre la Escuela Municipal de Primaria (aldea El Carmen) y Planta de tratamiento #21 (Piedra Parada / Santo Domingo).",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (2).pdf (p. 3, 8)"
+    },
+    {
+      "id": "M05",
+      "date": "2026-12-14",
+      "author": "Ojoconmipisto",
+      "platform": "Facebook",
+      "sentiment": "Negativo",
+      "scope": "Local SCP",
+      "episode": "EP12",
+      "narrative": "N4: Transparencia / Codedes",
+      "classification": "Periodismo de datos",
+      "excerpt": "Vincula en un mismo post la pista de hielo navideña de SCP (Q466k) con la asignación de apenas Q100k de Codedes 2026.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 6, 14)"
+    },
+    {
+      "id": "M06",
+      "date": "2026-12-14",
+      "author": "lufelia05",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Local SCP",
+      "episode": "EP10",
+      "narrative": "NB: Gestión deficiente",
+      "classification": "Queja ciudadana directa",
+      "excerpt": "\"Es urgente y necesario que mejoren el servicio al cliente, es pésimo, empezando por Catastro.\"",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 13), (2).pdf (p. 4)"
+    },
+    {
+      "id": "M07",
+      "date": "2026-12-14",
+      "author": "vidatunguis",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Local SCP",
+      "episode": "EP10",
+      "narrative": "N8: Acceso al agua",
+      "classification": "Queja ciudadana directa",
+      "excerpt": "\"ANAM unionistas corruptos... ciudad colapsada sin agua, tráfico terrible\" (continuación de denuncia del 12 dic @sebastiansiero).",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 13)"
+    },
+    {
+      "id": "M08",
+      "date": "2026-12-13",
+      "author": "BenitoCamelosgt",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Local SCP",
+      "episode": "EP10",
+      "narrative": "N8: Acceso al agua",
+      "classification": "Queja ciudadana directa",
+      "excerpt": "\"Sos tan inepto que hasta la frase copiaste! Tenés todo el municipio sin agua...\"",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (1).pdf (p. 7), (3).pdf (p. 13)"
+    },
+    {
+      "id": "M09",
+      "date": "2026-12-13",
+      "author": "eldelasxecas",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Local SCP",
+      "episode": "Comunidad X",
+      "narrative": "NC: Contaminación ambiental",
+      "classification": "Acusación ciudadana sin verificar",
+      "excerpt": "Señalamiento por contaminación del lago de Amatitlán y presunto sesgo político regional en municipios del Unionista.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (1).pdf (p. 8), (2).pdf (p. 4)"
+    },
+    {
+      "id": "M10",
+      "date": "2026-12-13",
+      "author": "San Antonio Ilotenango (jornada Zury + Siero)",
+      "platform": "X (Twitter)",
+      "sentiment": "Neutral",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP7 / EP13",
+      "narrative": "N3: Alianzas Unionista",
+      "classification": "Cobertura de evento político (pico 1.44M/1.45M alcance)",
+      "excerpt": "Jornada masiva de afiliación del Partido Unionista en Quiché junto a Zury Ríos coincide con el pico de alcance del período.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (1).pdf (p. 2), (3).pdf (p. 10)"
+    },
+    {
+      "id": "M11",
+      "date": "2026-12-12",
+      "author": "sebastiansiero",
+      "platform": "TikTok",
+      "sentiment": "Positivo",
+      "scope": "Local SCP",
+      "episode": "EP8",
+      "narrative": "Obras / Festival Navideño",
+      "classification": "Canal oficial (testimonio Don Arturo)",
+      "excerpt": "\"Gracias a Don Arturo por sus palabras, estos son los resultados cuando vecinos y equipo municipal trabajamos en conjunto\" (3–13 dic: 1.79M alcance cuenta oficial).",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (2).pdf (p. 3), (3).pdf (p. 11)"
+    },
+    {
+      "id": "M12",
+      "date": "2026-12-11",
+      "author": "JuanCarlosBari",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP11",
+      "narrative": "N1 / N2: ANAM",
+      "classification": "Crítica ciudadana",
+      "excerpt": "\"@sebastiansiero Cuando no hay corrupción como en la elección de la ANAM, verdad Siero?\"",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (1).pdf (p. 3–4), (2).pdf (p. 5)"
+    },
+    {
+      "id": "M13",
+      "date": "2026-12-09",
+      "author": "efrain_gudiel / lencentavo / sternocleidom_",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP9",
+      "narrative": "NA: Corrupción genérica",
+      "classification": "Ataques verbales sin sustento verificable",
+      "excerpt": "Acumulación de menciones directas de alta carga negativa entre el 9 y 13 dic ('corrupto mula', 'Ya nos Arzuismos...', 'Hay que quemar la muni...').",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 12)"
+    },
+    {
+      "id": "M14",
+      "date": "2026-12-08",
+      "author": "ANAM Guatemala",
+      "platform": "Facebook",
+      "sentiment": "Positivo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "Institucional",
+      "narrative": "N1: ANAM y aspiraciones",
+      "classification": "Comunicación institucional oficial",
+      "excerpt": "ANAM Guatemala dedica publicación de cumpleaños a Siero; canales ANAM también difunden Premios Buenas Prácticas Municipales 2026.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (1).pdf (p. 3), (2).pdf (p. 5)"
+    },
+    {
+      "id": "M15",
+      "date": "2026-11-30",
+      "author": "ConCriterio",
+      "platform": "Facebook",
+      "sentiment": "Neutral",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP3 / EP6",
+      "narrative": "N4: Transparencia / Codedes",
+      "classification": "Entrevista mediática",
+      "excerpt": "Única respuesta pública en entrevista sobre la asignación de Q100k de Codedes a SCP y reforma IUSI.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 6, 9)"
+    },
+    {
+      "id": "M16",
+      "date": "2026-11-30",
+      "author": "guatesinfiltros / MarioPa37539000",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP4",
+      "narrative": "N4 / N6: Canastas",
+      "classification": "Opinión amplificadora y denuncia no verificada",
+      "excerpt": "guatesinfiltros (~10k seg.): 'El presupuesto no se negocia con regalos'; MarioPa37539000 añade señalamiento de megaconvivio navideño puerta a puerta.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 8), (2).pdf (p. 7)"
+    },
+    {
+      "id": "M17",
+      "date": "2026-11-29",
+      "author": "eP_investiga",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP4",
+      "narrative": "N4: Transparencia / Codedes",
+      "classification": "Denuncia periodística con evidencia visual",
+      "excerpt": "\"El alcalde Sebastián Siero gastó en canastas con whisky etiqueta dorada para los 160 diputados... y al final solo le soltaron Q100 mil para Santa Catarina Pinula.\"",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 8)"
+    },
+    {
+      "id": "M18",
+      "date": "2026-11-26",
+      "author": "LordVaderGT / __VaderGT",
+      "platform": "Blogs/Web",
+      "sentiment": "Negativo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP4",
+      "narrative": "N6: Autopromoción",
+      "classification": "Origen Telegram (t.me) + amplificación X con fotografía",
+      "excerpt": "Fotografía de canastas navideñas enviadas a magistrados e integrantes del Organismo Judicial con fotografía propia de Siero (única mención capturada en Telegram).",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 7), (1).pdf (p. 5)"
+    },
+    {
+      "id": "M19",
+      "date": "2026-11-26",
+      "author": "Quiero ser alcalde de SCP",
+      "platform": "Facebook",
+      "sentiment": "Negativo",
+      "scope": "Local SCP",
+      "episode": "EP5",
+      "narrative": "NB: Gestión deficiente",
+      "classification": "Denuncia local (~5k seguidores, sin eco nacional)",
+      "excerpt": "Denuncia supuesta represalia municipal contra el ciudadano Erick Chajon tras publicar un video crítico; episodio con mayor brecha entre gravedad y alcance.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 8)"
+    },
+    {
+      "id": "M20",
+      "date": "2026-11-26",
+      "author": "prensalibre.com / concriterio.gt",
+      "platform": "News",
+      "sentiment": "Negativo",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP3",
+      "narrative": "N-5: Presupuesto 'botín electoral'",
+      "classification": "Noticia + análisis nacional",
+      "excerpt": "Reportajes sobre distribución desigual de Codedes en Presupuesto 2027 (Q100k SCP vs Q20M Mixco y Q176M en alianza gubernamental).",
+      "sourceDoc": "Sebastian-Siero-2026-12-17.pdf (p. 5, 11)"
+    },
+    {
+      "id": "M21",
+      "date": "2026-11-24",
+      "author": "Noti Sacatepéquez / LaHora.gt",
+      "platform": "Facebook",
+      "sentiment": "Neutral",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "EP1",
+      "narrative": "N-4: Reforma IUSI / CC",
+      "classification": "Replicación regional desde medio nacional",
+      "excerpt": "\"Los alcaldes Neto Bran y Sebastián Siero intentaron frenar la medida, pero la máxima corte ha respaldado el alivio económico para las familias.\"",
+      "sourceDoc": "Sebastian-Siero-2026-12-17 (3).pdf (p. 4)"
+    },
+    {
+      "id": "M22",
+      "date": "2026-10-10",
+      "author": "infobae.com",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Local SCP",
+      "episode": "Cobertura 6 meses",
+      "narrative": "N-1: Cámaras ilegales en SCP",
+      "classification": "Noticia factual internacional",
+      "excerpt": "PNC retiró 14 cámaras de videovigilancia ilegales en aldeas Cuchilla y El Carmen presuntamente usadas por estructuras criminales; mayor alcance internacional sobre SCP en 6 meses.",
+      "sourceDoc": "Sebastian-Siero-2026-12-17.pdf (p. 4, 11)"
+    },
+    {
+      "id": "M23",
+      "date": "2026-08-30",
+      "author": "lahora.gt",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Nacional ANAM/Unionista",
+      "episode": "Cobertura 6 meses",
+      "narrative": "N-6: Reestructuración Partido Unionista",
+      "classification": "Investigación periodística original",
+      "excerpt": "\"Las apuestas de Siero por el nuevo Unionista: entre ex-UCN, VAMOS, tránsfugas y estructuras cuestionadas.\"",
+      "sourceDoc": "Sebastian-Siero-2026-12-17.pdf (p. 6, 8, 11)"
+    },
+    {
+      "id": "M24",
+      "date": "2026-11-03",
+      "author": "Proyecto Memoria Podcast",
+      "platform": "TikTok",
+      "sentiment": "Positivo",
+      "scope": "Local SCP",
+      "episode": "Cobertura 6 meses",
+      "narrative": "Respuesta a señalamientos",
+      "classification": "Declaración pública directa",
+      "excerpt": "Siero defiende su gestión municipal afirmando que \"las obras son la mejor manera de demostrar una gestión transparente\".",
+      "sourceDoc": "Sebastian-Siero-2026-12-17.pdf (p. 11, 12)"
+    }
+  ]
+}

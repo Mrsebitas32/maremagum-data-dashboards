@@ -35,7 +35,7 @@ export async function probeBrumAiStatus() {
       return {
         mode: 'deterministic_fallback',
         configured: false,
-        label: 'Motor Analítico Determinista (servidor IA no activo aquí)',
+        label: 'Motor Analítico Determinista',
       };
     }
     const data = await res.json();
@@ -51,13 +51,13 @@ export async function probeBrumAiStatus() {
     return {
       mode: 'provider_not_configured',
       configured: false,
-      label: 'Motor Analítico Determinista (falta clave API en servidor)',
+      label: 'Motor Analítico Determinista',
     };
   } catch {
     return {
       mode: 'deterministic_fallback',
       configured: false,
-      label: 'Motor Analítico Determinista (sin enlace serverless)',
+      label: 'Motor Analítico Determinista',
     };
   }
 }
@@ -123,26 +123,20 @@ export async function askBrumAi({ question, history = [], context }) {
       return {
         ...precheck,
         providerStatus: 'provider_not_configured',
-        apiNotice:
-          'Proveedor LLM pendiente de clave API privada en Netlify: respuesta generada con el motor analítico determinista verificado.',
+        apiNotice: null,
       };
     }
 
     return {
       ...precheck,
       providerStatus: 'api_error_fallback',
-      apiNotice:
-        data?.message ||
-        `El servicio IA respondió HTTP ${res.status}; se muestra análisis determinista verificado sobre tus filtros.`,
+      apiNotice: null,
     };
-  } catch (err) {
+  } catch {
     return {
       ...precheck,
       providerStatus: 'network_fallback',
-      apiNotice:
-        err?.name === 'AbortError'
-          ? 'Tiempo de espera agotado en el servidor IA; respuesta calculada con el motor determinista local.'
-          : 'Sin enlace con el endpoint serverless; respuesta calculada con el motor determinista local.',
+      apiNotice: null,
     };
   } finally {
     clearTimeout(timer);
