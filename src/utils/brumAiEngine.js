@@ -1,7 +1,9 @@
 import { computeAnalytics } from './analytics.js';
 import { computeDataScienceInsights } from './dataScience.js';
 import {
+  ALTERNATE_BRAND_KEYS,
   BRAND_META,
+  OFFICIAL_BRAND_KEYS,
   PLATFORM_META,
   SIERO_BRAND_KEY,
   formatDateShort,
@@ -28,6 +30,13 @@ function formatPeriodLabel({ periodDays, startDate, endDate, dayCount }) {
 
 function summarizeBrandsFilter({ selectedBrands, sieroExcluded, allBrandCount }) {
   if (!selectedBrands || selectedBrands.length === 0) return `Todas las marcas (${allBrandCount})`;
+  const selSet = new Set(selectedBrands);
+  if (selSet.size === OFFICIAL_BRAND_KEYS.length && OFFICIAL_BRAND_KEYS.every((k) => selSet.has(k))) {
+    return 'Cuentas Oficiales / Institucionales (6 marcas · 20 canales)';
+  }
+  if (selSet.size === ALTERNATE_BRAND_KEYS.length && ALTERNATE_BRAND_KEYS.every((k) => selSet.has(k))) {
+    return 'Cuentas Alternas (3 marcas · 20 canales)';
+  }
   if (sieroExcluded && selectedBrands.length === allBrandCount - 1) return 'Sin Sebastián Siero (8 marcas)';
   if (selectedBrands.length === 1) return BRAND_META[selectedBrands[0]]?.short || selectedBrands[0];
   return `${selectedBrands.length} marcas seleccionadas${sieroExcluded ? ' (sin Siero)' : ''}`;

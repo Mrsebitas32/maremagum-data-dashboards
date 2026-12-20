@@ -1,11 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+const argv = process.argv.slice(2);
+function getFlag(name, fallback = null) {
+  const idx = argv.indexOf(name);
+  if (idx !== -1 && argv[idx + 1]) return argv[idx + 1];
+  return fallback;
+}
+
+const positionalPath = argv.find((a, idx) => !a.startsWith('--') && (idx === 0 || !argv[idx - 1].startsWith('--')));
 const LOG_PATH =
-  process.argv[2] ||
+  positionalPath ||
   process.env.TRANSCRIPT_LOG_PATH ||
   path.resolve('logs', 'transcript_full.jsonl');
 const OUT_PATH = path.resolve('public', 'data', 'ecosistema.json');
+const TARGET_START_MS = Number(getFlag('--start-ms', process.env.SNAPSHOT_START_MS || 1766448000000));
+const TARGET_END_MS = getFlag('--end-ms', process.env.SNAPSHOT_END_MS || '')
+  ? Number(getFlag('--end-ms', process.env.SNAPSHOT_END_MS))
+  : null;
+const LAST_CLOSED_DAY = getFlag('--last-closed-day', process.env.SNAPSHOT_LAST_CLOSED_DAY || '2026-12-16');
 
 if (!fs.existsSync(LOG_PATH)) {
   console.error(
@@ -97,15 +110,39 @@ for (let i = 0; i < lines.length; i++) {
   if (!Array.isArray(entry.tool_calls) || entry.tool_calls.length === 0) continue;
 
   const calls = entry.tool_calls;
+  const stepsRoot = path.resolve(path.dirname(LOG_PATH), '..', 'steps');
+  const firstResp = lines[i + 1];
+  const baseStep = typeof firstResp?.step_index === 'number' ? firstResp.step_index : null;
+  const respByStep = new Map();
+  if (baseStep !== null) {
+    for (let j = i + 1; j < lines.length; j++) {
+      const r = lines[j];
+      if (Array.isArray(r.tool_calls) || r.role === 'user') break;
+      if (typeof r.step_index === 'number') respByStep.set(r.step_index, r.content);
+    }
+  }
+
   for (let k = 0; k < calls.length; k++) {
     const tc = calls[k];
-    const respEntry = lines[i + 1 + k];
-    if (!respEntry || typeof respEntry.content !== 'string') continue;
+    let rawContent = null;
+    if (baseStep !== null) {
+      const expectedStep = baseStep + k;
+      const stepFile = path.join(stepsRoot, String(expectedStep), 'output.txt');
+      if (respByStep.has(expectedStep)) {
+        rawContent = respByStep.get(expectedStep);
+      } else if (fs.existsSync(stepFile)) {
+        rawContent = fs.readFileSync(stepFile, 'utf8');
+      }
+    } else {
+      const respEntry = lines[i + 1 + k];
+      if (respEntry && typeof respEntry.content === 'string') rawContent = respEntry.content;
+    }
+    if (typeof rawContent !== 'string') continue;
     if (tc.name !== 'call_mcp_tool') continue;
 
     const toolName = tc.args?.ToolName;
     const args = tc.args?.Arguments || {};
-    const payload = stripMetaPrefix(respEntry.content);
+    const payload = stripMetaPrefix(rawContent);
     if (!payload) continue;
 
     if (toolName === 'socialinsider_list_profiles') {
@@ -127,12 +164,12 @@ for (let i = 0; i < lines.length; i++) {
         dateContext = JSON.parse(payload);
       } catch {}
     } else if (toolName === 'socialinsider_get_profile_data') {
-      if (args.date?.start === 1766448000000) {
+      if (args.date?.start === TARGET_START_MS && (!TARGET_END_MS || args.date?.end === TARGET_END_MS)) {
         const key = `${mapPlatform(args.profile_type)}::${String(args.id)}`;
         profileDataMap.set(key, parseProfileData(payload));
       }
     } else if (toolName === 'socialinsider_get_posts_summary') {
-      if (args.date?.start === 1766448000000) {
+      if (args.date?.start === TARGET_START_MS && (!TARGET_END_MS || args.date?.end === TARGET_END_MS)) {
         try {
           const parsed = JSON.parse(payload);
           const key = `${mapPlatform(args.profile_type)}::${String(args.id)}`;
@@ -140,7 +177,8 @@ for (let i = 0; i < lines.length; i++) {
         } catch {}
       }
     } else if (toolName === 'socialinsider_get_top_posts') {
-      try {
+      if (!TARGET_END_MS || args.date?.end === TARGET_END_MS) {
+        try {
         const parsed = JSON.parse(payload);
         const platform = mapPlatform(args.profile_type);
         const profileKey = `${platform}::${String(args.id)}`;
@@ -168,7 +206,8 @@ for (let i = 0; i < lines.length; i++) {
             hashtags: post.hashtags || [],
           });
         }
-      } catch {}
+        } catch {}
+      }
     }
   }
 }
@@ -207,9 +246,9 @@ const profiles = uniqueProfilesRaw.map((p) => {
   const cols = pd.columns;
   const colIdx = Object.fromEntries(cols.map((c, idx) => [c, idx]));
 
-  // Keep daily civil dates exactly as returned; exclude trailing unclosed 2026-12-17 day
+  // Keep daily civil dates exactly as returned; exclude trailing unclosed day beyond LAST_CLOSED_DAY
   const daily = pd.rows
-    .filter((r) => r[colIdx.date] && r[colIdx.date] <= '2026-12-16')
+    .filter((r) => r[colIdx.date] && r[colIdx.date] <= LAST_CLOSED_DAY)
     .map((r) => {
       const getVal = (name) => {
         const idx = colIdx[name];
@@ -266,7 +305,7 @@ const allDailyDates = profiles[0]?.daily?.map((d) => d.date) || [];
 const snapshot = {
   generated_at: new Date().toISOString(),
   extraction_type: 'static_snapshot',
-  last_closed_day: allDailyDates[allDailyDates.length - 1] || '2026-12-16',
+  last_closed_day: allDailyDates[allDailyDates.length - 1] || LAST_CLOSED_DAY,
   coverage_start: allDailyDates[0] || '',
   coverage_days: allDailyDates.length,
   project: 'Guatemala - santa catarina',

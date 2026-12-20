@@ -1,18 +1,22 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Building2,
   Calendar,
   CalendarRange,
   ChevronDown,
   ChevronUp,
   Layers,
+  Radio,
   RotateCcw,
   SlidersHorizontal,
   UserMinus,
   UserPlus,
 } from 'lucide-react';
 import {
+  ALTERNATE_BRAND_KEYS,
   BRAND_META,
   formatDateShort,
+  OFFICIAL_BRAND_KEYS,
   PLATFORM_META,
   SIERO_BRAND_KEY,
 } from '../utils/formatters';
@@ -60,6 +64,68 @@ export default function FilterBar({
     if (!selectedBrands || selectedBrands.length === 0) return null; // null = ALL
     return new Set(selectedBrands);
   }, [selectedBrands]);
+
+  const officialBrands = useMemo(
+    () => brands.filter((b) => OFFICIAL_BRAND_KEYS.includes(b.name) || BRAND_META[b.name]?.tier === 'oficial'),
+    [brands]
+  );
+  const alternateBrands = useMemo(
+    () => brands.filter((b) => ALTERNATE_BRAND_KEYS.includes(b.name) || BRAND_META[b.name]?.tier === 'alterna'),
+    [brands]
+  );
+  const officialNames = useMemo(() => officialBrands.map((b) => b.name), [officialBrands]);
+  const alternateNames = useMemo(() => alternateBrands.map((b) => b.name), [alternateBrands]);
+  const officialChannelCount = useMemo(
+    () => officialBrands.reduce((s, b) => s + (b.profile_keys?.length || 0), 0),
+    [officialBrands]
+  );
+  const alternateChannelCount = useMemo(
+    () => alternateBrands.reduce((s, b) => s + (b.profile_keys?.length || 0), 0),
+    [alternateBrands]
+  );
+
+  const orderedBrands = useMemo(() => {
+    const rank = (b) => ((BRAND_META[b.name]?.tier || 'alterna') === 'oficial' ? 0 : 1);
+    return [...brands].sort((a, b) => rank(a) - rank(b));
+  }, [brands]);
+
+  const isOnlyOfficials = useMemo(
+    () =>
+      Boolean(
+        activeSet &&
+          officialNames.length > 0 &&
+          activeSet.size === officialNames.length &&
+          officialNames.every((n) => activeSet.has(n))
+      ),
+    [activeSet, officialNames]
+  );
+
+  const isOnlyAlternates = useMemo(
+    () =>
+      Boolean(
+        activeSet &&
+          alternateNames.length > 0 &&
+          activeSet.size === alternateNames.length &&
+          alternateNames.every((n) => activeSet.has(n))
+      ),
+    [activeSet, alternateNames]
+  );
+
+  const toggleOfficialsSegment = () => {
+    if (isOnlyOfficials) {
+      setSelectedBrands(null);
+      return;
+    }
+    setSelectedBrands(officialNames);
+  };
+
+  const toggleAlternatesSegment = () => {
+    if (isOnlyAlternates) {
+      setSelectedBrands(null);
+      return;
+    }
+    setSelectedBrands(alternateNames);
+  };
 
   const sieroExcluded = useMemo(() => {
     if (!activeSet) return false;
@@ -309,43 +375,83 @@ export default function FilterBar({
           </div>
         )}
 
-        {/* Brands Section: Clean Pro 5x2 Grid + Big Siero Exclusion Toggle ONLY (no extra clutter pills) */}
+        {/* Brands Section: Segment filters (Oficiales vs Alternas) + Siero Exclusion Toggle + Clean 5x2 Brand Grid */}
         {brandsOpen && (
           <div className="flex flex-col gap-1.5 border-t border-slate-200/60 pt-2 dark:border-slate-800/70">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                aria-pressed={sieroExcluded}
-                onClick={toggleExcludeSiero}
-                title={
-                  sieroExcluded
-                    ? 'Volver a incluir los 4 canales oficiales de Sebastián Siero'
-                    : 'Excluir a Sebastián Siero (4 canales) para analizar el resto del ecosistema sin distorsiones'
-                }
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
-                  sieroExcluded
-                    ? 'bg-amber-500 text-[#292035] ring-2 ring-amber-600/50 hover:bg-amber-400'
-                    : 'bg-[#662B81] text-white ring-1 ring-[#662B81] hover:bg-[#552266]'
-                }`}
-              >
-                {sieroExcluded ? (
-                  <UserPlus className="h-4 w-4 shrink-0" />
-                ) : (
-                  <UserMinus className="h-4 w-4 shrink-0 text-[#F2BB39]" />
-                )}
-                <span>
-                  {sieroExcluded
-                    ? 'Incluir a Sebastián Siero (4 canales)'
-                    : 'Excluir a Sebastián Siero (4 canales)'}
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={isOnlyOfficials}
+                  onClick={toggleOfficialsSegment}
+                  title="Filtrar solo las 6 marcas oficiales e institucionales (20 canales activos en el monitoreo)"
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
+                    isOnlyOfficials
+                      ? 'bg-[#008991] text-white ring-2 ring-[#008991]/45 hover:bg-[#00737A]'
+                      : 'bg-[#008991]/10 text-[#006F76] ring-1 ring-[#008991]/30 hover:bg-[#008991]/15 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/35'
+                  }`}
+                >
+                  <Building2 className="h-4 w-4 shrink-0" />
+                  <span>
+                    Oficiales / Institucionales ({officialBrands.length} · {officialChannelCount} canales)
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={isOnlyAlternates}
+                  onClick={toggleAlternatesSegment}
+                  title="Filtrar solo las 3 marcas de cuentas alternas, fandoms y medios (20 canales)"
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
+                    isOnlyAlternates
+                      ? 'bg-[#D97706] text-white ring-2 ring-amber-500/45 hover:bg-[#B45309]'
+                      : 'bg-amber-500/10 text-amber-800 ring-1 ring-amber-500/30 hover:bg-amber-500/15 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/35'
+                  }`}
+                >
+                  <Radio className="h-4 w-4 shrink-0" />
+                  <span>
+                    Cuentas Alternas ({alternateBrands.length} · {alternateChannelCount} canales)
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={sieroExcluded}
+                  onClick={toggleExcludeSiero}
+                  title={
+                    sieroExcluded
+                      ? 'Volver a incluir los 4 canales oficiales de Sebastián Siero'
+                      : 'Excluir a Sebastián Siero (4 canales) para analizar el resto del ecosistema sin distorsiones'
+                  }
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
+                    sieroExcluded
+                      ? 'bg-amber-500 text-[#292035] ring-2 ring-amber-600/50 hover:bg-amber-400'
+                      : 'bg-[#662B81] text-white ring-1 ring-[#662B81] hover:bg-[#552266]'
+                  }`}
+                >
+                  {sieroExcluded ? (
+                    <UserPlus className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <UserMinus className="h-4 w-4 shrink-0 text-[#F2BB39]" />
+                  )}
+                  <span>
+                    {sieroExcluded
+                      ? 'Incluir a Sebastián Siero (4 canales)'
+                      : 'Excluir a Sebastián Siero (4 canales)'}
+                  </span>
+                </button>
+              </div>
 
               <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                {sieroExcluded
-                  ? 'Mostrando 8 marcas sin Sebastián Siero · comparando vs. periodo previo'
-                  : hasComparableHistory
-                    ? `Comparado vs. ${formatDateShort(prevStartDate)} – ${formatDateShort(prevEndDate)}`
-                    : 'Sin histórico comparable'}
+                {isOnlyOfficials
+                  ? `Mostrando ${officialBrands.length} marcas oficiales (${officialChannelCount} canales)`
+                  : isOnlyAlternates
+                    ? `Mostrando ${alternateBrands.length} marcas alternas (${alternateChannelCount} canales)`
+                    : sieroExcluded
+                      ? `Mostrando ${activeSet?.size || 8} marcas sin Sebastián Siero · comparando vs. periodo previo`
+                      : hasComparableHistory
+                        ? `Comparado vs. ${formatDateShort(prevStartDate)} – ${formatDateShort(prevEndDate)}`
+                        : 'Sin histórico comparable'}
               </span>
             </div>
 
@@ -378,21 +484,22 @@ export default function FilterBar({
                       !activeSet ? 'text-white/85' : 'text-slate-400'
                     }`}
                   >
-                    {brands.length} marcas activas
+                    {brands.length} marcas · {officialChannelCount + alternateChannelCount} canales
                   </span>
                 </span>
               </button>
 
-              {brands.map((b) => {
-                const meta = BRAND_META[b.name] || { short: b.name, color: '#64748b' };
+              {orderedBrands.map((b) => {
+                const meta = BRAND_META[b.name] || { short: b.name, color: '#64748b', tierLabel: 'Alterna', tier: 'alterna' };
                 const isSelected = Boolean(activeSet && activeSet.has(b.name));
                 const isExcluded = Boolean(activeSet && !activeSet.has(b.name));
+                const isOfficial = meta.tier === 'oficial';
                 return (
                   <button
                     key={b.name}
                     type="button"
                     onClick={() => toggleBrandCard(b.name)}
-                    title={`${b.name} · ${b.profile_keys.length} canales${isExcluded ? ' (excluida actualmente)' : ''}`}
+                    title={`${b.name} (${meta.tierLabel}) · ${b.profile_keys.length} canales${isExcluded ? ' (excluida actualmente)' : ''}`}
                     className={`group flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-left transition ${
                       isSelected
                         ? 'text-white shadow-sm'
@@ -413,12 +520,25 @@ export default function FilterBar({
                         {meta.short}
                       </span>
                       <span
-                        className={`block text-[11px] font-medium tabular-nums ${
+                        className={`flex items-center gap-1.5 text-[11px] font-medium tabular-nums ${
                           isSelected ? 'text-white/85' : 'text-slate-400'
                         }`}
                       >
-                        {b.profile_keys.length} {b.profile_keys.length === 1 ? 'canal' : 'canales'}
-                        {isExcluded ? ' · excl.' : ''}
+                        <span>
+                          {b.profile_keys.length} {b.profile_keys.length === 1 ? 'canal' : 'canales'}
+                        </span>
+                        <span
+                          className={`inline-flex rounded px-1 py-0.25 text-[9px] font-bold uppercase tracking-wide ${
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : isOfficial
+                                ? 'bg-[#008991]/10 text-[#00737A] dark:bg-teal-500/15 dark:text-teal-300'
+                                : 'bg-amber-500/12 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
+                          }`}
+                        >
+                          {meta.tierLabel}
+                        </span>
+                        {isExcluded ? '· excl.' : ''}
                       </span>
                     </span>
                   </button>

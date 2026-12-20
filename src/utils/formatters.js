@@ -11,54 +11,72 @@ export const BRUM_PALETTE = {
 export const BRAND_META = {
   'Oficiales Sebastian Siero': {
     short: 'Sebastián Siero',
+    tier: 'oficial',
+    tierLabel: 'Oficial',
     color: '#682C7C',
     softBg: 'bg-purple-500/10 text-purple-800 dark:text-purple-300',
     dot: 'bg-[#682C7C]',
   },
   'Municipalidad Santa Catarina': {
     short: 'Municipalidad SCP',
+    tier: 'oficial',
+    tierLabel: 'Oficial',
     color: '#008991',
     softBg: 'bg-teal-500/10 text-teal-800 dark:text-teal-300',
     dot: 'bg-[#008991]',
   },
   'Medios Nacionales': {
     short: 'Medios Nacionales',
+    tier: 'alterna',
+    tierLabel: 'Alterna',
     color: '#D94662',
     softBg: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
     dot: 'bg-[#D94662]',
   },
   Fandoms: {
     short: 'Fandoms',
+    tier: 'alterna',
+    tierLabel: 'Alterna',
     color: '#E59D18',
     softBg: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
     dot: 'bg-[#E59D18]',
   },
   'ANAM Guatemala': {
     short: 'ANAM',
+    tier: 'oficial',
+    tierLabel: 'Oficial',
     color: '#2563EB',
     softBg: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
     dot: 'bg-[#2563EB]',
   },
   PPEMGuate: {
     short: 'PPEM',
+    tier: 'oficial',
+    tierLabel: 'Oficial',
     color: '#4F9D45',
     softBg: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
     dot: 'bg-[#4F9D45]',
   },
   'Anggi De Siero': {
     short: 'Anggi De Siero',
+    tier: 'oficial',
+    tierLabel: 'Oficial',
     color: '#A855F7',
     softBg: 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300',
     dot: 'bg-[#A855F7]',
   },
   'Partido Unionista': {
     short: 'Partido Unionista',
+    tier: 'oficial',
+    tierLabel: 'Oficial',
     color: '#5B6B82',
     softBg: 'bg-slate-500/10 text-slate-700 dark:text-slate-300',
     dot: 'bg-[#5B6B82]',
   },
   'Medios Regionales': {
     short: 'Medios Regionales',
+    tier: 'alterna',
+    tierLabel: 'Alterna',
     color: '#94A3B8',
     softBg: 'bg-slate-400/15 text-slate-600 dark:text-slate-300',
     dot: 'bg-[#94A3B8]',
@@ -67,8 +85,25 @@ export const BRAND_META = {
 
 export const SIERO_BRAND_KEY = 'Oficiales Sebastian Siero';
 
+export const OFFICIAL_BRAND_KEYS = [
+  'Oficiales Sebastian Siero',
+  'Municipalidad Santa Catarina',
+  'ANAM Guatemala',
+  'PPEMGuate',
+  'Partido Unionista',
+  'Anggi De Siero',
+];
+
+export const ALTERNATE_BRAND_KEYS = [
+  'Fandoms',
+  'Medios Nacionales',
+  'Medios Regionales',
+];
+
 export const BRAND_QUICK_GROUPS = [
   { id: 'ALL', label: 'Todas las marcas', brands: null },
+  { id: 'OFFICIAL', label: 'Cuentas Oficiales', brands: OFFICIAL_BRAND_KEYS },
+  { id: 'ALTERNATE', label: 'Cuentas Alternas', brands: ALTERNATE_BRAND_KEYS },
   { id: 'SIERO', label: 'Oficiales de Siero', brands: ['Oficiales Sebastian Siero'] },
   { id: 'MUNI', label: 'Municipalidad SCP', brands: ['Municipalidad Santa Catarina'] },
   { id: 'FANDOMS', label: 'Fandoms', brands: ['Fandoms'] },
