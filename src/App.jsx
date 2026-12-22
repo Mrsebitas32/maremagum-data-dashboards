@@ -13,6 +13,7 @@ import DetailDrawer from './components/DetailDrawer';
 import BrumAiDrawer from './components/BrumAiDrawer';
 import Guatemala3DMap from './components/Guatemala3DMap';
 import DailyDeltaBrief from './components/DailyDeltaBrief';
+import PasswordGate, { clearAccessSession, hasValidAccessSession } from './components/PasswordGate';
 import { computeAnalytics } from './utils/analytics';
 import {
   BRAND_META,
@@ -60,6 +61,7 @@ function parseUrlParams() {
 export default function App() {
   const initial = useMemo(() => parseUrlParams(), []);
 
+  const [isUnlocked, setIsUnlocked] = useState(() => hasValidAccessSession());
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState(initial.tab);
@@ -210,7 +212,7 @@ export default function App() {
 
   // Shareable URL filter synchronization
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !isUnlocked) return;
     const sp = new URLSearchParams();
     if (activeTab !== 'overview') sp.set('tab', activeTab);
     if (periodDays !== 30) sp.set('period', String(periodDays));
@@ -227,9 +229,10 @@ export default function App() {
     const qs = sp.toString();
     const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', newUrl);
-  }, [activeTab, periodDays, customStart, customEnd, selectedBrands, selectedPlatform, contentScope]);
+  }, [isUnlocked, activeTab, periodDays, customStart, customEnd, selectedBrands, selectedPlatform, contentScope]);
 
   useEffect(() => {
+    if (!isUnlocked) return;
     if (typeof window !== 'undefined' && window.__ECOSISTEMA_DATA__) {
       setSnapshot(window.__ECOSISTEMA_DATA__);
       return;
@@ -241,7 +244,7 @@ export default function App() {
       })
       .then(setSnapshot)
       .catch((err) => setError(err.message));
-  }, []);
+  }, [isUnlocked]);
 
   const analytics = useMemo(
     () =>
@@ -359,6 +362,17 @@ export default function App() {
     });
   };
 
+  const handleLock = () => {
+    clearAccessSession();
+    setSnapshot(null);
+    setError(null);
+    setIsUnlocked(false);
+  };
+
+  if (!isUnlocked) {
+    return <PasswordGate onUnlock={() => setIsUnlocked(true)} />;
+  }
+
   if (error) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
@@ -468,6 +482,7 @@ export default function App() {
           dayCount={analytics.dayCount}
           brandCount={snapshot.brands.length}
           profileCount={snapshot.profiles.length}
+          onLock={handleLock}
         />
 
         <div className="no-print">

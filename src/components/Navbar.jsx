@@ -6,6 +6,7 @@ import {
   Compass,
   LayoutDashboard,
   Layers,
+  Lock,
   MessageSquareText,
   Moon,
   Palette,
@@ -72,6 +73,7 @@ export default function Navbar({
   presentationMode,
   setPresentationMode,
   endDate,
+  onLock,
 }) {
   const activePreset = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
 
@@ -205,6 +207,18 @@ export default function Navbar({
           >
             {dark ? <Sun className="h-4 w-4 text-[#F2BB39]" /> : <Moon className="h-4 w-4" />}
           </button>
+
+          {onLock && (
+            <button
+              type="button"
+              onClick={onLock}
+              aria-label="Bloquear reporte y cerrar sesión"
+              title="Bloquear reporte (pedir contraseña de nuevo)"
+              className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-rose-500/30 hover:ring-rose-300/50"
+            >
+              <Lock className="h-4 w-4 text-purple-100" />
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -5,3 +5,15 @@
 
 [functions]
   node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/pro"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/pro/*"
+  to = "/"
+  status = 302
+  force = true
