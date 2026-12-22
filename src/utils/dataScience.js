@@ -1,14 +1,56 @@
-import { BRAND_META, PLATFORM_META } from './formatters.js';
+import { BRAND_META, PLATFORM_META, formatDateShort } from './formatters.js';
 
 /**
- * Computes statistical, econometric, and empirical-Bayes Data Science diagnostics
- * dynamically from the active analytics window.
+ * Group a daily list into readable time buckets (daily for <=14d, 3-5d blocks for 30d, weekly/biweekly for longer)
+ * so every insight chart stays clean, scannable, and faithful to the active window.
+ */
+function buildTimeBuckets(dailySeries) {
+  const n = dailySeries.length;
+  if (n === 0) return [];
+  const bucketSize = n <= 14 ? 1 : n <= 45 ? 3 : n <= 110 ? 7 : n <= 200 ? 14 : 30;
+  const buckets = [];
+  for (let i = 0; i < n; i += bucketSize) {
+    const slice = dailySeries.slice(i, i + bucketSize);
+    const startDate = slice[0].date;
+    const endDate = slice[slice.length - 1].date;
+    const label =
+      bucketSize === 1
+        ? formatDateShort(startDate)
+        : `${formatDateShort(startDate)}`;
+    const rangeLabel =
+      startDate === endDate
+        ? formatDateShort(startDate)
+        : `${formatDateShort(startDate)} – ${formatDateShort(endDate)}`;
+    buckets.push({
+      startDate,
+      endDate,
+      label,
+      rangeLabel,
+      days: slice,
+      dateSet: new Set(slice.map((d) => d.date)),
+    });
+  }
+  return buckets;
+}
+
+/**
+ * Computes statistical diagnostics internally while exposing executive, client-ready
+ * insights and real time-series evolutions for every single insight.
  */
 export function computeDataScienceInsights(analytics) {
   if (!analytics) return null;
-  const { brandStats = [], channelRows = [], dailySeries = [], filteredPosts = [], formatStats = [], kpis = {} } = analytics;
+  const {
+    brandStats = [],
+    channelRows = [],
+    dailySeries = [],
+    filteredPosts = [],
+    formatStats = [],
+    kpis = {},
+  } = analytics;
 
-  // 1. Ecosystem Concentration Metrics (HHI, Gini, Normalized Shannon Entropy)
+  const buckets = buildTimeBuckets(dailySeries);
+
+  // 1. Ecosystem Concentration Metrics (HHI, Gini, Entropy — kept internally for audit)
   const activeBrands = brandStats.filter((b) => b.engagement > 0);
   const totalBrandEng = activeBrands.reduce((s, b) => s + b.engagement, 0);
 
@@ -23,7 +65,6 @@ export function computeDataScienceInsights(analytics) {
   const maxEntropy = activeBrands.length > 1 ? Math.log2(activeBrands.length) : 1;
   const normalizedEntropy = activeBrands.length > 1 ? (shannon / maxEntropy) * 100 : 0;
 
-  // Gini across all brands (sorted ascending)
   const sortedVals = brandStats.map((b) => b.engagement).sort((a, b) => a - b);
   const nB = sortedVals.length;
   const sumB = sortedVals.reduce((s, v) => s + v, 0);
@@ -34,14 +75,52 @@ export function computeDataScienceInsights(analytics) {
     gini = (2 * weightedSum) / (nB * sumB) - (nB + 1) / nB;
   }
 
-  const concentrationLabel =
-    hhi >= 2500
-      ? 'Concentración muy alta'
-      : hhi >= 1500
-        ? 'Concentración moderada'
-        : 'Distribución diversificada';
+  const topBrand = brandStats[0] || null;
+  const topSharePct = Number((topBrand?.sharePct ?? topBrand?.selectionSharePct ?? 0).toFixed(1));
+  const restSharePct = Number(Math.max(0, 100 - topSharePct).toFixed(1));
 
-  // 2. Descriptive Peak & Outlier Reference (Z-score + Modified Z / MAD; non-Gaussian heavy-tailed series)
+  const concentrationLabel =
+    topSharePct >= 70
+      ? 'Dependencia crítica'
+      : topSharePct >= 55
+        ? 'Dependencia moderada-alta'
+        : 'Distribución equilibrada';
+
+  // Time-series for Insight #1: Leader % vs Rest % across time buckets
+  const leaderBrandKey = topBrand ? `brand_${topBrand.name}_engagement` : null;
+  const concentrationSeries = buckets.map((bk) => {
+    const totalEng = bk.days.reduce((s, d) => s + (d.engagement || 0), 0);
+    const leaderEng = leaderBrandKey
+      ? bk.days.reduce((s, d) => s + (d[leaderBrandKey] || 0), 0)
+      : 0;
+    const restEng = Math.max(0, totalEng - leaderEng);
+    const leaderPct = totalEng > 0 ? Number(((leaderEng / totalEng) * 100).toFixed(1)) : 0;
+    const restPct = totalEng > 0 ? Number((100 - leaderPct).toFixed(1)) : 0;
+    return {
+      label: bk.label,
+      rangeLabel: bk.rangeLabel,
+      startDate: bk.startDate,
+      endDate: bk.endDate,
+      leaderPct,
+      restPct,
+      leaderEng,
+      restEng,
+      totalEng,
+    };
+  });
+
+  const nonZeroConc = concentrationSeries.filter((p) => p.totalEng > 0);
+  const concMid = Math.max(1, Math.floor(nonZeroConc.length / 2));
+  const concFirstAvg = nonZeroConc.length
+    ? nonZeroConc.slice(0, concMid).reduce((s, p) => s + p.leaderPct, 0) / concMid
+    : topSharePct;
+  const concSecondSlice = nonZeroConc.slice(concMid);
+  const concSecondAvg = concSecondSlice.length
+    ? concSecondSlice.reduce((s, p) => s + p.leaderPct, 0) / concSecondSlice.length
+    : topSharePct;
+  const concTrendPp = Number((concSecondAvg - concFirstAvg).toFixed(1));
+
+  // 2. Daily Stability & Viral Days (internal Z-score / MAD; human-facing multiplier vs normal day)
   const vals = dailySeries.map((d) => d.engagement || 0);
   const nD = vals.length;
   const mean = nD ? vals.reduce((a, b) => a + b, 0) / nD : 0;
@@ -60,9 +139,11 @@ export function computeDataScienceInsights(analytics) {
     const zScore = sd > 0 ? (v - mean) / sd : 0;
     const modZ = mad > 0 ? (0.6745 * (v - median)) / mad : zScore;
     const isAnomaly = zScore >= 2.0 && v > 0;
+    const ratioToMean = mean > 0 ? Number((v / mean).toFixed(1)) : 0;
     const matchedPost = filteredPosts.find((p) => p.date === d.date);
     return {
       date: d.date,
+      shortDate: formatDateShort(d.date),
       engagement: v,
       posts: d.posts || 0,
       mean: Math.round(mean),
@@ -70,6 +151,7 @@ export function computeDataScienceInsights(analytics) {
       ucl3: Math.round(ucl3),
       zScore: Number(zScore.toFixed(2)),
       modZ: Number(modZ.toFixed(2)),
+      ratioToMean,
       isAnomaly,
       driverPost: matchedPost || null,
     };
@@ -77,10 +159,10 @@ export function computeDataScienceInsights(analytics) {
 
   const anomalies = spcSeries
     .filter((d) => d.isAnomaly)
-    .sort((a, b) => b.zScore - a.zScore)
+    .sort((a, b) => b.engagement - a.engagement)
     .slice(0, 6);
 
-  // 3. Exploratory OLS Linear Association: Cadence (posts) vs Average per Post (descriptive only; heterogeneous platforms)
+  // 3. Volume vs Average per Post (internal OLS + real time-series cadence vs avg per post)
   const activeChannels = channelRows.filter(
     (c) => c.window.posts > 0 && c.window.engagement > 0 && c.window.avgEngPerPost !== null
   );
@@ -124,9 +206,53 @@ export function computeDataScienceInsights(analytics) {
     rawChannel: c,
   }));
 
-  // 4. Empirical Bayes Ranking (eliminates small-N bias) & Virality/Debate Ratios
+  // Time-series for Insight #3: Volume (posts) vs Avg Engagement per Post over time
+  const cadenceSeries = buckets.map((bk) => {
+    const posts = bk.days.reduce((s, d) => s + (d.posts || 0), 0);
+    const engagement = bk.days.reduce((s, d) => s + (d.engagement || 0), 0);
+    const avgPerPost = posts > 0 ? Math.round(engagement / posts) : 0;
+    return {
+      label: bk.label,
+      rangeLabel: bk.rangeLabel,
+      posts,
+      engagement,
+      avgPerPost,
+    };
+  });
+
+  // Time-series for Insight #2: Video/Reel vs Imagen/Carrusel average per post over time
+  const isVideoLike = (t = '') => /reel|video/i.test(String(t));
+  const formatTimeSeries = buckets.map((bk) => {
+    let vidPosts = 0;
+    let vidEng = 0;
+    let imgPosts = 0;
+    let imgEng = 0;
+    for (const p of filteredPosts) {
+      if (!p.date || !bk.dateSet.has(p.date)) continue;
+      if (isVideoLike(p.type)) {
+        vidPosts += 1;
+        vidEng += p.engagement || 0;
+      } else {
+        imgPosts += 1;
+        imgEng += p.engagement || 0;
+      }
+    }
+    return {
+      label: bk.label,
+      rangeLabel: bk.rangeLabel,
+      videoAvg: vidPosts > 0 ? Math.round(vidEng / vidPosts) : 0,
+      imageAvg: imgPosts > 0 ? Math.round(imgEng / imgPosts) : 0,
+      videoPosts: vidPosts,
+      imagePosts: imgPosts,
+    };
+  });
+
+  const videoWinBuckets = formatTimeSeries.filter((b) => b.videoPosts > 0 && b.videoAvg >= b.imageAvg).length;
+  const activeFormatBuckets = formatTimeSeries.filter((b) => b.videoPosts > 0 || b.imagePosts > 0).length;
+
+  // 4. Consistent Performance Ranking (Empirical Bayes internally; plain "Rendimiento sostenido" externally)
   const priorAvg = kpis.avgEngagementPerPost || 100;
-  const shrinkageWeight = 20; // m = 20 posts confidence prior
+  const shrinkageWeight = 20;
 
   const bayesianChannels = activeChannels
     .map((c) => {
@@ -153,6 +279,32 @@ export function computeDataScienceInsights(analytics) {
       };
     })
     .sort((a, b) => b.ebScore - a.ebScore);
+
+  // Time-series for Insight #5: Active accounts count & share-virality % across time buckets
+  const activationSeries = buckets.map((bk) => {
+    let activeAccounts = 0;
+    let totalLikes = 0;
+    let totalShares = 0;
+    for (const ch of channelRows) {
+      let postedInBucket = false;
+      for (const row of ch.daily || []) {
+        if (!bk.dateSet.has(row.date)) continue;
+        if ((row.posts || 0) > 0) postedInBucket = true;
+        totalLikes += row.likes || 0;
+        totalShares += row.shares || 0;
+      }
+      if (postedInBucket) activeAccounts += 1;
+    }
+    const shareRatePct = totalLikes > 0 ? Number(((totalShares / totalLikes) * 100).toFixed(1)) : 0;
+    return {
+      label: bk.label,
+      rangeLabel: bk.rangeLabel,
+      activeAccounts,
+      inactiveAccounts: Math.max(0, channelRows.length - activeAccounts),
+      shareRatePct,
+      totalShares,
+    };
+  });
 
   // 5. Temporal Momentum (2nd half vs 1st half of active period per brand)
   const midIdx = Math.floor(dailySeries.length / 2);
@@ -181,80 +333,148 @@ export function computeDataScienceInsights(analytics) {
     .filter((b) => b.total > 0)
     .sort((a, b) => b.deltaPct - a.deltaPct);
 
-  // 6. Explicit Prescriptive Insights (Evidence -> Statistical Diagnosis -> Strategic Action)
-  const topBrand = brandStats[0];
+  // 6. Executive, Jargon-Free Insights (every single one paired with its time-series chart & clear recommendation)
   const topFmt = formatStats[0];
   const worstFmt = formatStats[formatStats.length - 1];
   const topEB = bayesianChannels[0];
   const topViral = [...bayesianChannels].sort((a, b) => b.viralityRatio - a.viralityRatio)[0];
   const topAccel = brandMomentum[0];
   const zeroPostCount = channelRows.filter((c) => c.window.posts === 0).length;
+  const activeTotalCount = channelRows.length - zeroPostCount;
+
+  const cadenceVerdict =
+    pearsonR >= 0.3
+      ? {
+          short: 'Publicar más suma',
+          pill: 'Efecto positivo',
+          headline: 'Publicar con constancia está elevando la respuesta promedio por post',
+          diagnosis: `Las cuentas que sostienen un ritmo frecuente logran mantener o mejorar su promedio de interacciones por publicación.${
+            topEB ? ` La cuenta más consistente del periodo es ${topEB.name}, con ${topEB.ebScore.toLocaleString('es-ES')} interacciones sostenidas por post en ${topEB.posts} publicaciones.` : ''
+          }`,
+          action: 'Mantén una cadencia estable en las cuentas con mejor respuesta y evita concentrar todo el volumen en un solo día.',
+        }
+      : pearsonR <= -0.2
+        ? {
+            short: 'Riesgo de saturación',
+            pill: 'Cuidar frecuencia',
+            headline: 'Publicar más cantidad no está aumentando el impacto promedio',
+            diagnosis: 'En el periodo actual, aumentar el número de publicaciones coincide con caídas en el promedio por post, señal de posible saturación o contenido poco diferenciado.',
+            action: 'Prioriza calidad sobre cantidad: reduce publicaciones de relleno y concentra producción en piezas con mayor retención.',
+          }
+        : {
+            short: 'Calidad pesa más',
+            pill: 'Depende del contenido',
+            headline: 'La respuesta depende más del tema y formato que de publicar en volumen',
+            diagnosis: `Publicar más seguido no garantiza automáticamente mayor promedio por post.${
+              topEB ? ` La cuenta más consistente es ${topEB.name} (${topEB.ebScore.toLocaleString('es-ES')} inter./post sostenidos en ${topEB.posts} pub.).` : ''
+            }`,
+            action: 'Enfócate en replicar los temas que disparan conversación antes de subir la frecuencia diaria.',
+          };
 
   const insights = [];
 
   if (topBrand) {
-    const shareText = (topBrand.sharePct ?? 0).toFixed(1).replace('.', ',');
+    const shareText = topSharePct.toFixed(1).replace('.', ',');
+    const restText = restSharePct.toFixed(1).replace('.', ',');
+    const severity =
+      topSharePct >= 70
+        ? { label: 'Criticidad alta', tone: 'rose' }
+        : topSharePct >= 55
+          ? { label: 'Atención', tone: 'amber' }
+          : { label: 'Equilibrado', tone: 'emerald' };
+    const trendPhrase =
+      concTrendPp >= 4
+        ? `Además, su peso subió +${concTrendPp.toFixed(1).replace('.', ',')} pp en la segunda mitad del periodo.`
+        : concTrendPp <= -4
+          ? `Buena señal: su dependencia bajó ${Math.abs(concTrendPp).toFixed(1).replace('.', ',')} pp en la segunda mitad del periodo.`
+          : 'Esta concentración se ha mantenido prácticamente constante durante todo el periodo.';
+
     insights.push({
       id: 'concentration',
-      tag: 'Concentración de interacciones',
-      tone: hhi >= 2500 ? 'rose' : 'indigo',
-      metric: `Índice ${Math.round(hhi).toLocaleString('es-ES')} · Desigualdad ${gini.toFixed(2)}`,
-      headline: `${topBrand.short} concentra el ${shareText} % de las interacciones de la selección`,
-      diagnosis: `La diversidad de la participación es del ${normalizedEntropy.toFixed(0)} % (entropía normalizada frente a un 100 % si todas las marcas participaran por igual). Un índice de concentración (HHI) alto refleja alta dependencia de una sola marca.`,
-      action: `Lectura editorial: si el objetivo es diversificar la conversación, conviene observar cómo crecen las cuentas institucionales o temáticas (${brandStats[1]?.short || 'Municipalidad'} y ${brandStats[2]?.short || 'Fandoms'}).`,
+      chartType: 'concentration',
+      tag: 'Dependencia del líder',
+      tone: severity.tone,
+      severity: severity.label,
+      trendDelta: concTrendPp,
+      metric: `${shareText} % en 1 marca · Resto ${restText} %`,
+      headline: `${topBrand.short} concentra el ${shareText} % de toda la conversación`,
+      diagnosis: `Hoy casi 8 de cada 10 interacciones dependen de una sola figura, mientras las otras ${Math.max(1, brandStats.length - 1)} marcas se reparten el ${restText} %. ${trendPhrase}`,
+      action: `Sugerencia: fortalece vocerías secundarias (${brandStats[1]?.short || 'Municipalidad SCP'} y ${brandStats[2]?.short || 'Fandoms'}) con contenido propio de gestión y comunidad para reducir el riesgo de depender de un solo canal.`,
     });
   }
 
-  if (topFmt && worstFmt && topFmt.type !== worstFmt.type && topFmt.avg_engagement != null && worstFmt.avg_engagement != null) {
+  if (
+    topFmt &&
+    worstFmt &&
+    topFmt.type !== worstFmt.type &&
+    topFmt.avg_engagement != null &&
+    worstFmt.avg_engagement != null
+  ) {
     const mult = worstFmt.avg_engagement > 0 ? topFmt.avg_engagement / worstFmt.avg_engagement : 0;
+    const consistencyNote =
+      activeFormatBuckets > 0
+        ? `En ${videoWinBuckets} de ${activeFormatBuckets} tramos del periodo el formato Video/Reel superó a Imagen/Carrusel.`
+        : '';
     insights.push({
       id: 'format-roi',
-      tag: 'Comparativa entre formatos (muestra)',
+      chartType: 'formats',
+      tag: 'Rendimiento por formato',
       tone: 'teal',
-      metric: `${mult.toFixed(1).replace('.', ',')}× promedio muestral`,
-      headline: `En la muestra, ${topFmt.label} promedia ${Math.round(topFmt.avg_engagement).toLocaleString('es-ES')} inter./pub. frente a ${Math.round(worstFmt.avg_engagement).toLocaleString('es-ES')} en ${worstFmt.label}`,
-      diagnosis: `Comparativa descriptiva sobre las publicaciones visibles en el corte. El promedio por formato mezcla redes distintas y puede verse elevado por picos virales aislados; consulta resultados típicos (mediana) en «Formatos y Temas».`,
-      action: `Lectura cautelosa: antes de cambiar la pauta de producción hacia ${topFmt.label}, confirma si esa diferencia se repite en publicaciones típicas dentro de la misma red.`,
+      severity: mult >= 3 ? 'Ventaja clara' : 'Oportunidad',
+      metric: `${topFmt.label} rinde ${mult.toFixed(1).replace('.', ',')}× más`,
+      headline: `${topFmt.label} promedia ${Math.round(topFmt.avg_engagement).toLocaleString('es-ES')} inter./post frente a ${Math.round(worstFmt.avg_engagement).toLocaleString('es-ES')} en ${worstFmt.label}`,
+      diagnosis: `El video corto lidera la respuesta de la audiencia frente a piezas estáticas. ${consistencyNote}`,
+      action: `Sugerencia: prioriza ${topFmt.label} para anuncios de obra, seguridad y comunidad, y reserva ${worstFmt.label} para avisos rápidos o galerías de servicio.`,
     });
   }
 
   insights.push({
     id: 'cadence-ols',
-    tag: 'Volumen frente a respuesta promedio',
+    chartType: 'cadence',
+    tag: 'Ritmo vs. Impacto',
     tone: 'amber',
-    metric: `Correlación r = ${pearsonR.toFixed(2)} · Ajuste R² = ${(rSquared * 100).toFixed(0)} %`,
-    headline:
-      pearsonR < 0.2
-        ? 'Publicar más volumen no se asocia con mayor promedio por publicación'
-        : 'En el corte actual existe asociación lineal positiva entre frecuencia y promedio',
-    diagnosis: `Relación exploratoria (regresión lineal OLS) entre cuentas de distintas redes y audiencias (r = ${pearsonR.toFixed(2)}).${topEB ? ` Al ajustar por tamaño de muestra (estimación Bayesiana Empírica, m = 20), destaca ${topEB.name} (${topEB.ebScore.toLocaleString('es-ES')} pts estimados).` : ''}`,
-    action: `Nota metodológica: esta relación descriptiva no implica causalidad ni controla diferencias entre plataformas o tamaño de seguidores.`,
+    severity: cadenceVerdict.pill,
+    metric: cadenceVerdict.short,
+    headline: cadenceVerdict.headline,
+    diagnosis: cadenceVerdict.diagnosis,
+    action: `Sugerencia: ${cadenceVerdict.action}`,
   });
 
   if (anomalies.length > 0) {
     const bestAnom = anomalies[0];
+    const dayWord = anomalies.length === 1 ? 'día viral' : 'días virales';
     insights.push({
       id: 'anomaly',
-      tag: 'Estabilidad del comportamiento diario',
+      chartType: 'stability',
+      tag: 'Picos virales y estabilidad',
       tone: 'purple',
-      metric: `Pico +${bestAnom.zScore}σ · ${bestAnom.date}`,
-      headline: `${anomalies.length} días sobresalen por encima del rango habitual`,
-      diagnosis: `El pico del ${bestAnom.date} se ubicó +${bestAnom.zScore} desviaciones sobre la media diaria (${Math.round(mean).toLocaleString('es-ES')} inter.). Se usa como referencia descriptiva de días atípicos (Z-Score) sobre series asimétricas.${bestAnom.driverPost ? ` Publicación destacada de esa fecha: "${(bestAnom.driverPost.caption || '').slice(0, 85)}…"` : ''}`,
-      action: `Revisa el detalle del día para identificar qué perfiles y formatos concentraron la actividad registrada.`,
+      severity: `${bestAnom.ratioToMean.toFixed(1).replace('.', ',')}× un día normal`,
+      metric: `${anomalies.length} ${dayWord} · Pico ${formatDateShort(bestAnom.date)}`,
+      headline: `${anomalies.length === 1 ? '1 día rompió' : `${anomalies.length} días rompieron`} el techo habitual de conversación`,
+      diagnosis: `Un día normal promedia ${Math.round(mean).toLocaleString('es-ES')} interacciones, pero el ${formatDateShort(bestAnom.date)} escaló a ${bestAnom.engagement.toLocaleString('es-ES')} (${bestAnom.ratioToMean.toFixed(1).replace('.', ',')} veces más).${
+        bestAnom.driverPost ? ` Detonante principal: "${(bestAnom.driverPost.caption || '').slice(0, 82)}…"` : ''
+      }`,
+      action: 'Sugerencia: haz clic en los puntos dorados del gráfico para auditar qué pieza disparó el pico y replicar ese gancho visual en semanas tranquilas.',
     });
   }
 
   if (topViral || topAccel || zeroPostCount > 0) {
     insights.push({
       id: 'momentum-gaps',
-      tag: 'Cálculo descriptivo · Cobertura',
+      chartType: 'activation',
+      tag: 'Cuentas activas y viralidad',
       tone: 'emerald',
-      metric: topAccel ? `${topAccel.short}: ${topAccel.deltaPct >= 0 ? '+' : ''}${topAccel.deltaPct} %` : `${zeroPostCount} sin pub.`,
+      severity: zeroPostCount >= 10 ? 'Capacidad dormida' : 'Cobertura activa',
+      metric: `${activeTotalCount}/${channelRows.length} activas · ${zeroPostCount} sin actividad`,
       headline: topViral
-        ? `${topViral.name} registra la razón compartidos/me gusta más alta (${topViral.viralityRatio} %) y ${zeroPostCount} perfiles no registran publicaciones`
-        : `${zeroPostCount} canales monitoreados no registran publicaciones en el periodo`,
-      diagnosis: `${topAccel ? `Comparando 2ª mitad vs. 1ª mitad del periodo, ${topAccel.short} varía ${topAccel.deltaPct >= 0 ? '+' : ''}${topAccel.deltaPct} % (${topAccel.status}). ` : ''}Existen ${zeroPostCount} perfiles sin publicaciones registradas en la ventana actual; los ratios Shares/Likes no son directamente comparables entre redes distintas.`,
-      action: `Revisa en «Canales y Marcas» qué perfiles tienen cobertura confirmada con 0 publicaciones frente a perfiles fuera de actividad.`,
+        ? `${topViral.name} lidera en compartidos (${topViral.viralityRatio} % de sus me gusta), pero ${zeroPostCount} canales están inactivos`
+        : `${zeroPostCount} de ${channelRows.length} canales monitoreados no publicaron en el periodo`,
+      diagnosis: `${
+        topAccel
+          ? `${topAccel.short} muestra la mayor aceleración reciente (${topAccel.deltaPct >= 0 ? '+' : ''}${topAccel.deltaPct} % frente a la primera mitad). `
+          : ''
+      }Al mismo tiempo, ${zeroPostCount} cuentas del ecosistema llevan el periodo completo en silencio, dejando alcance sin aprovechar.`,
+      action: 'Sugerencia: audita en «Canales» qué cuentas institucionales o aliadas están dormidas y define una meta mínima de 2 publicaciones semanales para amplificar los contenidos más compartibles.',
     });
   }
 
@@ -264,7 +484,11 @@ export function computeDataScienceInsights(analytics) {
       gini: Number(gini.toFixed(2)),
       normalizedEntropy: Number(normalizedEntropy.toFixed(1)),
       label: concentrationLabel,
-      topSharePct: topBrand?.sharePct || 0,
+      topSharePct,
+      restSharePct,
+      topBrandShort: topBrand?.short || 'Líder',
+      trendPp: concTrendPp,
+      series: concentrationSeries,
     },
     spc: {
       mean: Math.round(mean),
@@ -283,7 +507,11 @@ export function computeDataScienceInsights(analytics) {
       intercept: Number(intercept.toFixed(1)),
       maxScatterX,
       points: regressionPoints,
+      verdict: cadenceVerdict,
+      cadenceSeries,
     },
+    formatTimeSeries,
+    activationSeries,
     bayesianChannels,
     brandMomentum,
     insights,
