@@ -12,6 +12,7 @@ import InsightsTab from './components/InsightsTab';
 import DetailDrawer from './components/DetailDrawer';
 import BrumAiDrawer from './components/BrumAiDrawer';
 import Guatemala3DMap from './components/Guatemala3DMap';
+import DailyDeltaBrief from './components/DailyDeltaBrief';
 import { computeAnalytics } from './utils/analytics';
 import {
   BRAND_META,
@@ -513,7 +514,22 @@ export default function App() {
 
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
         {activeTab === 'overview' ? (
-          <div className="mb-6 grid grid-cols-1 items-center gap-5 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/90 lg:grid-cols-12">
+          <>
+            <DailyDeltaBrief
+              snapshot={snapshot}
+              analytics={analytics}
+              periodDays={periodDays}
+              selectedBrands={selectedBrands}
+              selectedPlatform={selectedPlatform}
+              contentScope={contentScope}
+              manualOverrides={manualOverrides}
+              onInspectDay={(d) => {
+                setInspectedProfileKey(null);
+                setInspectedDay(d);
+              }}
+              onNavigateTab={setActiveTab}
+            />
+            <div className="mb-6 grid grid-cols-1 items-center gap-5 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/90 lg:grid-cols-12">
             <div className="space-y-2.5 lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#008991]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#008991] dark:bg-teal-500/15 dark:text-teal-300">
                 <span>Territorio · Santa Catarina Pinula, Guatemala</span>
@@ -553,6 +569,7 @@ export default function App() {
               <Guatemala3DMap analytics={analytics} dark={dark} compact />
             </div>
           </div>
+          </>
         ) : (
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E0EB] pb-3 dark:border-slate-800">
             <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#662B81] dark:text-white sm:text-3xl">

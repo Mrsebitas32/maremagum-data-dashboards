@@ -44,6 +44,7 @@ import { SocialIcon, SocialSvgGlyph } from './SocialIcons';
 import BrandBadge from './BrandBadge';
 import ChartContextBadges from './ChartContextBadges';
 import { ChartModeGlyph } from './ChartIcons';
+import DailyHashtagPulseSiero from './DailyHashtagPulseSiero';
 
 function KpiCard({ title, value, deltaText, deltaPositive, subtext, icon: Icon, accentColor, onClick }) {
   return (
@@ -1567,6 +1568,13 @@ export default function OverviewTab({
           </div>
         </div>
       </div>
+
+      {/* Pulso diario interactivo de hashtags editoriales */}
+      <DailyHashtagPulseSiero
+        filteredPosts={filteredPosts}
+        dailySeries={dailySeries}
+        dark={dark}
+      />
     </div>
   );
 }
