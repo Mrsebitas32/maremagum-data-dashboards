@@ -19,8 +19,10 @@ import {
   ChevronUp,
   Download,
   Flame,
+  Lightbulb,
   Table2,
 } from 'lucide-react';
+import { computeEcosystemShift } from '../utils/dataScience';
 import {
   escapeCsvCell,
   formatCompact,
@@ -171,6 +173,8 @@ export default function TrendsTab({
       return next;
     });
   };
+
+  const ecosystemShift = useMemo(() => computeEcosystemShift(analytics), [analytics]);
 
   // Peak day & detected spikes computed strictly on active metric (> mean + 1.8*SD)
   const metricPeak = useMemo(() => {
@@ -757,6 +761,87 @@ export default function TrendsTab({
             </span>
           )}
         </div>
+
+        {/* Structural Distribution Shift Insight directly below the Evolution chart */}
+        {ecosystemShift && ecosystemShift.evalPhase.altPosts > 0 && (
+          <div className="mt-4 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-[#FAF8FC] via-white to-indigo-50/40 p-4 dark:border-indigo-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600/12 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                  <Lightbulb className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                      Lectura clave de la evolución
+                    </span>
+                    {ecosystemShift.hasClearBreak && ecosystemShift.breakLabel && (
+                      <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                        Cambio estructural desde {ecosystemShift.breakLabel}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs font-bold leading-snug text-[#292035] sm:text-sm dark:text-white">
+                    {ecosystemShift.hasClearBreak
+                      ? `Desde ${ecosystemShift.breakLabel}, las Cuentas Alternas saltaron de ${ecosystemShift.before.altPostsPct.toFixed(1).replace('.', ',')} % a ${ecosystemShift.after.altPostsPct.toFixed(1).replace('.', ',')} % de todas las publicaciones, pero solo capturan ${ecosystemShift.after.altEngPct.toFixed(1).replace('.', ',')} % de las interacciones.`
+                      : `En este corte, las Cuentas Alternas aportan ${ecosystemShift.evalPhase.altPostsPct.toFixed(1).replace('.', ',')} % de las publicaciones pero solo ${ecosystemShift.evalPhase.altEngPct.toFixed(1).replace('.', ',')} % de las interacciones.`}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+              <div className="rounded-xl border border-[#E5E0EB] bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900/80">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-300">
+                  Medios Nacionales
+                </div>
+                <div className="mt-1 font-extrabold tabular-nums text-[#292035] dark:text-white">
+                  {ecosystemShift.hasClearBreak
+                    ? `${ecosystemShift.before.mnPerMonth} → ${ecosystemShift.after.mnPerMonth} posts/mes`
+                    : `${formatExact(ecosystemShift.evalPhase.mnPosts)} publicaciones`}
+                </div>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-[#635C72] dark:text-slate-400">
+                  Aporta gran volumen, pero promedia solo{' '}
+                  <strong className="text-[#292035] dark:text-white">
+                    {formatExact(ecosystemShift.evalPhase.mnAvg)} inter./post
+                  </strong>
+                  .
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#E5E0EB] bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900/80">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#008991] dark:text-teal-300">
+                  Fandoms (mejor retorno)
+                </div>
+                <div className="mt-1 font-extrabold tabular-nums text-[#292035] dark:text-white">
+                  {ecosystemShift.hasClearBreak
+                    ? `${ecosystemShift.before.fnPerMonth} → ${ecosystemShift.after.fnPerMonth} posts/mes`
+                    : `${formatExact(ecosystemShift.evalPhase.fnPosts)} publicaciones`}
+                </div>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-[#635C72] dark:text-slate-400">
+                  Promedia{' '}
+                  <strong className="text-[#008991] dark:text-teal-300">
+                    {formatExact(ecosystemShift.evalPhase.fnAvg)} inter./post
+                  </strong>
+                  {ecosystemShift.fnVsMnMultiple && ecosystemShift.fnVsMnMultiple >= 1.5
+                    ? ` (${ecosystemShift.fnVsMnMultiple.toFixed(1).replace('.', ',')}× más efectivo por post que Medios Nacionales).`
+                    : '.'}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/50 p-3 text-xs dark:border-indigo-900/60 dark:bg-indigo-950/40">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                  Conclusión para el cliente
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#292035] dark:text-slate-200">
+                  {ecosystemShift.hasClearBreak
+                    ? 'Ya se logró desconcentrar la producción de contenido; el siguiente salto es convertir ese volumen alterno en respuesta real replicando el formato de Fandoms.'
+                    : 'Cambia el filtro superior a «1 año» para ver el quiebre histórico completo de Medios Nacionales y Fandoms desde agosto.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Waterfall Chart: Cascada de variación */}

@@ -1,4 +1,197 @@
-import { BRAND_META, PLATFORM_META, formatDateShort } from './formatters.js';
+import {
+  ALTERNATE_BRAND_KEYS,
+  BRAND_META,
+  PLATFORM_META,
+  formatDateShort,
+} from './formatters.js';
+
+const MONTHS_ES_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function fmtMonthLabel(ym) {
+  const [y, m] = String(ym || '').split('-');
+  const mon = MONTHS_ES_SHORT[Number(m) - 1] || m;
+  return `${mon} ${String(y || '').slice(-2)}`;
+}
+
+/**
+ * Detects structural changes in publishing distribution vs. actual engagement across time
+ * (especially the H2 expansion of alternate brands: Medios Nacionales + Fandoms).
+ */
+export function computeEcosystemShift(analytics) {
+  if (!analytics) return null;
+  const { dailySeries = [], brandStats = [] } = analytics;
+  if (!dailySeries.length) return null;
+
+  const selectedBrandNames = new Set(brandStats.map((b) => b.name));
+  const activeAltBrands = ALTERNATE_BRAND_KEYS.filter((k) => selectedBrandNames.has(k));
+  const hasOfficial = brandStats.some((b) => !ALTERNATE_BRAND_KEYS.includes(b.name));
+  if (!activeAltBrands.length || !hasOfficial) return null;
+
+  const isLongWindow = dailySeries.length >= 120;
+  let points = [];
+
+  if (isLongWindow) {
+    // Group by calendar month (YYYY-MM)
+    const monthMap = new Map();
+    for (const d of dailySeries) {
+      const ym = d.date.slice(0, 7);
+      if (!monthMap.has(ym)) monthMap.set(ym, []);
+      monthMap.get(ym).push(d);
+    }
+    for (const [ym, days] of Array.from(monthMap.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
+      // Skip tiny boundary fragments (< 7 days) so monthly shares aren't skewed by 4-day tails
+      if (days.length < 7) continue;
+      let totalPosts = 0;
+      let totalEng = 0;
+      let altPosts = 0;
+      let altEng = 0;
+      let mnPosts = 0;
+      let mnEng = 0;
+      let fnPosts = 0;
+      let fnEng = 0;
+      for (const d of days) {
+        totalPosts += d.posts || 0;
+        totalEng += d.engagement || 0;
+        for (const ab of activeAltBrands) {
+          altPosts += d[`brand_${ab}_posts`] || 0;
+          altEng += d[`brand_${ab}_engagement`] || 0;
+        }
+        mnPosts += d['brand_Medios Nacionales_posts'] || 0;
+        mnEng += d['brand_Medios Nacionales_engagement'] || 0;
+        fnPosts += d['brand_Fandoms_posts'] || 0;
+        fnEng += d['brand_Fandoms_engagement'] || 0;
+      }
+      points.push({
+        key: ym,
+        label: fmtMonthLabel(ym),
+        rangeLabel: `${fmtMonthLabel(ym)} (${days.length}d)`,
+        daysCount: days.length,
+        totalPosts,
+        totalEng,
+        altPosts,
+        altEng,
+        altPostsPct: totalPosts > 0 ? Number(((altPosts / totalPosts) * 100).toFixed(1)) : 0,
+        altEngPct: totalEng > 0 ? Number(((altEng / totalEng) * 100).toFixed(1)) : 0,
+        mnPosts,
+        mnEng,
+        fnPosts,
+        fnEng,
+      });
+    }
+  } else {
+    const buckets = buildTimeBuckets(dailySeries);
+    points = buckets.map((b) => {
+      let totalPosts = 0;
+      let totalEng = 0;
+      let altPosts = 0;
+      let altEng = 0;
+      let mnPosts = 0;
+      let mnEng = 0;
+      let fnPosts = 0;
+      let fnEng = 0;
+      for (const d of b.days) {
+        totalPosts += d.posts || 0;
+        totalEng += d.engagement || 0;
+        for (const ab of activeAltBrands) {
+          altPosts += d[`brand_${ab}_posts`] || 0;
+          altEng += d[`brand_${ab}_engagement`] || 0;
+        }
+        mnPosts += d['brand_Medios Nacionales_posts'] || 0;
+        mnEng += d['brand_Medios Nacionales_engagement'] || 0;
+        fnPosts += d['brand_Fandoms_posts'] || 0;
+        fnEng += d['brand_Fandoms_engagement'] || 0;
+      }
+      return {
+        key: b.startDate,
+        label: b.label,
+        rangeLabel: b.rangeLabel,
+        daysCount: b.days.length,
+        totalPosts,
+        totalEng,
+        altPosts,
+        altEng,
+        altPostsPct: totalPosts > 0 ? Number(((altPosts / totalPosts) * 100).toFixed(1)) : 0,
+        altEngPct: totalEng > 0 ? Number(((altEng / totalEng) * 100).toFixed(1)) : 0,
+        mnPosts,
+        mnEng,
+        fnPosts,
+        fnEng,
+      };
+    });
+  }
+
+  if (points.length < 2) return null;
+
+  // Detect biggest single-step structural jump in Alternate publishing share
+  let breakIdx = Math.floor(points.length / 2);
+  let maxJumpPp = -Infinity;
+  for (let i = 1; i < points.length; i += 1) {
+    const jump = points[i].altPostsPct - points[i - 1].altPostsPct;
+    if (jump > maxJumpPp) {
+      maxJumpPp = jump;
+      breakIdx = i;
+    }
+  }
+  const hasClearBreak = isLongWindow && maxJumpPp >= 12;
+  const splitIdx = hasClearBreak ? breakIdx : Math.floor(points.length / 2);
+
+  const sumGroup = (arr) => {
+    const totalPosts = arr.reduce((s, p) => s + p.totalPosts, 0);
+    const totalEng = arr.reduce((s, p) => s + p.totalEng, 0);
+    const altPosts = arr.reduce((s, p) => s + p.altPosts, 0);
+    const altEng = arr.reduce((s, p) => s + p.altEng, 0);
+    const mnPosts = arr.reduce((s, p) => s + p.mnPosts, 0);
+    const mnEng = arr.reduce((s, p) => s + p.mnEng, 0);
+    const fnPosts = arr.reduce((s, p) => s + p.fnPosts, 0);
+    const fnEng = arr.reduce((s, p) => s + p.fnEng, 0);
+    const monthsCount = Math.max(arr.length, 1);
+    return {
+      totalPosts,
+      totalEng,
+      altPosts,
+      altEng,
+      altPostsPct: totalPosts > 0 ? Number(((altPosts / totalPosts) * 100).toFixed(1)) : 0,
+      altEngPct: totalEng > 0 ? Number(((altEng / totalEng) * 100).toFixed(1)) : 0,
+      mnPosts,
+      mnEng,
+      mnAvg: mnPosts > 0 ? Math.round(mnEng / mnPosts) : 0,
+      mnPerMonth: Math.round(mnPosts / monthsCount),
+      fnPosts,
+      fnEng,
+      fnAvg: fnPosts > 0 ? Math.round(fnEng / fnPosts) : 0,
+      fnPerMonth: Math.round(fnPosts / monthsCount),
+    };
+  };
+
+  const before = sumGroup(points.slice(0, splitIdx));
+  const after = sumGroup(points.slice(splitIdx));
+  const full = sumGroup(points);
+  const peakAltPoint = [...points].sort((a, b) => b.altPostsPct - a.altPostsPct)[0] || null;
+  const breakPoint = hasClearBreak ? points[breakIdx] : null;
+
+  const evalPhase = hasClearBreak ? after : full;
+  const fnVsMnMultiple =
+    evalPhase.mnAvg > 0 && evalPhase.fnAvg > 0
+      ? Number((evalPhase.fnAvg / evalPhase.mnAvg).toFixed(1))
+      : null;
+
+  const altShareGapPp = Number((evalPhase.altPostsPct - evalPhase.altEngPct).toFixed(1));
+
+  return {
+    isLongWindow,
+    hasClearBreak,
+    breakLabel: breakPoint?.label || null,
+    breakJumpPp: Number(maxJumpPp.toFixed(1)),
+    peakAltPoint,
+    before,
+    after,
+    full,
+    evalPhase,
+    fnVsMnMultiple,
+    altShareGapPp,
+    series: points,
+  };
+}
 
 /**
  * Group a daily list into readable time buckets (daily for <=14d, 3-5d blocks for 30d, weekly/biweekly for longer)
@@ -478,6 +671,46 @@ export function computeDataScienceInsights(analytics) {
     });
   }
 
+  const ecosystemShift = computeEcosystemShift(analytics);
+
+  if (ecosystemShift && ecosystemShift.evalPhase.altPosts > 0) {
+    const { isLongWindow, hasClearBreak, breakLabel, before, after, evalPhase, fnVsMnMultiple, peakAltPoint } =
+      ecosystemShift;
+    const postShareTxt = evalPhase.altPostsPct.toFixed(1).replace('.', ',');
+    const engShareTxt = evalPhase.altEngPct.toFixed(1).replace('.', ',');
+    const beforePostTxt = before.altPostsPct.toFixed(1).replace('.', ',');
+
+    const headline = hasClearBreak
+      ? `Desde ${breakLabel}, las cuentas alternas saltaron de ${beforePostTxt} % a ${postShareTxt} % de las publicaciones, pero solo captan ${engShareTxt} % de las interacciones`
+      : `Las cuentas alternas generan el ${postShareTxt} % de las publicaciones, pero solo el ${engShareTxt} % de las interacciones`;
+
+    const efficiencyLine =
+      fnVsMnMultiple && fnVsMnMultiple >= 1.5
+        ? `En esa etapa, Fandoms promedia ${evalPhase.fnAvg.toLocaleString('es-ES')} inter./post (${evalPhase.fnPosts} posts), rindiendo ${fnVsMnMultiple.toFixed(1).replace('.', ',')}× más por publicación que Medios Nacionales (${evalPhase.mnAvg.toLocaleString('es-ES')} inter./post en ${evalPhase.mnPosts} posts).`
+        : `Medios Nacionales sumó ${evalPhase.mnPosts} publicaciones (${evalPhase.mnAvg.toLocaleString('es-ES')} inter./post) y Fandoms ${evalPhase.fnPosts} publicaciones (${evalPhase.fnAvg.toLocaleString('es-ES')} inter./post).`;
+
+    const windowTip = !isLongWindow
+      ? ' Cambia el filtro superior a «1 año» para ver el punto de quiebre histórico desde agosto.'
+      : peakAltPoint
+        ? ` El pico de producción alterna llegó a ${peakAltPoint.altPostsPct.toFixed(1).replace('.', ',')} % en ${peakAltPoint.label}.`
+        : '';
+
+    insights.push({
+      id: 'ecosystem-shift',
+      chartType: 'ecosystem-shift',
+      tag: 'Cambio en la distribución',
+      tone: 'indigo',
+      severity: hasClearBreak ? `Quiebre en ${breakLabel}` : 'Volumen vs. impacto',
+      metric: `${postShareTxt} % posts · ${engShareTxt} % inter.`,
+      headline,
+      diagnosis: `${efficiencyLine}${windowTip}`,
+      action:
+        fnVsMnMultiple && fnVsMnMultiple >= 1.5
+          ? 'Sugerencia: ya se logró desconcentrar quién publica; ahora prioriza calidad y ganchos visuales estilo Fandoms en lugar de aumentar más volumen plano en páginas de medios alternos.'
+          : 'Sugerencia: revisa qué formatos de las cuentas alternas generan mayor respuesta para convertir su alto volumen de publicación en audiencia real.',
+    });
+  }
+
   return {
     concentration: {
       hhi: Math.round(hhi),
@@ -512,6 +745,7 @@ export function computeDataScienceInsights(analytics) {
     },
     formatTimeSeries,
     activationSeries,
+    ecosystemShift,
     bayesianChannels,
     brandMomentum,
     insights,

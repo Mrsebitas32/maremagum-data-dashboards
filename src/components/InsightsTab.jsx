@@ -501,6 +501,117 @@ function InsightTimeChart({ chartType, ds, dark, onInspectDay }) {
     );
   }
 
+  if (chartType === 'ecosystem-shift') {
+    const shift = ds.ecosystemShift;
+    const data = shift?.series || [];
+    if (!data.length) return null;
+    return (
+      <div className="mt-3 rounded-xl border border-[#E5E0EB]/90 bg-[#FAF8FC] p-3 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-[#635C72] dark:text-slate-400">
+          <span>Cuentas Alternas: % de publicaciones vs. % de interacciones en el tiempo</span>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-300">
+              <span className="h-2 w-2 rounded-full bg-rose-500" /> % Publicaciones
+            </span>
+            <span className="inline-flex items-center gap-1 text-[#008991] dark:text-teal-300">
+              <span className="h-2 w-2 rounded-full bg-[#008991]" /> % Interacciones
+            </span>
+          </div>
+        </div>
+        <div className="h-[195px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+              <defs>
+                <linearGradient id="altPostsShiftGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#E11D48" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#E11D48" stopOpacity={0.03} />
+                </linearGradient>
+                <linearGradient id="altEngShiftGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#008991" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#008991" stopOpacity={0.03} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 10, fill: axisColor }} axisLine={false} tickLine={false} />
+              <YAxis unit="%" tick={{ fontSize: 10, fill: axisColor }} axisLine={false} tickLine={false} />
+              {shift.hasClearBreak && shift.breakLabel && (
+                <ReferenceLine
+                  x={shift.breakLabel}
+                  stroke="#6366F1"
+                  strokeDasharray="4 3"
+                  strokeWidth={1.6}
+                  label={{
+                    value: `Quiebre: ${shift.breakLabel}`,
+                    position: 'insideTopRight',
+                    fontSize: 9.5,
+                    fontWeight: 800,
+                    fill: '#4F46E5',
+                  }}
+                />
+              )}
+              <Tooltip
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  const r = payload[0].payload;
+                  return (
+                    <div className="rounded-xl border border-white/15 bg-[#1C1229]/95 p-2.5 text-xs text-white shadow-xl backdrop-blur-md">
+                      <div className="font-extrabold text-cyan-200">{r.rangeLabel}</div>
+                      <div className="mt-1 space-y-0.5 text-[11px] tabular-nums">
+                        <div className="flex justify-between gap-4">
+                          <span className="text-rose-300">Publicaciones alternas:</span>
+                          <strong>{r.altPostsPct}% ({formatExact(r.altPosts)} posts)</strong>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span className="text-teal-300">Interacciones alternas:</span>
+                          <strong>{r.altEngPct}% ({formatCompact(r.altEng)})</strong>
+                        </div>
+                        <div className="mt-1 border-t border-white/15 pt-1 text-[10px] text-purple-200">
+                          Medios Nac.: {r.mnPosts} posts · Fandoms: {r.fnPosts} posts
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="altPostsPct"
+                name="% Publicaciones alternas"
+                stroke="#E11D48"
+                strokeWidth={2.3}
+                fill="url(#altPostsShiftGrad)"
+                activeDot={{ r: 4.5, stroke: '#FFFFFF', strokeWidth: 2 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="altEngPct"
+                name="% Interacciones alternas"
+                stroke="#008991"
+                strokeWidth={2.3}
+                fill="url(#altEngShiftGrad)"
+                activeDot={{ r: 4.5, stroke: '#FFFFFF', strokeWidth: 2 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="mt-2 grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-2">
+          <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-[#E5E0EB] dark:bg-slate-900 dark:ring-slate-800">
+            <span className="font-semibold text-[#635C72] dark:text-slate-400">Medios Nacionales</span>
+            <span className="font-extrabold tabular-nums text-[#292035] dark:text-white">
+              {formatExact(shift.evalPhase.mnPosts)} posts · {formatExact(shift.evalPhase.mnAvg)} int./post
+            </span>
+          </div>
+          <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-[#E5E0EB] dark:bg-slate-900 dark:ring-slate-800">
+            <span className="font-semibold text-[#635C72] dark:text-slate-400">Fandoms</span>
+            <span className="font-extrabold tabular-nums text-[#008991] dark:text-teal-300">
+              {formatExact(shift.evalPhase.fnPosts)} posts · {formatExact(shift.evalPhase.fnAvg)} int./post
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return null;
 }
 
