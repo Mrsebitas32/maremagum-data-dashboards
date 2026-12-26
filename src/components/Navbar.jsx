@@ -12,6 +12,7 @@ import {
   Palette,
   Presentation,
   Printer,
+  Sparkles,
   Sun,
   Users,
 } from 'lucide-react';
@@ -73,6 +74,8 @@ export default function Navbar({
   presentationMode,
   setPresentationMode,
   endDate,
+  brandCount,
+  onOpenBrumAi,
   onLock,
 }) {
   const activePreset = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
@@ -105,7 +108,7 @@ export default function Navbar({
               Ecosistema Digital
             </h1>
             <p className="text-[11px] font-medium text-purple-100/80">
-              Santa Catarina Pinula · 9 marcas
+              Santa Catarina Pinula · {brandCount || 9} marcas
             </p>
           </div>
         </div>
@@ -141,8 +144,21 @@ export default function Navbar({
           })}
         </nav>
 
-        {/* Right Controls — Palette Color Switcher + 16 dic + PDF + Presentación + Theme */}
+        {/* Right Controls — BRUM AI + Palette + Corte + PDF + Presentación + Theme */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3">
+          {!presentationMode && onOpenBrumAi && (
+            <button
+              type="button"
+              onClick={onOpenBrumAi}
+              title="Abrir analista estratégico BRUM AI"
+              aria-label="Abrir analista estratégico BRUM AI"
+              className="no-print inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#00B4D8] to-[#008991] px-3 text-xs font-extrabold text-white shadow-md shadow-cyan-950/30 ring-1 ring-white/30 transition hover:brightness-110"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#F2BB39]" />
+              <span>BRUM AI</span>
+            </button>
+          )}
+
           {!presentationMode && setThemePreset && (
             <button
               type="button"

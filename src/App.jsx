@@ -90,6 +90,7 @@ export default function App() {
   const [selectedPlatform, setSelectedPlatform] = useState(initial.selectedPlatform);
   const [contentScope, setContentScope] = useState(initial.contentScope);
   const [presentationMode, setPresentationMode] = useState(false);
+  const [brumAiOpen, setBrumAiOpen] = useState(false);
 
   const [dark, setDark] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -510,6 +511,7 @@ export default function App() {
           dayCount={analytics.dayCount}
           brandCount={snapshot.brands.length}
           profileCount={snapshot.profiles.length}
+          onOpenBrumAi={() => setBrumAiOpen(true)}
           onLock={handleLock}
         />
 
@@ -766,6 +768,8 @@ export default function App() {
         selectedPlatform={selectedPlatform}
         contentScope={contentScope}
         manualOverrides={manualOverrides}
+        open={brumAiOpen}
+        setOpen={setBrumAiOpen}
       />
     </div>
   );
