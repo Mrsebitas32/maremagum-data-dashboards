@@ -302,7 +302,7 @@ export default function BrumAiDrawer({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir asistente estratégico BRUM AI"
-          className="no-print fixed bottom-16 right-5 z-[60] inline-flex items-center gap-2 rounded-full border border-white/30 bg-gradient-to-r from-[#662B81] via-[#54216e] to-[#008991] px-4 py-2.5 font-display text-xs font-bold text-white shadow-2xl shadow-purple-950/40 transition hover:scale-[1.04] sm:bottom-6 sm:right-6"
+          className="no-print fixed bottom-16 right-5 z-[60] inline-flex items-center gap-2 rounded-full border border-white/30 bg-gradient-to-r from-[#662B81] via-[#54216e] to-[#008991] px-4 py-2.5 font-display text-xs font-bold text-white shadow-2xl shadow-purple-950/40 transition hover:scale-[1.04]"
         >
           <Sparkles className="h-4 w-4 text-[#F2BB39]" />
           <span>BRUM AI</span>
