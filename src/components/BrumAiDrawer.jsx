@@ -107,6 +107,19 @@ function inferSectionType(sec) {
   return 'diagnosis';
 }
 
+function renderBoldText(text) {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={idx} className="font-bold text-[#292035] dark:text-white">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
+
 function formatAnswerAsPlainBrief(ans) {
   if (!ans) return '';
   const lines = [`*${ans.title || 'Brief BRUM AI'}*`];
@@ -646,7 +659,7 @@ export default function BrumAiDrawer({
                               </div>
                               {sec.text && (
                                 <p className="text-[12px] leading-relaxed text-[#292035] dark:text-slate-200">
-                                  {sec.text}
+                                  {renderBoldText(sec.text)}
                                 </p>
                               )}
                               {Array.isArray(sec.items) && sec.items.length > 0 && (
@@ -660,7 +673,7 @@ export default function BrumAiDrawer({
                                       ) : (
                                         <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${st.dot}`} />
                                       )}
-                                      <span className="flex-1">{item}</span>
+                                      <span className="flex-1">{renderBoldText(item)}</span>
                                     </li>
                                   ))}
                                 </ul>
