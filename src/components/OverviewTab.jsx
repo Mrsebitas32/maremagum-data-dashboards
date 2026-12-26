@@ -23,11 +23,15 @@ import {
   Heart,
   Info,
   MessageCircle,
+  Minus,
   Send,
   Share2,
   Sparkles,
+  TrendingDown,
+  TrendingUp,
   Users,
 } from 'lucide-react';
+import { computeAnalytics } from '../utils/analytics';
 import {
   BRAND_META,
   formatCompact,
@@ -96,9 +100,14 @@ function KpiCard({ title, value, deltaText, deltaPositive, subtext, icon: Icon, 
 }
 
 export default function OverviewTab({
+  snapshot,
   analytics,
   dark,
+  periodDays = 30,
+  setPeriodDays,
   selectedBrands,
+  selectedPlatform = 'ALL',
+  manualOverrides = {},
   previousBrandsSnapshot,
   onSelectBrand,
   onRestoreBrands,
@@ -108,6 +117,7 @@ export default function OverviewTab({
 }) {
   const [pulseStyle, setPulseStyle] = useState('area'); // 'area' | 'bar' | 'line'
   const [donutGroupBy, setDonutGroupBy] = useState('profile'); // 'profile' | 'platform' (when 1 brand selected)
+  const [donutTableMode, setDonutTableMode] = useState('horizons'); // 'horizons' | 'detail'
   const [contrastSortBy, setContrastSortBy] = useState('share'); // 'share' | 'pp'
   const [contrastLevel, setContrastLevel] = useState('auto'); // 'auto' | 'brand' | 'profile'
   const [shareScope, setShareScope] = useState('networks'); // 'brands' | 'networks'
@@ -213,6 +223,83 @@ export default function OverviewTab({
   }, [effectiveDonutMode, brandStats, channelRows, kpis]);
 
   const activeDonutSlices = donutRows.filter((d) => d.engagement > 0);
+
+  // Multi-horizon share matrix (30d / 90d / 180d / 1 año) for exact decay vs growth diagnosis
+  const HORIZON_COLS = [
+    { days: 30, label: '30d' },
+    { days: 90, label: '90d' },
+    { days: 180, label: '180d' },
+    { days: 360, label: '1 año' },
+  ];
+
+  const multiHorizonShares = useMemo(() => {
+    if (!snapshot) return null;
+    const byKey = new Map();
+
+    for (const h of HORIZON_COLS) {
+      const a = computeAnalytics(snapshot, {
+        periodDays: h.days,
+        selectedBrands,
+        selectedPlatform,
+        contentScope,
+        manualOverrides,
+      });
+      if (!a) continue;
+
+      if (effectiveDonutMode === 'brands') {
+        for (const b of a.brandStats || []) {
+          if (!byKey.has(b.name)) byKey.set(b.name, {});
+          byKey.get(b.name)[h.days] = {
+            pct: b.selectionSharePct,
+            eng: b.engagement,
+            posts: b.posts,
+          };
+        }
+      } else if (effectiveDonutMode === 'platform') {
+        const pMap = new Map();
+        for (const ch of a.channelRows || []) {
+          if (!pMap.has(ch.platform)) pMap.set(ch.platform, { eng: 0, posts: 0 });
+          const e = pMap.get(ch.platform);
+          e.eng += ch.window.engagement || 0;
+          e.posts += ch.window.posts || 0;
+        }
+        const tot = a.kpis?.totalEngagement || 0;
+        for (const [plat, val] of pMap.entries()) {
+          if (!byKey.has(plat)) byKey.set(plat, {});
+          byKey.get(plat)[h.days] = {
+            pct: tot > 0 ? (val.eng / tot) * 100 : 0,
+            eng: val.eng,
+            posts: val.posts,
+          };
+        }
+      } else {
+        for (const ch of a.channelRows || []) {
+          if (!byKey.has(ch.key)) byKey.set(ch.key, {});
+          byKey.get(ch.key)[h.days] = {
+            pct: ch.window.selectionSharePct,
+            eng: ch.window.engagement || 0,
+            posts: ch.window.posts || 0,
+          };
+        }
+      }
+    }
+
+    // Build trajectory summary (30d share vs 1-year share)
+    const deltas = donutRows
+      .map((row) => {
+        const rec = byKey.get(row.key) || {};
+        const p30 = rec[30]?.pct ?? null;
+        const p360 = rec[360]?.pct ?? null;
+        const diffPp = p30 !== null && p360 !== null ? p30 - p360 : null;
+        return { key: row.key, name: row.name, diffPp, p30, p360 };
+      })
+      .filter((d) => d.diffPp !== null);
+
+    const topRiser = [...deltas].filter((d) => d.diffPp >= 0.8).sort((a, b) => b.diffPp - a.diffPp)[0] || null;
+    const topDropper = [...deltas].filter((d) => d.diffPp <= -0.8).sort((a, b) => a.diffPp - b.diffPp)[0] || null;
+
+    return { byKey, topRiser, topDropper };
+  }, [snapshot, selectedBrands, selectedPlatform, contentScope, manualOverrides, effectiveDonutMode, donutRows]);
 
   // Contrast Double Bars: Publications% vs Interactions% + pp spread
   const showProfilesInContrast =
@@ -487,38 +574,67 @@ export default function OverviewTab({
               />
             </div>
 
-            {isSingleBrand && (
-              <div className="flex items-center rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 text-xs font-semibold dark:border-slate-800 dark:bg-slate-800">
-                <button
-                  onClick={() => setDonutGroupBy('profile')}
-                  className={`rounded-md px-2.5 py-1 transition ${
-                    effectiveDonutMode === 'profile'
-                      ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
-                      : 'text-[#635C72] dark:text-slate-400'
-                  }`}
-                >
-                  Perfiles
-                </button>
-                <button
-                  onClick={() => distinctPlatformsForBrand > 1 && setDonutGroupBy('platform')}
-                  disabled={distinctPlatformsForBrand <= 1}
-                  title={
-                    distinctPlatformsForBrand <= 1
-                      ? 'Todos los perfiles pertenecen a una única red social'
-                      : 'Agrupar por red social'
-                  }
-                  className={`rounded-md px-2.5 py-1 transition ${
-                    effectiveDonutMode === 'platform'
-                      ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
-                      : distinctPlatformsForBrand <= 1
-                        ? 'cursor-not-allowed opacity-40'
+            <div className="flex flex-wrap items-center gap-1.5">
+              {snapshot && (
+                <div className="flex items-center rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 text-[11px] font-bold dark:border-slate-800 dark:bg-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setDonutTableMode('horizons')}
+                    className={`rounded-md px-2 py-1 transition ${
+                      donutTableMode === 'horizons'
+                        ? 'bg-[#682C7C] text-white shadow-xs'
                         : 'text-[#635C72] dark:text-slate-400'
-                  }`}
-                >
-                  Por red
-                </button>
-              </div>
-            )}
+                    }`}
+                  >
+                    30/90/180/1a
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDonutTableMode('detail')}
+                    className={`rounded-md px-2 py-1 transition ${
+                      donutTableMode === 'detail'
+                        ? 'bg-[#008991] text-white shadow-xs'
+                        : 'text-[#635C72] dark:text-slate-400'
+                    }`}
+                  >
+                    Detalle
+                  </button>
+                </div>
+              )}
+
+              {isSingleBrand && (
+                <div className="flex items-center rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] p-0.5 text-xs font-semibold dark:border-slate-800 dark:bg-slate-800">
+                  <button
+                    onClick={() => setDonutGroupBy('profile')}
+                    className={`rounded-md px-2.5 py-1 transition ${
+                      effectiveDonutMode === 'profile'
+                        ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
+                        : 'text-[#635C72] dark:text-slate-400'
+                    }`}
+                  >
+                    Perfiles
+                  </button>
+                  <button
+                    onClick={() => distinctPlatformsForBrand > 1 && setDonutGroupBy('platform')}
+                    disabled={distinctPlatformsForBrand <= 1}
+                    title={
+                      distinctPlatformsForBrand <= 1
+                        ? 'Todos los perfiles pertenecen a una única red social'
+                        : 'Agrupar por red social'
+                    }
+                    className={`rounded-md px-2.5 py-1 transition ${
+                      effectiveDonutMode === 'platform'
+                        ? 'bg-white text-[#682C7C] shadow-xs dark:bg-slate-700 dark:text-white'
+                        : distinctPlatformsForBrand <= 1
+                          ? 'cursor-not-allowed opacity-40'
+                          : 'text-[#635C72] dark:text-slate-400'
+                    }`}
+                  >
+                    Por red
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
@@ -581,63 +697,226 @@ export default function OverviewTab({
               </p>
             </div>
 
-            {/* Ordered Detail Table */}
+            {/* Ordered Table: Multi-Horizon 30/90/180/1a Matrix OR Active Detail */}
             <div className="sm:col-span-8">
-              <div className="grid grid-cols-12 border-b border-[#E5E0EB] pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#635C72] dark:border-slate-800 dark:text-slate-400">
-                <span className="col-span-6">
-                  {effectiveDonutMode === 'brands' ? 'Marca' : effectiveDonutMode === 'platform' ? 'Red' : 'Perfil'}
-                </span>
-                <span className="col-span-2 text-right">Pub.</span>
-                <span className="col-span-2 text-right">Inter.</span>
-                <span className="col-span-2 text-right">
-                  {isMultiSubset ? 'Sel.' : 'Cuota'}
-                </span>
-              </div>
-              <div className="mt-1 max-h-[250px] space-y-1 overflow-y-auto pr-1">
-                {donutRows.map((row) => (
-                  <button
-                    key={row.key}
-                    type="button"
-                    onClick={() => {
-                      if (row.kind === 'brand') onSelectBrand([row.fullName]);
-                      else if (row.kind === 'profile' && onInspectProfile) {
-                        onInspectProfile(row.rawChannel);
-                      }
-                    }}
-                    className="grid w-full grid-cols-12 items-center gap-1 rounded-lg px-1 py-1 text-left text-xs transition hover:bg-[#F7F6FA] focus:outline-none focus:ring-2 focus:ring-[#682C7C]/40 dark:hover:bg-slate-800/70"
-                    title={
-                      isMultiSubset
-                        ? `${row.name}: ${formatSharePct(row.selectionPct)} de selección · ${formatSharePct(row.ecosystemPct)} del ecosistema`
-                        : row.name
-                    }
+              {donutTableMode === 'horizons' && multiHorizonShares ? (
+                <>
+                  <div
+                    className="grid items-center gap-1 border-b border-[#E5E0EB] px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#635C72] dark:border-slate-800 dark:text-slate-400"
+                    style={{ gridTemplateColumns: 'minmax(0, 3.6fr) repeat(4, minmax(0, 1.35fr)) minmax(0, 1.6fr)' }}
                   >
-                    <span className="col-span-6 flex min-w-0 items-center gap-1.5">
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: row.engagement > 0 ? row.color : '#cbd5e1' }}
-                      />
-                      {row.platform && <SocialIcon platform={row.platform} className="h-3.5 w-3.5 shrink-0" />}
-                      {row.kind === 'brand' && (
-                        <BrandBadge brand={row.fullName} avatarUrl={row.avatarUrl} size="xs" />
-                      )}
-                      <span className="break-words font-semibold leading-tight text-[#292035] dark:text-slate-200">
-                        {row.name}
-                      </span>
+                    <span>
+                      {effectiveDonutMode === 'brands' ? 'Marca' : effectiveDonutMode === 'platform' ? 'Red' : 'Perfil'}
                     </span>
-                    <span className="col-span-2 text-right tabular-nums text-[#635C72] dark:text-slate-400">
-                      {formatExact(row.posts)}
+                    {HORIZON_COLS.map((h) => {
+                      const isCurrent = Number(periodDays) === h.days;
+                      return (
+                        <button
+                          key={h.days}
+                          type="button"
+                          onClick={() => setPeriodDays && setPeriodDays(h.days)}
+                          title={`Cambiar tablero a ${h.label}`}
+                          className={`rounded px-1 py-0.5 text-right transition ${
+                            isCurrent
+                              ? 'bg-[#682C7C]/12 font-extrabold text-[#682C7C] dark:bg-purple-500/20 dark:text-teal-300'
+                              : 'hover:text-[#682C7C] dark:hover:text-white'
+                          }`}
+                        >
+                          {h.label}
+                        </button>
+                      );
+                    })}
+                    <span className="text-right" title="Diferencia de cuota: 30d frente a 1 año (en puntos porcentuales)">
+                      Tend.
                     </span>
-                    <span className="col-span-2 text-right tabular-nums text-[#292035] dark:text-slate-200">
-                      {formatExact(row.engagement)}
+                  </div>
+                  <div className="mt-1 max-h-[250px] space-y-1 overflow-y-auto pr-1">
+                    {donutRows.map((row) => {
+                      const rec = multiHorizonShares.byKey.get(row.key) || {};
+                      const p30 = rec[30]?.pct ?? null;
+                      const p360 = rec[360]?.pct ?? null;
+                      const diffPp = p30 !== null && p360 !== null ? p30 - p360 : null;
+                      const isRising = diffPp !== null && diffPp >= 0.8;
+                      const isFalling = diffPp !== null && diffPp <= -0.8;
+                      return (
+                        <button
+                          key={row.key}
+                          type="button"
+                          onClick={() => {
+                            if (row.kind === 'brand') onSelectBrand([row.fullName]);
+                            else if (row.kind === 'profile' && onInspectProfile) {
+                              onInspectProfile(row.rawChannel);
+                            }
+                          }}
+                          className="grid w-full items-center gap-1 rounded-lg px-1 py-1.5 text-left text-[11.5px] transition hover:bg-[#F7F6FA] focus:outline-none focus:ring-2 focus:ring-[#682C7C]/40 dark:hover:bg-slate-800/70"
+                          style={{ gridTemplateColumns: 'minmax(0, 3.6fr) repeat(4, minmax(0, 1.35fr)) minmax(0, 1.6fr)' }}
+                        >
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: row.engagement > 0 ? row.color : '#cbd5e1' }}
+                            />
+                            {row.platform && <SocialIcon platform={row.platform} brandColor className="h-3.5 w-3.5 shrink-0" />}
+                            {row.kind === 'brand' && (
+                              <BrandBadge brand={row.fullName} avatarUrl={row.avatarUrl} size="xs" />
+                            )}
+                            <span className="truncate font-semibold text-[#292035] dark:text-slate-200">
+                              {row.name}
+                            </span>
+                          </span>
+
+                          {HORIZON_COLS.map((h) => {
+                            const cell = rec[h.days];
+                            const isCurrent = Number(periodDays) === h.days;
+                            const pctVal = cell?.pct;
+                            return (
+                              <span
+                                key={h.days}
+                                title={
+                                  cell
+                                    ? `${row.name} (${h.label}): ${formatSharePct(cell.pct)} · ${formatExact(cell.eng)} inter. · ${formatExact(cell.posts)} pub.`
+                                    : `${row.name} (${h.label}): sin dato`
+                                }
+                                className={`rounded px-1 py-0.5 text-right tabular-nums ${
+                                  isCurrent
+                                    ? 'bg-[#682C7C]/10 font-extrabold text-[#682C7C] dark:bg-purple-500/20 dark:text-teal-300'
+                                    : 'font-semibold text-[#4A4358] dark:text-slate-300'
+                                }`}
+                              >
+                                {pctVal !== null && pctVal !== undefined
+                                  ? `${pctVal >= 10 ? pctVal.toFixed(1).replace('.', ',') : pctVal.toFixed(1).replace('.', ',')}%`
+                                  : '—'}
+                              </span>
+                            );
+                          })}
+
+                          <span className="flex justify-end">
+                            {isRising ? (
+                              <span
+                                title={`30d (${formatSharePct(p30)}) vs. 1 año (${formatSharePct(p360)})`}
+                                className="inline-flex items-center gap-0.5 rounded-full bg-teal-500/12 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-[#00737A] dark:text-teal-300"
+                              >
+                                <TrendingUp className="h-2.5 w-2.5" />
+                                +{diffPp.toFixed(1).replace('.', ',')}
+                              </span>
+                            ) : isFalling ? (
+                              <span
+                                title={`30d (${formatSharePct(p30)}) vs. 1 año (${formatSharePct(p360)})`}
+                                className="inline-flex items-center gap-0.5 rounded-full bg-rose-500/12 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-rose-600 dark:text-rose-400"
+                              >
+                                <TrendingDown className="h-2.5 w-2.5" />
+                                −{Math.abs(diffPp).toFixed(1).replace('.', ',')}
+                              </span>
+                            ) : (
+                              <span
+                                title={
+                                  diffPp !== null
+                                    ? `Estable: 30d (${formatSharePct(p30)}) vs. 1 año (${formatSharePct(p360)})`
+                                    : 'Estable'
+                                }
+                                className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                              >
+                                <Minus className="h-2.5 w-2.5" />
+                                Igual
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="grid grid-cols-12 border-b border-[#E5E0EB] pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#635C72] dark:border-slate-800 dark:text-slate-400">
+                    <span className="col-span-6">
+                      {effectiveDonutMode === 'brands' ? 'Marca' : effectiveDonutMode === 'platform' ? 'Red' : 'Perfil'}
                     </span>
-                    <span className="col-span-2 text-right font-bold tabular-nums text-[#682C7C] dark:text-teal-300">
-                      {formatSharePct(row.selectionPct)}
+                    <span className="col-span-2 text-right">Pub.</span>
+                    <span className="col-span-2 text-right">Inter.</span>
+                    <span className="col-span-2 text-right">
+                      {isMultiSubset ? 'Sel.' : 'Cuota'}
                     </span>
-                  </button>
-                ))}
-              </div>
+                  </div>
+                  <div className="mt-1 max-h-[250px] space-y-1 overflow-y-auto pr-1">
+                    {donutRows.map((row) => (
+                      <button
+                        key={row.key}
+                        type="button"
+                        onClick={() => {
+                          if (row.kind === 'brand') onSelectBrand([row.fullName]);
+                          else if (row.kind === 'profile' && onInspectProfile) {
+                            onInspectProfile(row.rawChannel);
+                          }
+                        }}
+                        className="grid w-full grid-cols-12 items-center gap-1 rounded-lg px-1 py-1 text-left text-xs transition hover:bg-[#F7F6FA] focus:outline-none focus:ring-2 focus:ring-[#682C7C]/40 dark:hover:bg-slate-800/70"
+                        title={
+                          isMultiSubset
+                            ? `${row.name}: ${formatSharePct(row.selectionPct)} de selección · ${formatSharePct(row.ecosystemPct)} del ecosistema`
+                            : row.name
+                        }
+                      >
+                        <span className="col-span-6 flex min-w-0 items-center gap-1.5">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: row.engagement > 0 ? row.color : '#cbd5e1' }}
+                          />
+                          {row.platform && <SocialIcon platform={row.platform} brandColor className="h-3.5 w-3.5 shrink-0" />}
+                          {row.kind === 'brand' && (
+                            <BrandBadge brand={row.fullName} avatarUrl={row.avatarUrl} size="xs" />
+                          )}
+                          <span className="break-words font-semibold leading-tight text-[#292035] dark:text-slate-200">
+                            {row.name}
+                          </span>
+                        </span>
+                        <span className="col-span-2 text-right tabular-nums text-[#635C72] dark:text-slate-400">
+                          {formatExact(row.posts)}
+                        </span>
+                        <span className="col-span-2 text-right tabular-nums text-[#292035] dark:text-slate-200">
+                          {formatExact(row.engagement)}
+                        </span>
+                        <span className="col-span-2 text-right font-bold tabular-nums text-[#682C7C] dark:text-teal-300">
+                          {formatSharePct(row.selectionPct)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
+
+          {/* Trajectory Insight Strip (30d vs 1-year share evolution) */}
+          {donutTableMode === 'horizons' && multiHorizonShares && (multiHorizonShares.topRiser || multiHorizonShares.topDropper) && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E0EB]/80 bg-[#FAF9FC] px-3 py-2 text-[11px] text-[#4A4358] dark:border-slate-800 dark:bg-slate-800/45 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#008991]" />
+                <span>
+                  <strong className="text-[#682C7C] dark:text-purple-200">Tendencia 30d vs. 1 año:</strong>{' '}
+                  {multiHorizonShares.topRiser && (
+                    <>
+                      <strong className="text-[#00737A] dark:text-teal-300">
+                        {multiHorizonShares.topRiser.name} (+{multiHorizonShares.topRiser.diffPp.toFixed(1).replace('.', ',')} pp)
+                      </strong>{' '}
+                      gana peso
+                    </>
+                  )}
+                  {multiHorizonShares.topRiser && multiHorizonShares.topDropper ? ' · ' : ''}
+                  {multiHorizonShares.topDropper && (
+                    <>
+                      <strong className="text-rose-600 dark:text-rose-400">
+                        {multiHorizonShares.topDropper.name} (−{Math.abs(multiHorizonShares.topDropper.diffPp).toFixed(1).replace('.', ',')} pp)
+                      </strong>{' '}
+                      cede cuota
+                    </>
+                  )}
+                </span>
+              </span>
+              <span className="text-[10px] text-slate-400">
+                clic en 30d / 90d / 180d / 1 año para cambiar corte
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Pulso Diario */}

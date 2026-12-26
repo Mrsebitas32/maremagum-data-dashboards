@@ -629,9 +629,14 @@ export default function App() {
 
         {activeTab === 'overview' && (
           <OverviewTab
+            snapshot={snapshot}
             analytics={analytics}
             dark={dark}
+            periodDays={periodDays}
+            setPeriodDays={setPeriodDays}
             selectedBrands={selectedBrands}
+            selectedPlatform={selectedPlatform}
+            manualOverrides={manualOverrides}
             previousBrandsSnapshot={previousBrandsSnapshot}
             onSelectBrand={handleSelectBrandsWithHistory}
             onRestoreBrands={handleRestorePreviousBrands}
