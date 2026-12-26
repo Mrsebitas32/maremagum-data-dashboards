@@ -55,6 +55,7 @@ export default function FilterBar({
   brands = [],
   brandAvatars = {},
   themeAccent = '#662B81',
+  lockedSegment = null,
   onResetAll,
 }) {
   const [showCustomDates, setShowCustomDates] = useState(false);
@@ -127,10 +128,12 @@ export default function FilterBar({
     setSelectedBrands(alternateNames);
   };
 
+  const hasSieroBrand = useMemo(() => brands.some((b) => b.name === SIERO_BRAND_KEY), [brands]);
+
   const sieroExcluded = useMemo(() => {
-    if (!activeSet) return false;
+    if (!hasSieroBrand || !activeSet) return false;
     return !activeSet.has(SIERO_BRAND_KEY);
-  }, [activeSet]);
+  }, [activeSet, hasSieroBrand]);
 
   const toggleExcludeSiero = () => {
     const allNames = brands.map((b) => b.name);
@@ -380,82 +383,88 @@ export default function FilterBar({
           <div className="flex flex-col gap-1.5 border-t border-slate-200/60 pt-2 dark:border-slate-800/70">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  aria-pressed={isOnlyOfficials}
-                  onClick={toggleOfficialsSegment}
-                  title="Filtrar solo las 6 marcas oficiales e institucionales (20 canales activos en el monitoreo)"
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
-                    isOnlyOfficials
-                      ? 'bg-[#008991] text-white ring-2 ring-[#008991]/45 hover:bg-[#00737A]'
-                      : 'bg-[#008991]/10 text-[#006F76] ring-1 ring-[#008991]/30 hover:bg-[#008991]/15 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/35'
-                  }`}
-                >
-                  <Building2 className="h-4 w-4 shrink-0" />
-                  <span>
-                    Oficiales / Institucionales ({officialBrands.length} · {officialChannelCount} canales)
-                  </span>
-                </button>
+                {(!lockedSegment || lockedSegment === 'oficiales') && (
+                  <button
+                    type="button"
+                    aria-pressed={lockedSegment === 'oficiales' ? !activeSet : isOnlyOfficials}
+                    onClick={lockedSegment === 'oficiales' ? () => setSelectedBrands(null) : toggleOfficialsSegment}
+                    title="Filtrar solo las 6 marcas oficiales e institucionales (20 canales activos en el monitoreo)"
+                    className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
+                      (lockedSegment === 'oficiales' ? !activeSet : isOnlyOfficials)
+                        ? 'bg-[#008991] text-white ring-2 ring-[#008991]/45 hover:bg-[#00737A]'
+                        : 'bg-[#008991]/10 text-[#006F76] ring-1 ring-[#008991]/30 hover:bg-[#008991]/15 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/35'
+                    }`}
+                  >
+                    <Building2 className="h-4 w-4 shrink-0" />
+                    <span>
+                      Oficiales / Institucionales ({officialBrands.length} · {officialChannelCount} canales)
+                    </span>
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  aria-pressed={isOnlyAlternates}
-                  onClick={toggleAlternatesSegment}
-                  title="Filtrar solo las 3 marcas de cuentas alternas, fandoms y medios (20 canales)"
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
-                    isOnlyAlternates
-                      ? 'bg-[#D97706] text-white ring-2 ring-amber-500/45 hover:bg-[#B45309]'
-                      : 'bg-amber-500/10 text-amber-800 ring-1 ring-amber-500/30 hover:bg-amber-500/15 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/35'
-                  }`}
-                >
-                  <Radio className="h-4 w-4 shrink-0" />
-                  <span>
-                    Cuentas Alternas ({alternateBrands.length} · {alternateChannelCount} canales)
-                  </span>
-                </button>
+                {(!lockedSegment || lockedSegment === 'alternas') && (
+                  <button
+                    type="button"
+                    aria-pressed={lockedSegment === 'alternas' ? !activeSet : isOnlyAlternates}
+                    onClick={lockedSegment === 'alternas' ? () => setSelectedBrands(null) : toggleAlternatesSegment}
+                    title="Filtrar solo las 3 marcas de cuentas alternas, fandoms y medios (20 canales)"
+                    className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
+                      (lockedSegment === 'alternas' ? !activeSet : isOnlyAlternates)
+                        ? 'bg-[#D97706] text-white ring-2 ring-amber-500/45 hover:bg-[#B45309]'
+                        : 'bg-amber-500/10 text-amber-800 ring-1 ring-amber-500/30 hover:bg-amber-500/15 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/35'
+                    }`}
+                  >
+                    <Radio className="h-4 w-4 shrink-0" />
+                    <span>
+                      Cuentas Alternas ({alternateBrands.length} · {alternateChannelCount} canales)
+                    </span>
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  aria-pressed={sieroExcluded}
-                  onClick={toggleExcludeSiero}
-                  title={
-                    sieroExcluded
-                      ? 'Volver a incluir los 4 canales oficiales de Sebastián Siero'
-                      : 'Excluir a Sebastián Siero (4 canales) para analizar el resto del ecosistema sin distorsiones'
-                  }
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
-                    sieroExcluded
-                      ? 'bg-amber-500 text-[#292035] ring-2 ring-amber-600/50 hover:bg-amber-400'
-                      : 'bg-[#662B81] text-white ring-1 ring-[#662B81] hover:bg-[#552266]'
-                  }`}
-                >
-                  {sieroExcluded ? (
-                    <UserPlus className="h-4 w-4 shrink-0" />
-                  ) : (
-                    <UserMinus className="h-4 w-4 shrink-0 text-[#F2BB39]" />
-                  )}
-                  <span>
-                    {sieroExcluded
-                      ? 'Incluir a Sebastián Siero (4 canales)'
-                      : 'Excluir a Sebastián Siero (4 canales)'}
-                  </span>
-                </button>
+                {hasSieroBrand && (
+                  <button
+                    type="button"
+                    aria-pressed={sieroExcluded}
+                    onClick={toggleExcludeSiero}
+                    title={
+                      sieroExcluded
+                        ? 'Volver a incluir los 4 canales oficiales de Sebastián Siero'
+                        : 'Excluir a Sebastián Siero (4 canales) para analizar el resto del ecosistema sin distorsiones'
+                    }
+                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition shadow-xs sm:text-[13px] ${
+                      sieroExcluded
+                        ? 'bg-amber-500 text-[#292035] ring-2 ring-amber-600/50 hover:bg-amber-400'
+                        : 'bg-[#662B81] text-white ring-1 ring-[#662B81] hover:bg-[#552266]'
+                    }`}
+                  >
+                    {sieroExcluded ? (
+                      <UserPlus className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <UserMinus className="h-4 w-4 shrink-0 text-[#F2BB39]" />
+                    )}
+                    <span>
+                      {sieroExcluded
+                        ? 'Incluir a Sebastián Siero (4 canales)'
+                        : 'Excluir a Sebastián Siero (4 canales)'}
+                    </span>
+                  </button>
+                )}
               </div>
 
               <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                {isOnlyOfficials
-                  ? `Mostrando ${officialBrands.length} marcas oficiales (${officialChannelCount} canales)`
-                  : isOnlyAlternates
-                    ? `Mostrando ${alternateBrands.length} marcas alternas (${alternateChannelCount} canales)`
-                    : sieroExcluded
-                      ? `Mostrando ${activeSet?.size || 8} marcas sin Sebastián Siero · comparando vs. periodo previo`
+                {sieroExcluded
+                  ? `Mostrando ${activeSet?.size || Math.max(brands.length - 1, 1)} marcas sin Sebastián Siero · comparando vs. periodo previo`
+                  : isOnlyOfficials || (lockedSegment === 'oficiales' && !activeSet)
+                    ? `Mostrando ${officialBrands.length} marcas oficiales (${officialChannelCount} canales)`
+                    : isOnlyAlternates || (lockedSegment === 'alternas' && !activeSet)
+                      ? `Mostrando ${alternateBrands.length} marcas alternas (${alternateChannelCount} canales)`
                       : hasComparableHistory
                         ? `Comparado vs. ${formatDateShort(prevStartDate)} – ${formatDateShort(prevEndDate)}`
                         : 'Sin histórico comparable'}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+            <div className={`grid grid-cols-2 gap-1.5 sm:grid-cols-3 ${lockedSegment === 'alternas' ? 'lg:grid-cols-4' : 'lg:grid-cols-5'}`}>
               <button
                 type="button"
                 onClick={() => setSelectedBrands(null)}
@@ -477,7 +486,11 @@ export default function FilterBar({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display text-[13px] font-bold leading-tight sm:text-sm">
-                    Todas las marcas
+                    {lockedSegment === 'oficiales'
+                      ? 'Todas las oficiales'
+                      : lockedSegment === 'alternas'
+                        ? 'Todas las alternas'
+                        : 'Todas las marcas'}
                   </span>
                   <span
                     className={`block text-[11px] font-medium tabular-nums ${

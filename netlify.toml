@@ -17,3 +17,23 @@
   to = "/"
   status = 302
   force = true
+
+[[redirects]]
+  from = "/oficiales"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/oficiales/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/alternas"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/alternas/*"
+  to = "/index.html"
+  status = 200

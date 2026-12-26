@@ -12,6 +12,11 @@ import {
 import brumAiHandler from '../netlify/functions/brum-ai.mjs';
 import { escapeCsvCell, OFFICIAL_BRAND_KEYS, ALTERNATE_BRAND_KEYS, SIERO_BRAND_KEY } from '../src/utils/formatters.js';
 import { BRAND_QUICK_GROUPS, formatExact, formatSharePct, formatSignedPp } from '../src/utils/formatters.js';
+import {
+  detectLockedSegment,
+  sanitizeSelectedBrandsForSegment,
+  scopeSnapshotBySegment,
+} from '../src/utils/segmentScope.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -425,5 +430,52 @@ await (async () => {
     if (prevGemini !== undefined) process.env.GEMINI_API_KEY = prevGemini;
   }
 })();
+
+check('Dedicated isolated links (/oficiales and /alternas) scope brands, channels and posts cleanly without altering root /', () => {
+  assert.equal(detectLockedSegment('/'), null);
+  assert.equal(detectLockedSegment('/oficiales'), 'oficiales');
+  assert.equal(detectLockedSegment('/oficiales/'), 'oficiales');
+  assert.equal(detectLockedSegment('/alternas'), 'alternas');
+  assert.equal(detectLockedSegment('/alternas/'), 'alternas');
+  assert.equal(detectLockedSegment('/', '?vista=oficiales'), 'oficiales');
+  assert.equal(detectLockedSegment('/', '?vista=alternas'), 'alternas');
+
+  const rootSnap = scopeSnapshotBySegment(snapshot, null);
+  assert.equal(rootSnap.brands.length, 9);
+  assert.equal(rootSnap.profiles.length, 40);
+
+  const offSnap = scopeSnapshotBySegment(snapshot, 'oficiales');
+  assert.equal(offSnap.brands.length, 6);
+  assert.equal(offSnap.profiles.length, 20);
+  assert.equal(offSnap.brands.every((b) => OFFICIAL_BRAND_KEYS.includes(b.name)), true);
+  assert.equal(offSnap.top_posts.every((p) => OFFICIAL_BRAND_KEYS.includes(p.brand)), true);
+  const offAnalytics = computeAnalytics(offSnap, { periodDays: 30 });
+  assert.equal(offAnalytics.brandStats.length, 6);
+  assert.equal(offAnalytics.channelRows.length, 20);
+  const offShareSum = offAnalytics.brandStats.reduce((s, b) => s + (b.ecosystemSharePct || 0), 0);
+  assert.ok(Math.abs(offShareSum - 100) < 1e-9);
+  const offDs = computeDataScienceInsights(offAnalytics);
+  assert.ok(offDs);
+  const offAi = buildBrumAiContext({ snapshot: offSnap, analytics: offAnalytics });
+  assert.equal(offAi.brands.every((b) => OFFICIAL_BRAND_KEYS.includes(b.name)), true);
+
+  const altSnap = scopeSnapshotBySegment(snapshot, 'alternas');
+  assert.equal(altSnap.brands.length, 3);
+  assert.equal(altSnap.profiles.length, 20);
+  assert.equal(altSnap.brands.every((b) => ALTERNATE_BRAND_KEYS.includes(b.name)), true);
+  assert.equal(altSnap.top_posts.every((p) => ALTERNATE_BRAND_KEYS.includes(p.brand)), true);
+  const altAnalytics = computeAnalytics(altSnap, { periodDays: 30 });
+  assert.equal(altAnalytics.brandStats.length, 3);
+  assert.equal(altAnalytics.channelRows.length, 20);
+  const altShareSum = altAnalytics.brandStats.reduce((s, b) => s + (b.ecosystemSharePct || 0), 0);
+  assert.ok(Math.abs(altShareSum - 100) < 1e-9);
+  const altDs = computeDataScienceInsights(altAnalytics);
+  assert.ok(altDs);
+  const altAi = buildBrumAiContext({ snapshot: altSnap, analytics: altAnalytics });
+  assert.equal(altAi.brands.every((b) => ALTERNATE_BRAND_KEYS.includes(b.name)), true);
+
+  assert.equal(sanitizeSelectedBrandsForSegment(['Fandoms'], 'oficiales'), null);
+  assert.deepEqual(sanitizeSelectedBrandsForSegment(['Fandoms', 'ANAM Guatemala'], 'alternas'), ['Fandoms']);
+});
 
 console.log(`\nAll ${passed} acceptance assertions passed.`);

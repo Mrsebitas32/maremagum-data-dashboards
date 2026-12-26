@@ -1,7 +1,7 @@
 import { answerWithDeterministicEngine } from './brumAiEngine.js';
 import { formatExact, formatSharePct } from './formatters.js';
 
-const ENDPOINT = '/.netlify/functions/brum-ai';
+const ENDPOINT = import.meta.env?.VITE_BRUM_AI_ENDPOINT || '/.netlify/functions/brum-ai';
 
 function isOfflineRuntime() {
   if (typeof window === 'undefined') return true;

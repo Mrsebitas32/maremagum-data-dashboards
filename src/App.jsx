@@ -16,6 +16,12 @@ import DailyDeltaBrief from './components/DailyDeltaBrief';
 import PasswordGate, { clearAccessSession, hasValidAccessSession } from './components/PasswordGate';
 import { computeAnalytics } from './utils/analytics';
 import {
+  SEGMENT_CONFIG,
+  detectLockedSegment,
+  sanitizeSelectedBrandsForSegment,
+  scopeSnapshotBySegment,
+} from './utils/segmentScope';
+import {
   BRAND_META,
   PLATFORM_META,
   SIERO_BRAND_KEY,
@@ -37,7 +43,7 @@ const TAB_LABELS = {
 
 const VALID_TABS = ['overview', 'insights', 'trends', 'lab', 'formats', 'channels', 'posts'];
 
-function parseUrlParams() {
+function parseUrlParams(lockedSegment = null) {
   if (typeof window === 'undefined') return {};
   const sp = new URLSearchParams(window.location.search);
   const tab = sp.get('tab');
@@ -47,22 +53,33 @@ function parseUrlParams() {
   const scope = sp.get('scope');
   const start = sp.get('start') || '';
   const end = sp.get('end') || '';
+  const rawBrands = brandsRaw ? brandsRaw.split(',').filter(Boolean) : null;
   return {
     tab: VALID_TABS.includes(tab) ? tab : 'overview',
     periodDays: periodRaw === 'custom' ? 'custom' : Number(periodRaw) || 30,
     customStart: start,
     customEnd: end,
-    selectedBrands: brandsRaw ? brandsRaw.split(',').filter(Boolean) : null,
+    selectedBrands: sanitizeSelectedBrandsForSegment(rawBrands, lockedSegment),
     selectedPlatform: ['facebook', 'instagram', 'tiktok', 'twitter'].includes(platform) ? platform : 'ALL',
     contentScope: scope === 'pertinent' ? 'pertinent' : 'activity',
+    vistaParam: sp.get('vista') || '',
   };
 }
 
 export default function App() {
-  const initial = useMemo(() => parseUrlParams(), []);
+  const lockedSegment = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    return detectLockedSegment(window.location.pathname, window.location.search);
+  }, []);
+  const segmentConfig = lockedSegment ? SEGMENT_CONFIG[lockedSegment] : null;
+  const initial = useMemo(() => parseUrlParams(lockedSegment), [lockedSegment]);
 
   const [isUnlocked, setIsUnlocked] = useState(() => hasValidAccessSession());
-  const [snapshot, setSnapshot] = useState(null);
+  const [rawSnapshot, setRawSnapshot] = useState(null);
+  const snapshot = useMemo(
+    () => scopeSnapshotBySegment(rawSnapshot, lockedSegment),
+    [rawSnapshot, lockedSegment]
+  );
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState(initial.tab);
   const [periodDays, setPeriodDays] = useState(initial.periodDays);
@@ -188,6 +205,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (segmentConfig?.pageTitle) {
+      document.title = segmentConfig.pageTitle;
+    }
+  }, [segmentConfig]);
+
+  useEffect(() => {
     const root = document.documentElement;
     if (dark) {
       root.classList.add('dark');
@@ -214,6 +237,9 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined' || !isUnlocked) return;
     const sp = new URLSearchParams();
+    if (initial.vistaParam && !detectLockedSegment(window.location.pathname, '')) {
+      sp.set('vista', initial.vistaParam);
+    }
     if (activeTab !== 'overview') sp.set('tab', activeTab);
     if (periodDays !== 30) sp.set('period', String(periodDays));
     if (periodDays === 'custom' && customStart && customEnd) {
@@ -229,12 +255,12 @@ export default function App() {
     const qs = sp.toString();
     const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', newUrl);
-  }, [isUnlocked, activeTab, periodDays, customStart, customEnd, selectedBrands, selectedPlatform, contentScope]);
+  }, [isUnlocked, initial.vistaParam, activeTab, periodDays, customStart, customEnd, selectedBrands, selectedPlatform, contentScope]);
 
   useEffect(() => {
     if (!isUnlocked) return;
     if (typeof window !== 'undefined' && window.__ECOSISTEMA_DATA__) {
-      setSnapshot(window.__ECOSISTEMA_DATA__);
+      setRawSnapshot(window.__ECOSISTEMA_DATA__);
       return;
     }
     fetch('/data/ecosistema.json')
@@ -242,7 +268,7 @@ export default function App() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then(setSnapshot)
+      .then(setRawSnapshot)
       .catch((err) => setError(err.message));
   }, [isUnlocked]);
 
@@ -312,7 +338,7 @@ export default function App() {
   }, [analytics, snapshot]);
 
   const handleSelectBrandsWithHistory = (nextBrands) => {
-    const normalized = Array.isArray(nextBrands) && nextBrands.length > 0 ? nextBrands : null;
+    const normalized = sanitizeSelectedBrandsForSegment(nextBrands, lockedSegment);
     if (normalized && normalized.length === 1) {
       setPreviousBrandsSnapshot(selectedBrands);
     }
@@ -364,7 +390,7 @@ export default function App() {
 
   const handleLock = () => {
     clearAccessSession();
-    setSnapshot(null);
+    setRawSnapshot(null);
     setError(null);
     setIsUnlocked(false);
   };
@@ -400,8 +426,10 @@ export default function App() {
   const activeTheme = THEME_PRESETS.find((t) => t.id === themePreset) || THEME_PRESETS[0];
 
   const brandSummaryLabel = !selectedBrands || selectedBrands.length === 0
-    ? 'Todas las marcas'
-    : selectedBrands.length === 8 && !selectedBrands.includes('Oficiales Sebastian Siero')
+    ? segmentConfig?.allLabel || 'Todas las marcas'
+    : selectedBrands.length === (snapshot?.brands?.length || 9) - 1 &&
+        snapshot?.brands?.some((b) => b.name === SIERO_BRAND_KEY) &&
+        !selectedBrands.includes(SIERO_BRAND_KEY)
       ? 'Sin Sebastián Siero'
       : selectedBrands.length === 1
         ? BRAND_META[selectedBrands[0]]?.short || selectedBrands[0]
@@ -508,6 +536,7 @@ export default function App() {
             brands={snapshot.brands}
             brandAvatars={brandAvatars}
             themeAccent={activeTheme.accent}
+            lockedSegment={lockedSegment}
             onResetAll={handleResetAll}
           />
         </div>
@@ -547,10 +576,10 @@ export default function App() {
             <div className="mb-6 grid grid-cols-1 items-center gap-5 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/90 lg:grid-cols-12">
             <div className="space-y-2.5 lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#008991]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#008991] dark:bg-teal-500/15 dark:text-teal-300">
-                <span>Territorio · Santa Catarina Pinula, Guatemala</span>
+                <span>{segmentConfig?.badgeText || 'Territorio · Santa Catarina Pinula, Guatemala'}</span>
               </div>
               <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#662B81] dark:text-white sm:text-3xl lg:text-[34px] lg:leading-tight">
-                ECOSISTEMA DIGITAL SEBASTIÁN SIERO
+                {segmentConfig?.heroTitle || 'ECOSISTEMA DIGITAL SEBASTIÁN SIERO'}
               </h1>
               <p className="max-w-2xl text-xs leading-relaxed text-[#635C72] dark:text-slate-300 sm:text-sm">
                 Panorama ejecutivo de actividad y respuesta pública en redes sociales ·{' '}
@@ -588,10 +617,10 @@ export default function App() {
         ) : (
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E0EB] pb-3 dark:border-slate-800">
             <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#662B81] dark:text-white sm:text-3xl">
-              ECOSISTEMA DIGITAL SEBASTIÁN SIERO
+              {segmentConfig?.heroTitle || 'ECOSISTEMA DIGITAL SEBASTIÁN SIERO'}
             </h1>
             <span className="text-xs font-semibold text-[#635C72] dark:text-slate-400">
-              Santa Catarina Pinula · {snapshot.brands.length} marcas · {snapshot.profiles.length} perfiles
+              {segmentConfig ? `${segmentConfig.label} · ` : ''}Santa Catarina Pinula · {snapshot.brands.length} marcas · {snapshot.profiles.length} perfiles
             </span>
           </div>
         )}
