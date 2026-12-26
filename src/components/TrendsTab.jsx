@@ -190,19 +190,26 @@ export default function TrendsTab({
     const barCount = chartData.length;
     const minVisiblePct = barCount > 35 ? 3 : barCount > 20 ? 1.5 : 0.5;
     return chartData.map((row) => {
-      const pct = periodSum > 0 ? ((row.visibleTotal || 0) / periodSum) * 100 : 0;
+      const visTotal = row.visibleTotal || 0;
+      const pct = periodSum > 0 ? (visTotal / periodSum) * 100 : 0;
       const pctLabel =
         pct >= minVisiblePct
           ? `${pct >= 10 ? Math.round(pct) : pct.toFixed(1).replace('.', ',')}%`
           : '';
+      const segPcts = {};
+      for (const sm of visibleSeries) {
+        const rawVal = row[`raw_${sm.key}`] || 0;
+        segPcts[`pct_${sm.key}`] = visTotal > 0 ? Math.round((rawVal / visTotal) * 100) : 0;
+      }
       return {
         ...row,
+        ...segPcts,
         periodTotal: periodSum,
         shareOfPeriodPct: pct,
         shareOfPeriodLabel: pctLabel,
       };
     });
-  }, [chartData]);
+  }, [chartData, visibleSeries]);
 
   const toggleSeries = (key) => {
     setHiddenSeries((prev) => {
@@ -926,10 +933,34 @@ export default function TrendsTab({
                     name={s.label}
                     stackId="stack"
                     fill={s.color}
-                    maxBarSize={granularity === 'weekly' ? 38 : 18}
+                    maxBarSize={granularity === 'weekly' ? 40 : 24}
                     isAnimationActive={false}
                     className={granularity === 'daily' ? 'cursor-pointer' : ''}
                   >
+                    <LabelList
+                      dataKey={`pct_${s.key}`}
+                      content={({ x, y, width, height, value }) => {
+                        const pct = Number(value || 0);
+                        if (!height || !width || height < 14 || width < 16 || pct < 4) return null;
+                        const fontSize = width >= 28 ? 9.5 : 8;
+                        return (
+                          <text
+                            x={x + width / 2}
+                            y={y + height / 2 + 3}
+                            textAnchor="middle"
+                            fill="#FFFFFF"
+                            fontSize={fontSize}
+                            fontWeight={800}
+                            style={{
+                              pointerEvents: 'none',
+                              textShadow: '0 1px 2px rgba(0,0,0,0.42)',
+                            }}
+                          >
+                            {pct}%
+                          </text>
+                        );
+                      }}
+                    />
                     {sIdx === visibleSeries.length - 1 && valueMode === 'volume' && (
                       <LabelList
                         dataKey="shareOfPeriodLabel"
