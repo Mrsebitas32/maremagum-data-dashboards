@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -59,7 +60,9 @@ export default function TrendsTab({
   onInspectProfile,
 }) {
   const [metric, setMetric] = useState('engagement');
-  const [granularity, setGranularity] = useState('daily'); // 'daily' | 'weekly'
+  const [granularity, setGranularity] = useState(() =>
+    (analytics?.dayCount || 30) > 30 ? 'weekly' : 'daily'
+  ); // 'daily' | 'weekly'
   const [valueMode, setValueMode] = useState('volume'); // 'volume' | 'share'
   const [chartType, setChartType] = useState('columns'); // 'columns' | 'lines' | 'area'
   const [hiddenSeries, setHiddenSeries] = useState(new Set());
@@ -67,6 +70,12 @@ export default function TrendsTab({
   const [variationViewMode, setVariationViewMode] = useState('waterfall'); // 'waterfall' | 'divergent'
   const [selectedWaterfallBar, setSelectedWaterfallBar] = useState(null);
   const [showTable, setShowTable] = useState(false);
+
+  // Auto-select weekly granularity whenever the active date window exceeds 30 days
+  useEffect(() => {
+    const days = analytics?.dayCount || 30;
+    setGranularity(days > 30 ? 'weekly' : 'daily');
+  }, [analytics?.dayCount]);
 
   const isSingleBrand = Array.isArray(selectedBrands) && selectedBrands.length === 1;
   const activeMetric = METRICS.find((m) => m.id === metric) || METRICS[0];
@@ -165,15 +174,35 @@ export default function TrendsTab({
         out[b.name] = rawVal;
         out[`raw_${b.name}`] = rawVal;
       }
+      const visibleTotal = visibleSeries.reduce((s, sm) => s + (out[`raw_${sm.key}`] || 0), 0);
+      out.visibleTotal = visibleTotal;
       if (valueMode === 'share' && chartType === 'columns') {
-        const sumVisible = visibleSeries.reduce((s, sm) => s + (out[sm.key] || 0), 0);
         for (const sm of visibleSeries) {
-          out[sm.key] = sumVisible > 0 ? (out[sm.key] / sumVisible) * 100 : 0;
+          out[sm.key] = visibleTotal > 0 ? (out[sm.key] / visibleTotal) * 100 : 0;
         }
       }
       return out;
     });
   }, [rawSeries, isSingleBrand, analytics, metric, granularity, valueMode, chartType, visibleSeries]);
+
+  const enrichedChartData = useMemo(() => {
+    const periodSum = chartData.reduce((s, r) => s + (r.visibleTotal || 0), 0);
+    const barCount = chartData.length;
+    const minVisiblePct = barCount > 35 ? 3 : barCount > 20 ? 1.5 : 0.5;
+    return chartData.map((row) => {
+      const pct = periodSum > 0 ? ((row.visibleTotal || 0) / periodSum) * 100 : 0;
+      const pctLabel =
+        pct >= minVisiblePct
+          ? `${pct >= 10 ? Math.round(pct) : pct.toFixed(1).replace('.', ',')}%`
+          : '';
+      return {
+        ...row,
+        periodTotal: periodSum,
+        shareOfPeriodPct: pct,
+        shareOfPeriodLabel: pctLabel,
+      };
+    });
+  }, [chartData]);
 
   const toggleSeries = (key) => {
     setHiddenSeries((prev) => {
@@ -318,8 +347,13 @@ export default function TrendsTab({
       brands: [],
     });
 
+    const endTotalSafe = Math.max(wf.endTotal || 0, 1);
+    const brandCurrMap = new Map(brandRows.map((r) => [r.name, r.curr || 0]));
+
     const addStep = (id, label, sub, delta, brandsInStep, brandKey = null) => {
       const next = running + delta;
+      const stepCurrTotal = brandsInStep.reduce((s, bn) => s + (brandCurrMap.get(bn) || 0), 0);
+      const totalSharePct = (stepCurrTotal / endTotalSafe) * 100;
       bars.push({
         id,
         brandKey,
@@ -328,6 +362,8 @@ export default function TrendsTab({
         start: Math.min(running, next),
         end: Math.max(running, next),
         value: delta,
+        currTotal: stepCurrTotal,
+        totalSharePct,
         kind: delta >= 0 ? 'pos' : 'neg',
         brands: brandsInStep,
       });
@@ -369,6 +405,7 @@ export default function TrendsTab({
       .map((r) => ({
         ...r,
         absDelta: Math.abs(r.delta),
+        totalSharePct: wf.endTotal > 0 ? ((r.curr || 0) / wf.endTotal) * 100 : 0,
         shareOfGrowth:
           wf.netDelta !== 0 ? (r.delta / Math.abs(wf.netDelta)) * 100 : null,
       }));
@@ -628,8 +665,8 @@ export default function TrendsTab({
           <ResponsiveContainer width="100%" height="100%">
             {chartType === 'lines' ? (
               <LineChart
-                data={chartData}
-                margin={{ top: 12, right: 16, left: 10, bottom: 26 }}
+                data={enrichedChartData}
+                margin={{ top: 18, right: 16, left: 10, bottom: 26 }}
                 onClick={(s) => s?.activeLabel && granularity === 'daily' && onInspectDay(s.activeLabel)}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -712,8 +749,8 @@ export default function TrendsTab({
               </LineChart>
             ) : chartType === 'area' ? (
               <AreaChart
-                data={chartData}
-                margin={{ top: 12, right: 16, left: 10, bottom: 26 }}
+                data={enrichedChartData}
+                margin={{ top: 18, right: 16, left: 10, bottom: 26 }}
                 onClick={(s) => s?.activeLabel && granularity === 'daily' && onInspectDay(s.activeLabel)}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -795,8 +832,8 @@ export default function TrendsTab({
               </AreaChart>
             ) : (
               <BarChart
-                data={chartData}
-                margin={{ top: 12, right: 16, left: 10, bottom: 26 }}
+                data={enrichedChartData}
+                margin={{ top: 24, right: 16, left: 10, bottom: 26 }}
                 onClick={(s) => s?.activePayload?.[0]?.payload?.date && granularity === 'daily' && onInspectDay(s.activePayload[0].payload.date)}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -808,7 +845,7 @@ export default function TrendsTab({
                   tickLine={false}
                   minTickGap={22}
                   label={{
-                    value: 'Fecha',
+                    value: granularity === 'weekly' ? 'Semana' : 'Fecha',
                     position: 'insideBottom',
                     offset: -16,
                     fontSize: 11,
@@ -838,35 +875,51 @@ export default function TrendsTab({
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const row = payload[0].payload;
+                    const rowSum = row.visibleTotal || 0;
+                    const periodShare = row.shareOfPeriodPct || 0;
                     return (
                       <div className="rounded-xl border border-[#E5E0EB] bg-white p-3 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-900">
-                        <p className="font-bold text-[#292035] dark:text-white">
-                          {granularity === 'weekly'
-                            ? `Semana ${row.rangeLabel}${row.isIncomplete ? ` (${row.daysInBucket} días · semana incompleta)` : ' (7 días)'}`
-                            : formatDateFull(row.date)}
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="font-bold text-[#292035] dark:text-white">
+                            {granularity === 'weekly'
+                              ? `Semana ${row.rangeLabel}${row.isIncomplete ? ` (${row.daysInBucket}d · incompleta)` : ' (7d)'}`
+                              : formatDateFull(row.date)}
+                          </p>
+                          <span className="rounded-full bg-[#682C7C]/12 px-2 py-0.5 text-[10px] font-extrabold tabular-nums text-[#682C7C] dark:bg-purple-500/20 dark:text-purple-200">
+                            {periodShare.toFixed(1).replace('.', ',')}% del total
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[10.5px] font-semibold tabular-nums text-[#635C72] dark:text-slate-400">
+                          Total columna: {formatExact(rowSum)} {activeMetric.unit}
                         </p>
-                        <div className="mt-1.5 space-y-1">
+                        <div className="mt-1.5 space-y-1 border-t border-[#E5E0EB]/70 pt-1.5 dark:border-slate-800">
                           {payload
                             .filter((p) => (row[`raw_${p.dataKey}`] || 0) > 0)
                             .sort((a, b) => (row[`raw_${b.dataKey}`] || 0) - (row[`raw_${a.dataKey}`] || 0))
                             .slice(0, 6)
-                            .map((p) => (
-                              <div key={p.dataKey} className="flex justify-between gap-4">
-                                <span style={{ color: p.color }} className="font-semibold">
-                                  {p.name}
-                                </span>
-                                <span className="font-bold tabular-nums text-[#292035] dark:text-white">
-                                  {formatExact(row[`raw_${p.dataKey}`])} {activeMetric.unit}
-                                  {valueMode === 'share' ? ` (${p.value.toFixed(1)} %)` : ''}
-                                </span>
-                              </div>
-                            ))}
+                            .map((p) => {
+                              const rawVal = row[`raw_${p.dataKey}`] || 0;
+                              const inBarPct = rowSum > 0 ? (rawVal / rowSum) * 100 : 0;
+                              return (
+                                <div key={p.dataKey} className="flex items-center justify-between gap-4">
+                                  <span style={{ color: p.color }} className="font-semibold">
+                                    {p.name}
+                                  </span>
+                                  <span className="font-bold tabular-nums text-[#292035] dark:text-white">
+                                    {formatExact(rawVal)} {activeMetric.unit}{' '}
+                                    <span className="text-[10.5px] font-semibold text-[#635C72] dark:text-slate-400">
+                                      ({inBarPct.toFixed(1).replace('.', ',')}%)
+                                    </span>
+                                  </span>
+                                </div>
+                              );
+                            })}
                         </div>
                       </div>
                     );
                   }}
                 />
-                {visibleSeries.map((s) => (
+                {visibleSeries.map((s, sIdx) => (
                   <Bar
                     key={s.key}
                     dataKey={s.key}
@@ -876,7 +929,20 @@ export default function TrendsTab({
                     maxBarSize={granularity === 'weekly' ? 38 : 18}
                     isAnimationActive={false}
                     className={granularity === 'daily' ? 'cursor-pointer' : ''}
-                  />
+                  >
+                    {sIdx === visibleSeries.length - 1 && valueMode === 'volume' && (
+                      <LabelList
+                        dataKey="shareOfPeriodLabel"
+                        position="top"
+                        offset={6}
+                        style={{
+                          fontSize: granularity === 'weekly' ? 10 : 9,
+                          fontWeight: 700,
+                          fill: dark ? '#cbd5e1' : '#682C7C',
+                        }}
+                      />
+                    )}
+                  </Bar>
                 ))}
               </BarChart>
             )}
@@ -1101,8 +1167,8 @@ export default function TrendsTab({
             <div className="lg:col-span-8">
               {variationViewMode === 'waterfall' ? (
                 <svg
-                  viewBox={`0 0 ${Math.max(520, waterfallData.bars.length * 88 + 64)} 256`}
-                  className="h-[268px] w-full"
+                  viewBox={`0 0 ${Math.max(520, waterfallData.bars.length * 88 + 64)} 268`}
+                  className="h-[278px] w-full"
                 >
                   {[0, 0.33, 0.66, 1].map((t) => {
                     const y = 172 - t * 140;
@@ -1182,9 +1248,9 @@ export default function TrendsTab({
                           {valStr}
                         </text>
 
-                        {/* Column Brand Avatar + Label */}
-                        <foreignObject x={x - 8} y={178} width={stepW + 16} height={74}>
-                          <div className="flex flex-col items-center justify-start gap-1 text-center">
+                        {/* Column Brand Avatar + Label + % Share of Total */}
+                        <foreignObject x={x - 10} y={178} width={stepW + 20} height={82}>
+                          <div className="flex flex-col items-center justify-start gap-0.5 text-center">
                             {b.brandKey ? (
                               <div
                                 className={`rounded-full p-0.5 transition ${
@@ -1219,9 +1285,17 @@ export default function TrendsTab({
                             >
                               {b.label}
                             </span>
-                            <span className="block max-w-full truncate text-[8.5px] leading-tight text-slate-400">
-                              {b.sub}
-                            </span>
+                            {b.kind !== 'total' && typeof b.totalSharePct === 'number' ? (
+                              <span className="inline-flex rounded-full bg-[#682C7C]/10 px-1.5 py-0.25 text-[8.5px] font-extrabold tabular-nums text-[#682C7C] dark:bg-purple-500/20 dark:text-purple-200">
+                                {b.totalSharePct >= 10
+                                  ? `${b.totalSharePct.toFixed(0)}%`
+                                  : `${b.totalSharePct.toFixed(1).replace('.', ',')}%`} del total
+                              </span>
+                            ) : (
+                              <span className="block max-w-full truncate text-[8.5px] leading-tight text-slate-400">
+                                {b.sub}
+                              </span>
+                            )}
                           </div>
                         </foreignObject>
                       </g>
@@ -1268,9 +1342,16 @@ export default function TrendsTab({
                               size="sm"
                             />
                             <div className="min-w-0">
-                              <p className="truncate font-display text-xs font-bold text-[#292035] dark:text-white">
-                                {row.short}
-                              </p>
+                              <div className="flex items-center gap-1.5">
+                                <p className="truncate font-display text-xs font-bold text-[#292035] dark:text-white">
+                                  {row.short}
+                                </p>
+                                <span className="shrink-0 rounded-full bg-[#682C7C]/10 px-1.5 py-0.25 text-[9.5px] font-extrabold tabular-nums text-[#682C7C] dark:bg-purple-500/20 dark:text-purple-200">
+                                  {row.totalSharePct >= 10
+                                    ? `${row.totalSharePct.toFixed(0)}%`
+                                    : `${row.totalSharePct.toFixed(1).replace('.', ',')}%`}
+                                </span>
+                              </div>
                               <p className="truncate text-[10px] tabular-nums text-[#635C72] dark:text-slate-400">
                                 {formatCompact(row.prev)} → {formatCompact(row.curr)}
                               </p>
@@ -1395,6 +1476,10 @@ export default function TrendsTab({
                   .slice(0, 10)
                   .map(({ ch, stats }) => {
                     const platLabel = PLATFORM_META[ch.platform]?.label || ch.platform;
+                    const shareOfTotal =
+                      waterfallData.wf.endTotal > 0
+                        ? ((stats.curr || 0) / waterfallData.wf.endTotal) * 100
+                        : 0;
                     return (
                       <button
                         key={ch.key}
@@ -1413,6 +1498,11 @@ export default function TrendsTab({
                             <div className="flex items-center gap-1.5">
                               <span className="truncate font-semibold text-[#292035] dark:text-slate-100">
                                 {ch.name}
+                              </span>
+                              <span className="shrink-0 rounded-full bg-[#682C7C]/10 px-1.5 py-0.25 text-[9px] font-extrabold tabular-nums text-[#682C7C] dark:bg-purple-500/20 dark:text-purple-200">
+                                {shareOfTotal >= 10
+                                  ? `${shareOfTotal.toFixed(0)}%`
+                                  : `${shareOfTotal.toFixed(1).replace('.', ',')}%`}
                               </span>
                             </div>
                             <p className="truncate text-[10px] tabular-nums text-[#635C72] dark:text-slate-400">
