@@ -14,16 +14,23 @@ import {
 } from 'recharts';
 import {
   AlertCircle,
+  ArrowLeftRight,
+  BarChart3,
   CalendarDays,
   ChevronDown,
   ChevronUp,
   Download,
   Flame,
+  Layers,
   Lightbulb,
+  Sparkles,
   Table2,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import { computeEcosystemShift } from '../utils/dataScience';
 import {
+  BRAND_META,
   escapeCsvCell,
   formatCompact,
   formatDateFull,
@@ -35,6 +42,7 @@ import {
 import BrandBadge from './BrandBadge';
 import ChartContextBadges from './ChartContextBadges';
 import { ChartModeGlyph } from './ChartIcons';
+import { SocialIcon } from './SocialIcons';
 
 const METRICS = [
   { id: 'engagement', label: 'Interacciones', unit: 'inter.' },
@@ -46,6 +54,7 @@ export default function TrendsTab({
   analytics,
   dark,
   selectedBrands,
+  brandAvatars = {},
   onInspectDay,
   onInspectProfile,
 }) {
@@ -55,6 +64,7 @@ export default function TrendsTab({
   const [chartType, setChartType] = useState('columns'); // 'columns' | 'lines' | 'area'
   const [hiddenSeries, setHiddenSeries] = useState(new Set());
   const [waterfallExpanded, setWaterfallExpanded] = useState(false);
+  const [variationViewMode, setVariationViewMode] = useState('waterfall'); // 'waterfall' | 'divergent'
   const [selectedWaterfallBar, setSelectedWaterfallBar] = useState(null);
   const [showTable, setShowTable] = useState(false);
 
@@ -199,17 +209,108 @@ export default function TrendsTab({
     return metricPeak ? [metricPeak] : [];
   }, [analytics.dailySeries, metric, metricPeak]);
 
-  // Waterfall bars (exact algebraic closure)
+  // Waterfall & Divergent Comparison (uses previous comparable period, OR automatic H1 vs H2 split on 1-year view)
   const waterfallData = useMemo(() => {
-    const wf = analytics.waterfall;
+    let wf = analytics.waterfall;
+    let isInternalHalfSplit = false;
+    let brandRows = [];
+    let channelDeltaMap = new Map();
+
+    if (wf) {
+      brandRows = (analytics.brandStats || []).map((b) => ({
+        name: b.name,
+        short: b.short || BRAND_META[b.name]?.short || b.name,
+        prev: b.prevEngagement ?? Math.max((b.engagement || 0) - (b.deltaEngagement || 0), 0),
+        curr: b.engagement || 0,
+        delta: b.deltaEngagement || 0,
+        pct:
+          (b.prevEngagement ?? 0) > 0
+            ? ((b.deltaEngagement || 0) / b.prevEngagement) * 100
+            : null,
+      }));
+      for (const ch of analytics.channelRows || []) {
+        channelDeltaMap.set(ch.key, {
+          prev: ch.window.prevEngagement ?? 0,
+          curr: ch.window.engagement || 0,
+          delta: ch.window.deltaEngagement ?? 0,
+          pct: ch.window.deltaEngagementPct ?? null,
+        });
+      }
+    } else if ((analytics.dailySeries || []).length >= 28) {
+      // Fallback for 1-year / full-history windows: compare 1st half vs 2nd half cleanly
+      isInternalHalfSplit = true;
+      const days = analytics.dailySeries;
+      const mid = Math.floor(days.length / 2);
+      const firstHalfDates = new Set(days.slice(0, mid).map((d) => d.date));
+      const secondHalfDates = new Set(days.slice(mid).map((d) => d.date));
+      const prevLabel = `${formatDateShort(days[0].date)}–${formatDateShort(days[mid - 1].date)}`;
+      const currLabel = `${formatDateShort(days[mid].date)}–${formatDateShort(days[days.length - 1].date)}`;
+
+      const brandAcc = new Map();
+      for (const ch of analytics.channelRows || []) {
+        let prevEng = 0;
+        let currEng = 0;
+        for (const r of ch.window.daily || []) {
+          if (firstHalfDates.has(r.date)) prevEng += r.engagement || 0;
+          else if (secondHalfDates.has(r.date)) currEng += r.engagement || 0;
+        }
+        const delta = currEng - prevEng;
+        channelDeltaMap.set(ch.key, {
+          prev: prevEng,
+          curr: currEng,
+          delta,
+          pct: prevEng > 0 ? (delta / prevEng) * 100 : null,
+        });
+        if (!brandAcc.has(ch.brand)) {
+          brandAcc.set(ch.brand, {
+            name: ch.brand,
+            short: BRAND_META[ch.brand]?.short || ch.brand,
+            prev: 0,
+            curr: 0,
+          });
+        }
+        const b = brandAcc.get(ch.brand);
+        b.prev += prevEng;
+        b.curr += currEng;
+      }
+
+      brandRows = Array.from(brandAcc.values()).map((b) => {
+        const delta = b.curr - b.prev;
+        return { ...b, delta, pct: b.prev > 0 ? (delta / b.prev) * 100 : null };
+      });
+
+      const baseTotal = brandRows.reduce((s, b) => s + b.prev, 0);
+      const endTotal = brandRows.reduce((s, b) => s + b.curr, 0);
+      const netDelta = endTotal - baseTotal;
+      const sieroRow = brandRows.find((b) => b.name === 'Oficiales Sebastian Siero');
+      const muniRow = brandRows.find((b) => b.name === 'Municipalidad Santa Catarina');
+      const others = brandRows
+        .filter((b) => b.name !== 'Oficiales Sebastian Siero' && b.name !== 'Municipalidad Santa Catarina')
+        .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+
+      wf = {
+        prevLabel,
+        currLabel,
+        baseTotal,
+        endTotal,
+        netDelta,
+        changePct: baseTotal > 0 ? (netDelta / baseTotal) * 100 : null,
+        siero: sieroRow || null,
+        muni: muniRow || null,
+        others,
+        othersDelta: others.reduce((s, o) => s + o.delta, 0),
+      };
+    }
+
     if (!wf) return null;
 
     const bars = [];
     let running = wf.baseTotal;
     bars.push({
       id: 'base',
+      brandKey: null,
       label: wf.prevLabel,
-      sub: 'Periodo previo',
+      sub: isInternalHalfSplit ? '1ª mitad' : 'Periodo previo',
       start: 0,
       end: wf.baseTotal,
       value: wf.baseTotal,
@@ -217,10 +318,11 @@ export default function TrendsTab({
       brands: [],
     });
 
-    const addStep = (id, label, sub, delta, brandsInStep) => {
+    const addStep = (id, label, sub, delta, brandsInStep, brandKey = null) => {
       const next = running + delta;
       bars.push({
         id,
+        brandKey,
         label,
         sub,
         start: Math.min(running, next),
@@ -232,12 +334,12 @@ export default function TrendsTab({
       running = next;
     };
 
-    if (wf.siero) addStep(wf.siero.name, 'Siero', 'Oficiales', wf.siero.delta, [wf.siero.name]);
-    if (wf.muni) addStep(wf.muni.name, 'Muni SCP', 'Municipalidad', wf.muni.delta, [wf.muni.name]);
+    if (wf.siero) addStep(wf.siero.name, 'Siero', 'Oficiales', wf.siero.delta, [wf.siero.name], wf.siero.name);
+    if (wf.muni) addStep(wf.muni.name, 'Muni SCP', 'Municipalidad', wf.muni.delta, [wf.muni.name], wf.muni.name);
 
     if (waterfallExpanded) {
       for (const oth of wf.others) {
-        addStep(oth.name, oth.short.split(' ')[0], 'Marca', oth.delta, [oth.name]);
+        addStep(oth.name, oth.short.split(' ')[0], 'Marca', oth.delta, [oth.name], oth.name);
       }
     } else if (wf.others.length > 0) {
       addStep(
@@ -245,14 +347,16 @@ export default function TrendsTab({
         `Otras ${wf.others.length}`,
         'Resto marcas',
         wf.othersDelta,
-        wf.others.map((o) => o.name)
+        wf.others.map((o) => o.name),
+        wf.others.length === 1 ? wf.others[0].name : null
       );
     }
 
     bars.push({
       id: 'end',
+      brandKey: null,
       label: wf.currLabel,
-      sub: 'Periodo actual',
+      sub: isInternalHalfSplit ? '2ª mitad' : 'Periodo actual',
       start: 0,
       end: wf.endTotal,
       value: wf.endTotal,
@@ -260,9 +364,60 @@ export default function TrendsTab({
       brands: [],
     });
 
-    const maxY = Math.max(...bars.map((b) => b.end), 1) * 1.15;
-    return { wf, bars, maxY };
-  }, [analytics.waterfall, waterfallExpanded]);
+    const divergentRows = [...brandRows]
+      .sort((a, b) => b.delta - a.delta)
+      .map((r) => ({
+        ...r,
+        absDelta: Math.abs(r.delta),
+        shareOfGrowth:
+          wf.netDelta !== 0 ? (r.delta / Math.abs(wf.netDelta)) * 100 : null,
+      }));
+    const maxAbsDelta = Math.max(...divergentRows.map((r) => r.absDelta), 1);
+
+    const winners = [...brandRows].filter((r) => r.delta > 0).sort((a, b) => b.delta - a.delta);
+    const losers = [...brandRows].filter((r) => r.delta < 0).sort((a, b) => a.delta - b.delta);
+    const totalPos = winners.reduce((s, w) => s + w.delta, 0);
+    const top1 = winners[0] || null;
+    const top2 = winners[1] || null;
+    const worst1 = losers[0] || null;
+    const topTwoShare =
+      totalPos > 0
+        ? (((top1?.delta || 0) + (top2?.delta || 0)) / totalPos) * 100
+        : null;
+
+    let takeawayText = '';
+    if (wf.netDelta > 0 && top1) {
+      const driversStr =
+        top2 && top2.delta > 0
+          ? `${top1.short} (+${formatExact(top1.delta)}) y ${top2.short} (+${formatExact(top2.delta)}) explican el ${topTwoShare.toFixed(1).replace('.', ',')}% de todo el crecimiento`
+          : `${top1.short} (+${formatExact(top1.delta)}) impulsa el avance principal`;
+      const dragStr = worst1
+        ? `, mientras ${worst1.short} (−${formatExact(Math.abs(worst1.delta))}) fue el principal retroceso.`
+        : ' sin retrocesos relevantes en otras marcas.';
+      takeawayText = `${isInternalHalfSplit ? 'En la segunda mitad del periodo' : 'Frente al periodo previo'} la actividad subió +${formatExact(wf.netDelta)} (${formatPct(wf.changePct, true)}): ${driversStr}${dragStr}`;
+    } else if (wf.netDelta < 0 && worst1) {
+      const cushionStr = top1
+        ? `, amortiguada parcialmente por ${top1.short} (+${formatExact(top1.delta)}).`
+        : '.';
+      takeawayText = `${isInternalHalfSplit ? 'En la segunda mitad del periodo' : 'Frente al periodo previo'} la actividad bajó −${formatExact(Math.abs(wf.netDelta))} (${formatPct(wf.changePct, true)}), explicada principalmente por ${worst1.short} (−${formatExact(Math.abs(worst1.delta))})${cushionStr}`;
+    } else {
+      takeawayText = 'El periodo mantiene un balance neto estable frente al bloque de comparación.';
+    }
+
+    const maxY = Math.max(...bars.map((b) => Math.max(b.start, b.end)), 1) * 1.16;
+    return {
+      wf,
+      bars,
+      maxY,
+      divergentRows,
+      maxAbsDelta,
+      channelDeltaMap,
+      isInternalHalfSplit,
+      takeawayText,
+      winnersCount: winners.length,
+      losersCount: losers.length,
+    };
+  }, [analytics.waterfall, analytics.brandStats, analytics.channelRows, analytics.dailySeries, waterfallExpanded]);
 
   const handleExportCsv = () => {
     const headers = ['Fecha', 'Rango', 'Total', ...seriesMetaList.map((s) => s.label)];
@@ -844,129 +999,330 @@ export default function TrendsTab({
         )}
       </div>
 
-      {/* Waterfall Chart: Cascada de variación */}
+      {/* Waterfall + Divergent Alternative: Variación contra el periodo anterior */}
       <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="font-display text-lg font-bold text-[#292035] dark:text-white">
-              Cascada de variación contra el periodo anterior
-            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-lg font-bold text-[#292035] dark:text-white">
+                {variationViewMode === 'waterfall'
+                  ? 'Cascada de variación contra el periodo anterior'
+                  : 'Ganadores vs. Caídas · Aporte neto por marca'}
+              </h3>
+              {waterfallData?.isInternalHalfSplit && (
+                <span className="rounded-full bg-[#008991]/12 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#00737A] dark:bg-teal-500/15 dark:text-teal-300">
+                  Comparativo 1ª vs. 2ª mitad del periodo
+                </span>
+              )}
+            </div>
             <p className="text-xs text-[#635C72] dark:text-slate-400">
               {waterfallData
-                ? `Comparación: ${waterfallData.wf.currLabel} frente a ${waterfallData.wf.prevLabel} · clic en cualquier barra para ver cuentas`
-                : 'Sin histórico comparable suficiente para construir la cascada de este corte.'}
+                ? `Comparación: ${waterfallData.wf.currLabel} frente a ${waterfallData.wf.prevLabel} · clic en cualquier marca para abrir sus redes`
+                : 'Sin histórico comparable suficiente para construir el comparativo de este corte.'}
             </p>
             <ChartContextBadges
               analytics={analytics}
-              extra={[waterfallExpanded ? '9 marcas desglosadas' : 'Siero, Municipalidad y Otras']}
+              extra={[waterfallExpanded ? 'Todas las marcas desglosadas' : 'Siero, Municipalidad y Otras']}
             />
           </div>
+
           {waterfallData && (
-            <button
-              onClick={() => setWaterfallExpanded((v) => !v)}
-              className="rounded-lg border border-[#E5E0EB] bg-[#F7F6FA] px-3 py-1.5 text-xs font-bold text-[#682C7C] hover:bg-purple-50 dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300"
-            >
-              {waterfallExpanded ? 'Agrupar otras marcas' : 'Desplegar las otras marcas'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* View Switcher: Keep Waterfall + Add Divergent Alternative */}
+              <div className="inline-flex items-center rounded-xl bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB] dark:bg-slate-800 dark:ring-slate-700">
+                <button
+                  type="button"
+                  onClick={() => setVariationViewMode('waterfall')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    variationViewMode === 'waterfall'
+                      ? 'bg-[#682C7C] text-white shadow-xs'
+                      : 'text-[#635C72] hover:text-[#292035] dark:text-slate-300 dark:hover:text-white'
+                  }`}
+                >
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  <span>Cascada</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVariationViewMode('divergent')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    variationViewMode === 'divergent'
+                      ? 'bg-[#008991] text-white shadow-xs'
+                      : 'text-[#635C72] hover:text-[#292035] dark:text-slate-300 dark:hover:text-white'
+                  }`}
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" />
+                  <span>Ganadores vs. Caídas</span>
+                </button>
+              </div>
+
+              {variationViewMode === 'waterfall' && waterfallData.wf.others.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setWaterfallExpanded((v) => !v)}
+                  className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] px-3 py-1.5 text-xs font-bold text-[#682C7C] transition hover:bg-purple-50 dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300"
+                >
+                  {waterfallExpanded ? 'Agrupar otras marcas' : 'Desplegar todas'}
+                </button>
+              )}
+            </div>
           )}
         </div>
+
+        {/* Executive Instant Conclusion Strip */}
+        {waterfallData && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#008991]/20 bg-gradient-to-r from-[#682C7C]/6 via-[#008991]/6 to-transparent px-3.5 py-2.5 text-xs dark:border-teal-900/50 dark:from-purple-950/35 dark:via-teal-950/25">
+            <div className="flex items-start gap-2">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#008991] dark:text-teal-300" />
+              <p className="leading-relaxed text-[#292035] dark:text-slate-200">
+                <strong className="font-extrabold text-[#682C7C] dark:text-purple-200">
+                  Conclusión rápida:{' '}
+                </strong>
+                {waterfallData.takeawayText}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/12 px-2 py-0.5 text-[#00737A] dark:text-teal-300">
+                <TrendingUp className="h-3 w-3" />
+                {waterfallData.winnersCount} al alza
+              </span>
+              {waterfallData.losersCount > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/12 px-2 py-0.5 text-rose-700 dark:text-rose-300">
+                  <TrendingDown className="h-3 w-3" />
+                  {waterfallData.losersCount} a la baja
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         {waterfallData && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <svg viewBox={`0 0 ${Math.max(480, waterfallData.bars.length * 85 + 60)} 220`} className="h-[230px] w-full">
-                {[0, 0.33, 0.66, 1].map((t) => {
-                  const y = 172 - t * 140;
-                  const val = Math.round(t * waterfallData.maxY);
-                  return (
-                    <g key={t}>
-                      <line
-                        x1={48}
-                        y1={y}
-                        x2={Math.max(460, waterfallData.bars.length * 85 + 40)}
-                        y2={y}
-                        stroke={gridColor}
-                        strokeDasharray={t === 0 ? undefined : '2 2'}
-                      />
-                      <text x={42} y={y + 3} textAnchor="end" fontSize={10} fill={axisColor}>
-                        {val === 0 ? '0' : formatCompact(val)}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {waterfallData.bars.map((b, idx) => {
-                  const stepW = waterfallData.bars.length > 6 ? 56 : 74;
-                  const gap = waterfallData.bars.length > 6 ? 16 : 26;
-                  const x = 62 + idx * (stepW + gap);
-                  const yTop = 172 - (b.end / waterfallData.maxY) * 140;
-                  const yBot = 172 - (b.start / waterfallData.maxY) * 140;
-                  const h = Math.max(yBot - yTop, 4);
-                  const fill =
-                    b.kind === 'total'
-                      ? '#682C7C'
-                      : b.kind === 'pos'
-                        ? '#008991'
-                        : '#D94662';
-                  const valStr =
-                    b.kind === 'total'
-                      ? formatExact(b.value)
-                      : `${b.value >= 0 ? '+' : '−'}${formatExact(Math.abs(b.value))}`;
-                  const nextBar = waterfallData.bars[idx + 1];
-                  const connY = b.kind === 'total' ? yTop : b.value >= 0 ? yTop : yBot;
-
-                  return (
-                    <g
-                      key={b.id}
-                      onClick={() => b.brands.length > 0 && setSelectedWaterfallBar(b)}
-                      className={b.brands.length > 0 ? 'cursor-pointer' : ''}
-                    >
-                      {nextBar && (
+              {variationViewMode === 'waterfall' ? (
+                <svg
+                  viewBox={`0 0 ${Math.max(520, waterfallData.bars.length * 88 + 64)} 256`}
+                  className="h-[268px] w-full"
+                >
+                  {[0, 0.33, 0.66, 1].map((t) => {
+                    const y = 172 - t * 140;
+                    const val = Math.round(t * waterfallData.maxY);
+                    return (
+                      <g key={t}>
                         <line
-                          x1={x + stepW}
-                          y1={connY}
-                          x2={x + stepW + gap}
-                          y2={connY}
-                          stroke={dark ? '#475569' : '#CBD5E1'}
-                          strokeDasharray="3 3"
+                          x1={48}
+                          y1={y}
+                          x2={Math.max(500, waterfallData.bars.length * 88 + 44)}
+                          y2={y}
+                          stroke={gridColor}
+                          strokeDasharray={t === 0 ? undefined : '2 2'}
                         />
-                      )}
-                      <rect x={x} y={yTop} width={stepW} height={h} rx={4} fill={fill} />
-                      <text
-                        x={x + stepW / 2}
-                        y={Math.max(yTop - 6, 13)}
-                        textAnchor="middle"
-                        fontSize={10.5}
-                        fontWeight={700}
-                        fill={b.kind === 'total' ? (dark ? '#F3F0F8' : '#292035') : fill}
-                      >
-                        {valStr}
-                      </text>
-                      <text
-                        x={x + stepW / 2}
-                        y={190}
-                        textAnchor="middle"
-                        fontSize={10}
-                        fontWeight={700}
-                        fill={dark ? '#F3F0F8' : '#292035'}
-                      >
-                        {b.label}
-                      </text>
-                      <text
-                        x={x + stepW / 2}
-                        y={204}
-                        textAnchor="middle"
-                        fontSize={9}
-                        fill={axisColor}
-                      >
-                        {b.sub}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
+                        <text x={42} y={y + 3} textAnchor="end" fontSize={10} fill={axisColor}>
+                          {val === 0 ? '0' : formatCompact(val)}
+                        </text>
+                      </g>
+                    );
+                  })}
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F6FA] px-4 py-2.5 text-xs dark:bg-slate-800/60">
+                  {waterfallData.bars.map((b, idx) => {
+                    const stepW = waterfallData.bars.length > 6 ? 62 : 76;
+                    const gap = waterfallData.bars.length > 6 ? 16 : 24;
+                    const x = 60 + idx * (stepW + gap);
+                    const yTop = 172 - (b.end / waterfallData.maxY) * 140;
+                    const yBot = 172 - (b.start / waterfallData.maxY) * 140;
+                    const h = Math.max(yBot - yTop, 5);
+                    const fill =
+                      b.kind === 'total'
+                        ? '#682C7C'
+                        : b.kind === 'pos'
+                          ? '#008991'
+                          : '#D94662';
+                    const isSelected = selectedWaterfallBar?.id === b.id;
+                    const valStr =
+                      b.kind === 'total'
+                        ? formatExact(b.value)
+                        : `${b.value >= 0 ? '+' : '−'}${formatExact(Math.abs(b.value))}`;
+                    const nextBar = waterfallData.bars[idx + 1];
+                    const connY = b.kind === 'total' ? yTop : b.value >= 0 ? yTop : yBot;
+
+                    return (
+                      <g
+                        key={b.id}
+                        onClick={() => b.brands.length > 0 && setSelectedWaterfallBar(b)}
+                        className={b.brands.length > 0 ? 'cursor-pointer' : ''}
+                      >
+                        {nextBar && (
+                          <line
+                            x1={x + stepW}
+                            y1={connY}
+                            x2={x + stepW + gap}
+                            y2={connY}
+                            stroke={dark ? '#475569' : '#CBD5E1'}
+                            strokeDasharray="3 3"
+                          />
+                        )}
+                        <rect
+                          x={x}
+                          y={yTop}
+                          width={stepW}
+                          height={h}
+                          rx={5}
+                          fill={fill}
+                          stroke={isSelected ? '#F2BB39' : 'none'}
+                          strokeWidth={isSelected ? 2.5 : 0}
+                        />
+                        <text
+                          x={x + stepW / 2}
+                          y={Math.max(yTop - 6, 13)}
+                          textAnchor="middle"
+                          fontSize={10.5}
+                          fontWeight={700}
+                          fill={b.kind === 'total' ? (dark ? '#F3F0F8' : '#292035') : fill}
+                        >
+                          {valStr}
+                        </text>
+
+                        {/* Column Brand Avatar + Label */}
+                        <foreignObject x={x - 8} y={178} width={stepW + 16} height={74}>
+                          <div className="flex flex-col items-center justify-start gap-1 text-center">
+                            {b.brandKey ? (
+                              <div
+                                className={`rounded-full p-0.5 transition ${
+                                  isSelected
+                                    ? 'ring-2 ring-[#F2BB39] shadow-sm'
+                                    : 'ring-1 ring-slate-200/80 dark:ring-slate-700'
+                                }`}
+                              >
+                                <BrandBadge
+                                  brand={b.brandKey}
+                                  avatarUrl={brandAvatars[b.brandKey]}
+                                  size="sm"
+                                />
+                              </div>
+                            ) : b.kind === 'total' ? (
+                              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#682C7C]/12 text-[#682C7C] dark:bg-purple-500/20 dark:text-purple-200">
+                                <CalendarDays className="h-3.5 w-3.5" />
+                              </span>
+                            ) : (
+                              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-200">
+                                <Layers className="h-3.5 w-3.5" />
+                              </span>
+                            )}
+                            <span
+                              className={`block max-w-full truncate text-[10px] font-bold leading-tight ${
+                                isSelected
+                                  ? 'text-[#682C7C] dark:text-teal-300'
+                                  : dark
+                                    ? 'text-slate-100'
+                                    : 'text-[#292035]'
+                              }`}
+                            >
+                              {b.label}
+                            </span>
+                            <span className="block max-w-full truncate text-[8.5px] leading-tight text-slate-400">
+                              {b.sub}
+                            </span>
+                          </div>
+                        </foreignObject>
+                      </g>
+                    );
+                  })}
+                </svg>
+              ) : (
+                /* Alternative View: Divergent Winners vs. Drops Impact Chart */
+                <div className="space-y-2 py-1">
+                  <div className="grid grid-cols-12 items-center px-2 text-[10px] font-bold uppercase tracking-wider text-[#635C72] dark:text-slate-400">
+                    <span className="col-span-4">Marca · Previo → Actual</span>
+                    <span className="col-span-5 text-center">Caída ◄ 0 ► Crecimiento</span>
+                    <span className="col-span-3 text-right">Delta neto (%)</span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {waterfallData.divergentRows.map((row) => {
+                      const isPos = row.delta >= 0;
+                      const barPct = Math.max((row.absDelta / waterfallData.maxAbsDelta) * 100, row.delta === 0 ? 0 : 4);
+                      const isSelected = selectedWaterfallBar?.brands?.length === 1 && selectedWaterfallBar.brands[0] === row.name;
+                      return (
+                        <button
+                          key={row.name}
+                          type="button"
+                          onClick={() =>
+                            setSelectedWaterfallBar({
+                              id: row.name,
+                              brandKey: row.name,
+                              label: row.short,
+                              brands: [row.name],
+                            })
+                          }
+                          className={`grid w-full grid-cols-12 items-center gap-2 rounded-xl px-2.5 py-2 text-left transition ${
+                            isSelected
+                              ? 'bg-[#682C7C]/8 ring-2 ring-[#682C7C]/40 dark:bg-purple-950/30 dark:ring-teal-500/40'
+                              : 'bg-[#FAF9FC] ring-1 ring-[#E5E0EB]/80 hover:bg-white hover:ring-[#008991]/40 dark:bg-slate-800/40 dark:ring-slate-800 dark:hover:bg-slate-800/80'
+                          }`}
+                        >
+                          {/* Brand Avatar + Name + Prev->Curr */}
+                          <div className="col-span-4 flex min-w-0 items-center gap-2">
+                            <BrandBadge
+                              brand={row.name}
+                              avatarUrl={brandAvatars[row.name]}
+                              size="sm"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate font-display text-xs font-bold text-[#292035] dark:text-white">
+                                {row.short}
+                              </p>
+                              <p className="truncate text-[10px] tabular-nums text-[#635C72] dark:text-slate-400">
+                                {formatCompact(row.prev)} → {formatCompact(row.curr)}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Divergent Horizontal Bar around 0 center axis */}
+                          <div className="col-span-5 grid grid-cols-2 items-center gap-0">
+                            <div className="flex justify-end border-r border-slate-300 pr-1 dark:border-slate-600">
+                              {!isPos && (
+                                <div
+                                  className="h-4 rounded-l-md bg-gradient-to-l from-rose-500 to-rose-400 transition-all"
+                                  style={{ width: `${barPct}%` }}
+                                />
+                              )}
+                            </div>
+                            <div className="flex justify-start pl-1">
+                              {isPos && row.delta > 0 && (
+                                <div
+                                  className="h-4 rounded-r-md bg-gradient-to-r from-[#008991] to-teal-400 transition-all"
+                                  style={{ width: `${barPct}%` }}
+                                />
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Delta + % */}
+                          <div className="col-span-3 text-right">
+                            <p
+                              className={`text-xs font-extrabold tabular-nums ${
+                                row.delta > 0
+                                  ? 'text-[#008991] dark:text-teal-300'
+                                  : row.delta < 0
+                                    ? 'text-rose-600 dark:text-rose-400'
+                                    : 'text-slate-400'
+                              }`}
+                            >
+                              {row.delta > 0 ? '+' : row.delta < 0 ? '−' : ''}
+                              {formatExact(Math.abs(row.delta))}
+                            </p>
+                            <p className="text-[10px] font-semibold tabular-nums text-[#635C72] dark:text-slate-400">
+                              {row.pct !== null ? formatPct(row.pct, true) : 'Nuevo'}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F6FA] px-4 py-2.5 text-xs dark:bg-slate-800/60">
                 <span>
                   Variación neta:{' '}
                   <strong
@@ -985,52 +1341,104 @@ export default function TrendsTab({
               </div>
             </div>
 
-            {/* Drilldown panel for clicked Waterfall bar */}
+            {/* Drilldown panel for clicked Brand with Official Full-Color Social Icons */}
             <div className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-4 dark:border-slate-800 dark:bg-slate-800/40 lg:col-span-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#682C7C] dark:text-teal-300">
-                {selectedWaterfallBar
-                  ? `Detalle · ${selectedWaterfallBar.label}`
-                  : 'Cuentas responsables'}
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  {selectedWaterfallBar?.brandKey && (
+                    <BrandBadge
+                      brand={selectedWaterfallBar.brandKey}
+                      avatarUrl={brandAvatars[selectedWaterfallBar.brandKey]}
+                      size="sm"
+                    />
+                  )}
+                  <p className="truncate text-xs font-bold uppercase tracking-wider text-[#682C7C] dark:text-teal-300">
+                    {selectedWaterfallBar
+                      ? `Detalle · ${selectedWaterfallBar.label}`
+                      : 'Cuentas responsables'}
+                  </p>
+                </div>
+                {selectedWaterfallBar && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedWaterfallBar(null)}
+                    className="shrink-0 text-[10.5px] font-bold text-[#635C72] hover:text-[#682C7C] dark:text-slate-400 dark:hover:text-teal-300"
+                  >
+                    Ver todas
+                  </button>
+                )}
+              </div>
               <p className="mt-0.5 text-[11px] text-[#635C72] dark:text-slate-400">
                 {selectedWaterfallBar
                   ? `${waterfallData.wf.currLabel} vs. ${waterfallData.wf.prevLabel}`
-                  : 'Haz clic en cualquier barra de variación en la cascada para abrir sus perfiles.'}
+                  : 'Haz clic en cualquier marca para desglosar sus redes y perfiles.'}
               </p>
 
-              <div className="mt-3 max-h-[175px] space-y-1.5 overflow-y-auto pr-1">
+              <div className="mt-3 max-h-[225px] space-y-1.5 overflow-y-auto pr-1">
                 {analytics.channelRows
                   .filter(
                     (c) =>
                       !selectedWaterfallBar ||
                       selectedWaterfallBar.brands.includes(c.brand)
                   )
-                  .filter((c) => c.window.deltaEngagement !== null && c.window.deltaEngagement !== 0)
-                  .sort(
-                    (a, b) =>
-                      Math.abs(b.window.deltaEngagement || 0) -
-                      Math.abs(a.window.deltaEngagement || 0)
-                  )
-                  .slice(0, 8)
-                  .map((ch) => (
-                    <button
-                      key={ch.key}
-                      onClick={() => onInspectProfile && onInspectProfile(ch)}
-                      className="flex w-full items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-left text-xs ring-1 ring-[#E5E0EB] hover:ring-[#682C7C]/50 dark:bg-slate-900 dark:ring-slate-700"
-                    >
-                      <span className="truncate font-semibold text-[#292035] dark:text-slate-200">
-                        {ch.name}
-                      </span>
-                      <span
-                        className={`ml-2 shrink-0 font-bold tabular-nums ${
-                          ch.window.deltaEngagement >= 0 ? 'text-[#008991]' : 'text-rose-600'
-                        }`}
+                  .map((c) => {
+                    const stats = waterfallData.channelDeltaMap.get(c.key) || {
+                      prev: c.window.prevEngagement ?? 0,
+                      curr: c.window.engagement || 0,
+                      delta: c.window.deltaEngagement ?? 0,
+                      pct: c.window.deltaEngagementPct ?? null,
+                    };
+                    return { ch: c, stats };
+                  })
+                  .filter(({ stats }) => stats.delta !== null && stats.delta !== 0)
+                  .sort((a, b) => Math.abs(b.stats.delta || 0) - Math.abs(a.stats.delta || 0))
+                  .slice(0, 10)
+                  .map(({ ch, stats }) => {
+                    const platLabel = PLATFORM_META[ch.platform]?.label || ch.platform;
+                    return (
+                      <button
+                        key={ch.key}
+                        type="button"
+                        onClick={() => onInspectProfile && onInspectProfile(ch)}
+                        className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-2 text-left text-xs ring-1 ring-[#E5E0EB] transition hover:ring-[#682C7C]/50 dark:bg-slate-900 dark:ring-slate-700"
                       >
-                        {ch.window.deltaEngagement >= 0 ? '+' : '−'}
-                        {formatExact(Math.abs(ch.window.deltaEngagement))}
-                      </span>
-                    </button>
-                  ))}
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            title={platLabel}
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F7F6FA] ring-1 ring-[#E5E0EB]/80 dark:bg-slate-800 dark:ring-slate-700"
+                          >
+                            <SocialIcon platform={ch.platform} brandColor className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate font-semibold text-[#292035] dark:text-slate-100">
+                                {ch.name}
+                              </span>
+                            </div>
+                            <p className="truncate text-[10px] tabular-nums text-[#635C72] dark:text-slate-400">
+                              <span className="font-semibold">{platLabel}</span> · {formatCompact(stats.prev)} → {formatCompact(stats.curr)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0 text-right">
+                          <span
+                            className={`block font-extrabold tabular-nums ${
+                              stats.delta >= 0 ? 'text-[#008991] dark:text-teal-300' : 'text-rose-600 dark:text-rose-400'
+                            }`}
+                          >
+                            {stats.delta >= 0 ? '+' : '−'}
+                            {formatExact(Math.abs(stats.delta))}
+                          </span>
+                          {stats.pct !== null && (
+                            <span className="block text-[9.5px] font-semibold tabular-nums text-[#635C72] dark:text-slate-400">
+                              {formatPct(stats.pct, true)}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
               </div>
             </div>
           </div>

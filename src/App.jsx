@@ -665,6 +665,7 @@ export default function App() {
             analytics={analytics}
             dark={dark}
             selectedBrands={selectedBrands}
+            brandAvatars={brandAvatars}
             onInspectDay={(d) => {
               setInspectedProfileKey(null);
               setInspectedDay(d);
