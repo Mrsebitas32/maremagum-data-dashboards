@@ -767,6 +767,7 @@ export default function App() {
         analytics={analytics}
         activeTab={activeTab}
         periodDays={periodDays}
+        setPeriodDays={setPeriodDays}
         customStart={customStart}
         customEnd={customEnd}
         selectedBrands={selectedBrands}

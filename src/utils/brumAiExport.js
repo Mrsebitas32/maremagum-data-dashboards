@@ -1,3 +1,5 @@
+import brumLogoAsset from '../assets/brum-logo.png';
+
 /**
  * BRUM AI 3.0 Visual Studio Exporters
  * - exportBrumAiToPdf: Generates an executive Brum-branded A4 print/PDF report with vector SVG charts.
@@ -41,11 +43,13 @@ function getDateSlug() {
 }
 
 function resolveLogoUrl() {
-  if (typeof window === 'undefined') return '';
+  if (!brumLogoAsset) return '';
+  if (brumLogoAsset.startsWith('data:') || /^https?:\/\//i.test(brumLogoAsset)) return brumLogoAsset;
+  if (typeof window === 'undefined') return brumLogoAsset;
   try {
-    return new URL('brum-logo.png', window.location.origin + '/').href;
+    return new URL(brumLogoAsset, window.location.href).href;
   } catch {
-    return '';
+    return brumLogoAsset;
   }
 }
 
@@ -241,7 +245,7 @@ export function exportBrumAiToPdf(ans, context) {
   <meta charset="utf-8" />
   <title>${escapeHtml(ans.title || 'Brief Ejecutivo BRUM AI')}</title>
   <style>
-    @page { size: A4; margin: 12mm; }
+    @page { size: A4; margin: 0; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body {
       margin: 0;
@@ -277,7 +281,7 @@ export function exportBrumAiToPdf(ans, context) {
     }
     @media print {
       .toolbar { display: none !important; }
-      .sheet { margin: 0; padding: 0; max-width: 100%; }
+      .sheet { margin: 0; padding: 13mm 14mm; max-width: 100%; }
     }
   </style>
 </head>

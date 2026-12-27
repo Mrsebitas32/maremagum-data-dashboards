@@ -156,11 +156,20 @@ function formatAnswerAsPlainBrief(ans) {
   return lines.join('\n');
 }
 
+const DRAWER_PERIOD_PRESETS = [
+  { id: 7, label: '7d' },
+  { id: 30, label: '30d' },
+  { id: 90, label: '90d' },
+  { id: 180, label: '180d' },
+  { id: 365, label: '1 año' },
+];
+
 export default function BrumAiDrawer({
   snapshot,
   analytics,
   activeTab,
   periodDays,
+  setPeriodDays,
   customStart,
   customEnd,
   selectedBrands,
@@ -467,6 +476,34 @@ export default function BrumAiDrawer({
                       </button>
                     </div>
                   </div>
+
+                  {/* Live Period Selector synced with dashboard */}
+                  {typeof setPeriodDays === 'function' && (
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-white/10 pt-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-purple-200/80">
+                        Periodo activo
+                      </span>
+                      <div className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5">
+                        {DRAWER_PERIOD_PRESETS.map((p) => {
+                          const isActive = periodDays === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => setPeriodDays(p.id)}
+                              className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold transition ${
+                                isActive
+                                  ? 'bg-[#00B4D8] text-white shadow-xs'
+                                  : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              {p.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
