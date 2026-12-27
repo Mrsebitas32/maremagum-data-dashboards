@@ -188,6 +188,8 @@ export default function BrumAiDrawer({
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
+  const [exportedPdfId, setExportedPdfId] = useState(null);
+  const [exportingPdfId, setExportingPdfId] = useState(null);
   const [exportedPngId, setExportedPngId] = useState(null);
   const [serverStatus, setServerStatus] = useState({
     mode: 'probing',
@@ -263,8 +265,20 @@ export default function BrumAiDrawer({
     }
   };
 
-  const handleExportPdf = (ans) => {
-    exportBrumAiToPdf(ans, context);
+  const handleExportPdf = async (msgId, ans) => {
+    if (exportingPdfId) return;
+    setExportingPdfId(msgId);
+    try {
+      const ok = await exportBrumAiToPdf(ans, context);
+      if (ok) {
+        setExportedPdfId(msgId);
+        setTimeout(() => setExportedPdfId((prev) => (prev === msgId ? null : prev)), 2200);
+      }
+    } catch {
+      // pdf export unavailable
+    } finally {
+      setExportingPdfId(null);
+    }
   };
 
   const handleExportPng = async (msgId, ans) => {
@@ -632,6 +646,8 @@ export default function BrumAiDrawer({
 
                   const ans = msg.answer;
                   const isCopied = copiedId === msg.id;
+                  const isPdfSaved = exportedPdfId === msg.id;
+                  const isPdfBusy = exportingPdfId === msg.id;
                   const isPngSaved = exportedPngId === msg.id;
                   return (
                     <div
@@ -666,12 +682,22 @@ export default function BrumAiDrawer({
                         <div className="flex shrink-0 items-center gap-1">
                           <button
                             type="button"
-                            onClick={() => handleExportPdf(ans)}
-                            title="Exportar informe ejecutivo a PDF con gráficos vectoriales"
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#662B81]/10 px-2 py-1 text-[10.5px] font-bold text-[#662B81] ring-1 ring-[#662B81]/25 transition hover:bg-[#662B81] hover:text-white dark:bg-purple-500/20 dark:text-purple-200 dark:ring-purple-500/30"
+                            disabled={isPdfBusy}
+                            onClick={() => handleExportPdf(msg.id, ans)}
+                            title="Descargar PDF ejecutivo directo en 1 clic"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#662B81]/10 px-2 py-1 text-[10.5px] font-bold text-[#662B81] ring-1 ring-[#662B81]/25 transition hover:bg-[#662B81] hover:text-white disabled:opacity-60 dark:bg-purple-500/20 dark:text-purple-200 dark:ring-purple-500/30"
                           >
-                            <FileDown className="h-3 w-3" />
-                            <span>PDF</span>
+                            {isPdfSaved ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-600" />
+                                <span>PDF</span>
+                              </>
+                            ) : (
+                              <>
+                                <FileDown className="h-3 w-3" />
+                                <span>{isPdfBusy ? 'PDF…' : 'PDF'}</span>
+                              </>
+                            )}
                           </button>
                           <button
                             type="button"
