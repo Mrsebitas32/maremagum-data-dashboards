@@ -14,9 +14,9 @@ import {
   Flame,
   ImageDown,
   Maximize2,
+  MessageSquarePlus,
   Minimize2,
   Palette,
-  RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -403,7 +403,19 @@ export default function BrumAiDrawer({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
+                  {messages.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setMessages([])}
+                      title="Iniciar una nueva consulta limpia"
+                      aria-label="Nueva consulta"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold text-white ring-1 ring-white/25 transition hover:bg-white/25"
+                    >
+                      <MessageSquarePlus className="h-3.5 w-3.5 text-[#F2BB39]" />
+                      <span>Nueva consulta</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setExpanded((v) => !v)}
@@ -413,17 +425,6 @@ export default function BrumAiDrawer({
                   >
                     {expanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                   </button>
-                  {messages.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setMessages([])}
-                      title="Nueva consulta"
-                      aria-label="Nueva consulta"
-                      className="rounded-lg p-1.5 text-purple-100/85 transition hover:bg-white/15 hover:text-white"
-                    >
-                      <RotateCcw className="h-4 w-4" />
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
