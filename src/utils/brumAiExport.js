@@ -95,7 +95,7 @@ function buildVisualSvgForPdf(visual) {
             </div>
             <div style="font-size:12px;font-weight:800;color:#292035;">
               ${escapeHtml(it.formatted)}
-              <span style="margin-left:6px;padding:2px 6px;border-radius:6px;background:#f3eff8;color:#662b81;font-size:11px;">${pct.toFixed(1).replace('.', ',')}%</span>
+              ${!String(it.formatted || '').includes('%') ? `<span style="margin-left:6px;padding:2px 6px;border-radius:6px;background:#f3eff8;color:#662b81;font-size:11px;">${pct.toFixed(1).replace('.', ',')}%</span>` : ''}
             </div>
           </div>`;
       })
@@ -129,7 +129,9 @@ function buildVisualSvgForPdf(visual) {
             ? TONE_HEX[it.tone] || SERIES_COLORS[idx % SERIES_COLORS.length]
             : SERIES_COLORS[idx % SERIES_COLORS.length];
       const shareBadge =
-        it.sharePct !== undefined && it.sharePct !== null
+        it.sharePct !== undefined &&
+        it.sharePct !== null &&
+        !String(it.formatted || '').includes('%')
           ? `<span style="margin-left:6px;padding:1px 6px;border-radius:6px;background:#f3eff8;color:#662b81;font-size:10.5px;font-weight:800;">${it.sharePct.toFixed(1).replace('.', ',')}%</span>`
           : '';
       return `
@@ -596,7 +598,10 @@ export async function exportBrumAiToPng(ans, context) {
             : (Math.max(0, Number(it.value) || 0) / total) * 100;
         ctx.textAlign = 'right';
         ctx.font = '800 16px Inter, Segoe UI, sans-serif';
-        ctx.fillText(`${it.formatted}  (${pct.toFixed(1).replace('.', ',')}%)`, lx + lw, ry + 18);
+        const donutValStr = String(it.formatted || '').includes('%')
+          ? it.formatted
+          : `${it.formatted}  (${pct.toFixed(1).replace('.', ',')}%)`;
+        ctx.fillText(donutValStr, lx + lw, ry + 18);
         ctx.textAlign = 'left';
       });
     } else {
@@ -616,7 +621,9 @@ export async function exportBrumAiToPng(ans, context) {
         ctx.fillText(`${idx + 1}. ${it.label}`, PAD + 24, ry + 14);
 
         const rightLabel =
-          it.sharePct !== undefined && it.sharePct !== null
+          it.sharePct !== undefined &&
+          it.sharePct !== null &&
+          !String(it.formatted || '').includes('%')
             ? `${it.formatted}  ·  ${it.sharePct.toFixed(1).replace('.', ',')}%`
             : it.formatted;
         ctx.textAlign = 'right';

@@ -138,9 +138,11 @@ function DonutVisual({ items, unit }) {
                 <span className="text-[11px] font-extrabold text-[#292035] dark:text-white">
                   {it.formatted}
                 </span>
-                <span className="rounded-md bg-[#F3EFF8] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#662B81] dark:bg-purple-500/20 dark:text-purple-200">
-                  {pct.toFixed(1).replace('.', ',')}%
-                </span>
+                {!String(it.formatted || '').includes('%') && (
+                  <span className="rounded-md bg-[#F3EFF8] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#662B81] dark:bg-purple-500/20 dark:text-purple-200">
+                    {pct.toFixed(1).replace('.', ',')}%
+                  </span>
+                )}
               </div>
             </div>
           );
@@ -220,11 +222,13 @@ function BarsVisual({ items, unit }) {
                 <span className="font-extrabold text-[#292035] dark:text-white">
                   {it.formatted}
                 </span>
-                {it.sharePct !== undefined && it.sharePct !== null && (
-                  <span className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold ${pal.pill}`}>
-                    {it.sharePct.toFixed(1).replace('.', ',')}%
-                  </span>
-                )}
+                {it.sharePct !== undefined &&
+                  it.sharePct !== null &&
+                  !String(it.formatted || '').includes('%') && (
+                    <span className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold ${pal.pill}`}>
+                      {it.sharePct.toFixed(1).replace('.', ',')}%
+                    </span>
+                  )}
               </div>
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#ECE7F2] dark:bg-slate-800">
