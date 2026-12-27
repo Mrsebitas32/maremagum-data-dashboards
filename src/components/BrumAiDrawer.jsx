@@ -10,9 +10,12 @@ import {
   Compass,
   Copy,
   Cpu,
+  FileDown,
   Flame,
+  ImageDown,
   Maximize2,
   Minimize2,
+  Palette,
   RotateCcw,
   Send,
   ShieldCheck,
@@ -24,6 +27,17 @@ import {
 } from 'lucide-react';
 import { buildBrumAiContext, getSuggestedQuestions } from '../utils/brumAiEngine';
 import { askBrumAi, probeBrumAiStatus } from '../utils/brumAiClient';
+import { exportBrumAiToPdf, exportBrumAiToPng } from '../utils/brumAiExport';
+import BrumAiVisualCard from './BrumAiVisualCard';
+
+const FEATURED_INFOGRAPHIC_PRESET = {
+  id: 'infographic',
+  label: 'Generar Infografía Ejecutiva + PDF',
+  subtitle: 'Lámina visual con KPIs, gráfico comparativo real y descarga PDF / PNG en 1 clic',
+  icon: Palette,
+  prompt:
+    'Crea una infografía ejecutiva visual lista para exportar en PDF y PNG sobre este corte: dame un titular potente, 4 KPIs verificados, un gráfico tipo infographic con los líderes o plataformas exactas, 2 hallazgos críticos y 3 acciones inmediatas.',
+};
 
 const WAR_ROOM_PRESETS = [
   {
@@ -165,6 +179,7 @@ export default function BrumAiDrawer({
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
+  const [exportedPngId, setExportedPngId] = useState(null);
   const [serverStatus, setServerStatus] = useState({
     mode: 'probing',
     configured: false,
@@ -236,6 +251,22 @@ export default function BrumAiDrawer({
       setTimeout(() => setCopiedId((prev) => (prev === msgId ? null : prev)), 1800);
     } catch {
       // clipboard unavailable
+    }
+  };
+
+  const handleExportPdf = (ans) => {
+    exportBrumAiToPdf(ans, context);
+  };
+
+  const handleExportPng = async (msgId, ans) => {
+    try {
+      const ok = await exportBrumAiToPng(ans, context);
+      if (ok) {
+        setExportedPngId(msgId);
+        setTimeout(() => setExportedPngId((prev) => (prev === msgId ? null : prev)), 2000);
+      }
+    } catch {
+      // canvas unavailable
     }
   };
 
@@ -444,6 +475,28 @@ export default function BrumAiDrawer({
             <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
               {messages.length === 0 ? (
                 <div className="space-y-4">
+                  {/* Featured Visual Studio Infographic CTA */}
+                  <button
+                    type="button"
+                    onClick={() => handleSend(FEATURED_INFOGRAPHIC_PRESET.prompt, 'deep')}
+                    className="group flex w-full items-center gap-3 rounded-2xl border border-[#662B81]/30 bg-gradient-to-r from-[#4B1A66] via-[#662B81] to-[#008991] p-3.5 text-left text-white shadow-md shadow-purple-950/15 transition hover:scale-[1.01] hover:shadow-lg"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-[#F2BB39] ring-1 ring-white/25">
+                      <Palette className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5 font-display text-xs font-extrabold text-white">
+                        <span>{FEATURED_INFOGRAPHIC_PRESET.label}</span>
+                        <span className="rounded-full bg-[#F2BB39] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#292035]">
+                          Nuevo
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-[10.5px] leading-snug text-purple-100/90">
+                        {FEATURED_INFOGRAPHIC_PRESET.subtitle}
+                      </span>
+                    </span>
+                  </button>
+
                   {/* War-Room 1-Click Presets */}
                   <div>
                     <p className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#662B81] dark:text-purple-300">
@@ -542,18 +595,19 @@ export default function BrumAiDrawer({
 
                   const ans = msg.answer;
                   const isCopied = copiedId === msg.id;
+                  const isPngSaved = exportedPngId === msg.id;
                   return (
                     <div
                       key={msg.id}
                       className="rounded-2xl rounded-bl-sm border border-[#E5E0EB] bg-white p-4 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900"
                     >
                       {/* Response Header */}
-                      <div className="mb-3 flex items-start justify-between gap-2 border-b border-[#E5E0EB]/70 pb-2.5 dark:border-slate-800">
-                        <div className="flex items-start gap-2">
+                      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-[#E5E0EB]/70 pb-2.5 dark:border-slate-800">
+                        <div className="flex min-w-0 flex-1 items-start gap-2">
                           <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#008991]/12 text-[#008991]">
                             <Bot className="h-3.5 w-3.5" />
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <h3 className="font-display text-[13.5px] font-extrabold leading-snug text-[#292035] dark:text-white">
                               {ans.title}
                             </h3>
@@ -572,24 +626,48 @@ export default function BrumAiDrawer({
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => handleCopyBrief(msg.id, ans)}
-                          title="Copiar brief listo para WhatsApp o correo"
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#F7F6FA] px-2 py-1 text-[10.5px] font-bold text-[#635C72] ring-1 ring-[#E5E0EB] transition hover:bg-purple-50 hover:text-[#662B81] dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
-                        >
-                          {isCopied ? (
-                            <>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleExportPdf(ans)}
+                            title="Exportar informe ejecutivo a PDF con gráficos vectoriales"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#662B81]/10 px-2 py-1 text-[10.5px] font-bold text-[#662B81] ring-1 ring-[#662B81]/25 transition hover:bg-[#662B81] hover:text-white dark:bg-purple-500/20 dark:text-purple-200 dark:ring-purple-500/30"
+                          >
+                            <FileDown className="h-3 w-3" />
+                            <span>PDF</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleExportPng(msg.id, ans)}
+                            title="Descargar infografía visual PNG lista para WhatsApp"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#008991]/10 px-2 py-1 text-[10.5px] font-bold text-[#00747b] ring-1 ring-[#008991]/25 transition hover:bg-[#008991] hover:text-white dark:bg-teal-500/20 dark:text-teal-200 dark:ring-teal-500/30"
+                          >
+                            {isPngSaved ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-600" />
+                                <span>PNG</span>
+                              </>
+                            ) : (
+                              <>
+                                <ImageDown className="h-3 w-3" />
+                                <span>PNG</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyBrief(msg.id, ans)}
+                            title="Copiar brief listo para WhatsApp o correo"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#F7F6FA] px-2 py-1 text-[10.5px] font-bold text-[#635C72] ring-1 ring-[#E5E0EB] transition hover:bg-purple-50 hover:text-[#662B81] dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
+                          >
+                            {isCopied ? (
                               <Check className="h-3 w-3 text-emerald-600" />
-                              <span className="text-emerald-700 dark:text-emerald-300">Copiado</span>
-                            </>
-                          ) : (
-                            <>
+                            ) : (
                               <Copy className="h-3 w-3" />
-                              <span>Copiar Brief</span>
-                            </>
-                          )}
-                        </button>
+                            )}
+                            <span className="hidden sm:inline">{isCopied ? 'Copiado' : 'Copiar'}</span>
+                          </button>
+                        </div>
                       </div>
 
                       {ans.apiNotice && (
@@ -644,6 +722,9 @@ export default function BrumAiDrawer({
                           })}
                         </div>
                       )}
+
+                      {/* Interactive Vector Visual / Infographic */}
+                      <BrumAiVisualCard visual={ans.visual} />
 
                       {/* Structured War-Room Sections */}
                       <div className="space-y-2.5 leading-relaxed text-[#292035] dark:text-slate-200">
@@ -744,7 +825,7 @@ export default function BrumAiDrawer({
                   value={input}
                   maxLength={700}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Pregunta como estratega: picos, formatos, brechas, plan táctico…"
+                  placeholder="Pide una infografía, un PDF ejecutivo, gráfico comparativo o plan táctico…"
                   className="flex-1 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] px-3.5 py-2.5 text-xs text-[#292035] placeholder:text-[#635C72]/70 focus:border-[#008991] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                 />
                 <button

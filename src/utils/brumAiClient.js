@@ -18,7 +18,51 @@ function buildScopeLine(context) {
   return `Vista: ${v.tab_label} · ${v.period_label} · ${v.platform_label} · ${v.brands_label} · Universo ${formatExact(u.total_posts)} pub. / Muestra destacadas ${formatExact(s.sample_posts_count)} pub. (${formatSharePct(s.sample_coverage_pct)}) · Corte ${context.meta.last_closed_day}.`;
 }
 
-function enrichDeterministicWithKpis(precheck, context) {
+function buildFallbackVisual(context, question = '') {
+  if (!context) return null;
+  const q = String(question || '').toLowerCase();
+  const wantsDonut = /cuota|distribuci|porcentaje|participaci|donut|pastel/.test(q);
+  const wantsPlatforms = /red|plataforma|facebook|instagram|tiktok|twitter|canal/.test(q);
+  const wantsInfographic = /infograf|pdf|lámina|lamina|visual|reporte|resumen|brief/.test(q);
+
+  if (wantsPlatforms && Array.isArray(context.platforms) && context.platforms.length >= 2) {
+    const total = context.platforms.reduce((s, p) => s + (p.engagement || 0), 0) || 1;
+    return {
+      kind: wantsDonut ? 'donut' : wantsInfographic ? 'infographic' : 'bars',
+      title: 'Distribución de interacciones por plataforma',
+      subtitle: `${context.active_view?.period_label || ''} · ${context.active_view?.brands_label || ''}`,
+      unit: 'interacciones',
+      highlight: `${context.platforms[0].label || context.platforms[0].platform} lidera con ${formatExact(context.platforms[0].engagement)} interacciones`,
+      items: context.platforms.slice(0, 6).map((p, idx) => ({
+        label: p.label || p.platform,
+        value: p.engagement || 0,
+        formatted: formatExact(p.engagement || 0),
+        sharePct: Math.round(((p.engagement || 0) / total) * 1000) / 10,
+        tone: idx === 0 ? 'primary' : idx === 1 ? 'teal' : 'neutral',
+      })),
+    };
+  }
+
+  if (Array.isArray(context.brands) && context.brands.length >= 2) {
+    return {
+      kind: wantsDonut ? 'donut' : wantsInfographic ? 'infographic' : 'bars',
+      title: 'Cuota de interacciones por marca activa',
+      subtitle: `${context.active_view?.period_label || ''} · ${context.active_view?.platform_label || ''}`,
+      unit: 'interacciones',
+      highlight: `${context.brands[0].name} concentra el ${formatSharePct(context.brands[0].share_pct || 0)} del corte`,
+      items: context.brands.slice(0, 6).map((b, idx) => ({
+        label: b.short || b.name,
+        value: b.engagement || 0,
+        formatted: formatExact(b.engagement || 0),
+        sharePct: b.share_pct !== undefined && b.share_pct !== null ? Number(b.share_pct) : null,
+        tone: idx === 0 ? 'primary' : idx === 1 ? 'teal' : 'neutral',
+      })),
+    };
+  }
+  return null;
+}
+
+function enrichDeterministicWithKpis(precheck, context, question = '') {
   if (!context?.universe_kpis) return precheck;
   const u = context.universe_kpis;
   const topBrand = context.brands?.[0];
@@ -55,9 +99,11 @@ function enrichDeterministicWithKpis(precheck, context) {
       tone: 'positive',
     });
   }
+  const visual = precheck.visual || buildFallbackVisual(context, question);
   return {
     ...precheck,
     kpis,
+    ...(visual ? { visual } : {}),
   };
 }
 
@@ -89,7 +135,9 @@ export async function probeBrumAiStatus() {
         provider: data.provider || 'BRUM AI',
         model: data.model || 'gemini-2.5-flash',
         deepModel: data.deepModel || 'gemini-2.5-pro',
-        label: `BRUM AI Cloud activo (${data.model || 'Gemini 2.5'})`,
+        label: data.capabilities?.includes('infographics')
+          ? `BRUM AI 3.0 Visual · PDF & PNG`
+          : `BRUM AI Cloud activo (${data.model || 'Gemini 2.5'})`,
       };
     }
     return {
@@ -119,7 +167,8 @@ export async function askBrumAi({ question, history = [], context, mode = 'fast'
 
   const precheck = enrichDeterministicWithKpis(
     answerWithDeterministicEngine(cleanQuestion, context),
-    context
+    context,
+    cleanQuestion
   );
   const isStrictOutOfScope =
     precheck.title === 'Métrica no disponible en esta extracción' ||
@@ -153,6 +202,11 @@ export async function askBrumAi({ question, history = [], context, mode = 'fast'
     const data = await res.json().catch(() => null);
 
     if (res.ok && data?.ok && data?.answer) {
+      const visual =
+        data.answer.visual ||
+        (/infograf|gr[aá]fic|pdf|visual|l[aá]mina|brief|ranking|cuota|compar/.test(cleanQuestion.toLowerCase())
+          ? buildFallbackVisual(context, cleanQuestion)
+          : null);
       return {
         mode: 'llm',
         analysisMode: data.mode || mode,
@@ -163,6 +217,7 @@ export async function askBrumAi({ question, history = [], context, mode = 'fast'
         title: data.answer.title,
         verdict: data.answer.verdict || null,
         kpis: Array.isArray(data.answer.kpis) ? data.answer.kpis : [],
+        ...(visual ? { visual } : {}),
         sections: data.answer.sections || [],
         followUps: data.answer.followUps || [],
         scopeNote: buildScopeLine(context),
