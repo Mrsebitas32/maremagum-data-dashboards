@@ -288,6 +288,10 @@ check('BRUM AI grounded context & deterministic answers respect filters, univers
   assert.equal(realtimeAns.title, 'Modo de actualización de datos');
   assert.ok(realtimeAns.sections[0].text.includes('2026-12-25'));
 
+  const paidAns = answerWithDeterministicEngine('¿Cuánto invertimos en pauta y sentimiento?', ctx30);
+  const allDeterministicStr = JSON.stringify([reachAns, realtimeAns, paidAns]);
+  assert.equal(/socialinsider|brand24|apify|octoparse/i.test(allDeterministicStr), false);
+
   const sieroAns = answerWithDeterministicEngine('¿Qué cambia cuando excluimos a Sebastián Siero?', ctx30);
   assert.ok(sieroAns.sections.some((s) => (s.items || []).some((i) => i.includes('70.506'))));
 

@@ -296,8 +296,8 @@ export function buildBrumAiContext({
       reach: false,
       impressions: false,
       paid_media: false,
-      brand24: false,
-      apify: false,
+      social_listening_external: false,
+      comment_scraping: false,
       external_sentiment: false,
       ig_post_shares_available: false,
       video_views_positive_platforms: ['tiktok'],
@@ -354,7 +354,7 @@ function buildScopeNote(ctx) {
   const v = ctx.active_view;
   const u = ctx.universe_kpis;
   const s = ctx.sample_metrics;
-  return `Vista: ${v.tab_label} · Periodo: ${v.period_label} · Red: ${v.platform_label} · Marcas: ${v.brands_label} · Fuente estática Socialinsider al ${ctx.meta.last_closed_day} (universo: ${formatExact(u.total_posts)} pub. / muestra destacadas: ${s.sample_posts_count} pub., ${formatSharePct(s.sample_coverage_pct)}).`;
+  return `Vista: ${v.tab_label} · Periodo: ${v.period_label} · Red: ${v.platform_label} · Marcas: ${v.brands_label} · Monitoreo Digital Brum al ${ctx.meta.last_closed_day} (universo: ${formatExact(u.total_posts)} pub. / muestra destacadas: ${s.sample_posts_count} pub., ${formatSharePct(s.sample_coverage_pct)}).`;
 }
 
 /**
@@ -392,7 +392,7 @@ export function answerWithDeterministicEngine(questionRaw, ctx) {
       sections: [
         {
           label: 'Hallazgo principal',
-          text: 'El alcance (reach) y las impresiones no están disponibles en la instantánea actual de Socialinsider para las cuentas monitoreadas.',
+          text: 'El alcance (reach) y las impresiones no están disponibles en el monitoreo orgánico público incluido en este corte de Brum.',
         },
         {
           label: 'Evidencia numérica',
@@ -413,25 +413,38 @@ export function answerWithDeterministicEngine(questionRaw, ctx) {
     };
   }
 
-  if (/\b(pauta|inversi[oó]n|anuncio|ads|cpm|cpc|roas|brand24|apify|sentimiento)\b/.test(q)) {
+  if (/\b(pauta|inversi[oó]n|anuncio|ads|cpm|cpc|roas|brand24|apify|socialinsider|sentimiento)\b/.test(q)) {
     return {
       mode: 'deterministic',
       title: 'Fuente o capacidad fuera del alcance actual',
+      verdict:
+        'Este corte de Inteligencia Digital Brum mide únicamente el desempeño público orgánico de los canales activos; no incluye inversión en pauta pagada ni lectura de sentimiento sobre comentarios privados.',
       sections: [
         {
-          label: 'Hallazgo principal',
-          text: 'El tablero actual analiza únicamente actividad pública de redes sociales extraída vía snapshot estático de Socialinsider; no incluye pauta pagada, Brand24, Apify ni análisis de sentimiento externo.',
+          type: 'diagnosis',
+          label: 'Alcance verificado del informe',
+          text: 'Todos los indicadores visibles reflejan actividad orgánica pública consolidada por Brum sobre los perfiles monitoreados en la vista activa.',
         },
         {
-          label: 'Evidencia numérica',
+          type: 'evidence',
+          label: 'Indicadores sustitutos disponibles hoy',
           items: [
-            `Cobertura verificada: 9 marcas y 40 perfiles públicos (corte cerrado al ${ctx.meta.last_closed_day}).`,
-            'La clasificación temática actual en Contenidos y Formatos usa reglas automáticas sobre el texto de la muestra de destacadas.',
+            `Cobertura activa de esta vista: ${v.brands_label} (${u.total_channel_count} canales públicos, corte cerrado al ${ctx.meta.last_closed_day}).`,
+            `Volumen verificado del periodo (${v.period_label}): ${formatExact(u.total_engagement)} interacciones orgánicas en ${formatExact(u.total_posts)} publicaciones.`,
+            'Para evaluar retorno y tracción de campaña sin datos de pauta, utiliza Promedio por publicación, Cuota por plataforma y Ranking de eficiencia real.',
+          ],
+        },
+        {
+          type: 'actions',
+          label: 'Cómo complementar esta lectura',
+          items: [
+            'Cruza este tablero orgánico con tu reporte de pauta publicitaria (inversión y clics) para separar crecimiento orgánico de empuje pagado.',
+            'Si necesitas medir conversación abierta o sentimiento de comentarios, solicita a tu consultor Brum activar el módulo de Escucha Digital y Sentimiento.',
           ],
         },
       ],
       scopeNote,
-      followUps: ['¿Qué oportunidades estratégicas identificas?', '¿Qué formatos destacan?'],
+      followUps: ['¿Qué oportunidades estratégicas identificas?', '¿Qué formatos y redes rinden mejor?'],
     };
   }
 
@@ -441,11 +454,13 @@ export function answerWithDeterministicEngine(questionRaw, ctx) {
       title: 'Modo de actualización de datos',
       sections: [
         {
-          label: 'Hallazgo principal',
-          text: `Este dashboard funciona con una instantánea estática de Socialinsider cerrada al ${ctx.meta.last_closed_day} (hora de Guatemala); no consulta redes sociales en tiempo real.`,
+          type: 'diagnosis',
+          label: 'Frecuencia de corte',
+          text: `Este informe de Inteligencia Digital Brum opera con cortes diarios consolidados cerrados al ${ctx.meta.last_closed_day} (hora de Guatemala); no muestra métricas intradía sin cerrar.`,
         },
         {
-          label: 'Evidencia numérica',
+          type: 'evidence',
+          label: 'Ventana verificada',
           items: [
             `Cobertura histórica incluida: ${ctx.meta.coverage_days} días completos (${ctx.meta.coverage_start} al ${ctx.meta.last_closed_day}).`,
             `Ventana consultada actualmente: ${v.period_label}.`,
@@ -463,12 +478,14 @@ export function answerWithDeterministicEngine(questionRaw, ctx) {
       title: 'Disponibilidad de compartidos en Instagram',
       sections: [
         {
-          label: 'Hallazgo principal',
-          text: 'En publicaciones individuales destacadas de Instagram (153 posts en el año), el campo compartidos llega ausente (null) desde la fuente; en la serie diaria agregada se mapeó el campo reposts de Socialinsider cuando estuvo disponible.',
+          type: 'diagnosis',
+          label: 'Cobertura de la métrica',
+          text: 'En publicaciones individuales destacadas de Instagram, la plataforma no expone de forma completa los compartidos públicos; en la serie diaria agregada se consolidan únicamente los registros públicos disponibles.',
         },
         {
-          label: 'Recomendación',
-          text: 'Para Instagram interpreta principalmente Me gusta, Comentarios e Interacciones totales sin asumir cobertura completa de compartidos.',
+          type: 'actions',
+          label: 'Recomendación de lectura',
+          text: 'Para Instagram evalúa principalmente Me gusta, Comentarios e Interacciones totales, y usa TikTok y Facebook como referencia principal de viralidad por compartidos.',
         },
       ],
       scopeNote,
