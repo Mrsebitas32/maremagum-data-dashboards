@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-29T14:03:25.874Z",
+  "generated_at": "2026-12-30T16:15:28.639Z",
   "extraction_type": "static_snapshot",
-  "last_closed_day": "2026-12-28",
+  "last_closed_day": "2026-12-29",
   "coverage_start": "2025-12-25",
-  "coverage_days": 369,
+  "coverage_days": 370,
   "project": "Guatemala - santa catarina",
   "timezone": "America/Guatemala",
   "server_date_context": {
-    "current_date": "2026-12-29T14:01:12.568Z",
-    "current_date_ms": 1798552872568,
+    "current_date": "2026-12-30T16:10:09.619Z",
+    "current_date_ms": 1798647009619,
     "current_year": 2026,
     "current_month": 12,
     "current_month_name": "December",
@@ -16,43 +16,43 @@
     "note": "Use these pre-calculated ranges directly as the `date` param in analytics tools. Do not guess or hardcode year values.",
     "date_ranges": {
       "last_7_days": {
-        "start": 1797948072569,
-        "end": 1798552872569,
+        "start": 1798042209619,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "last_14_days": {
-        "start": 1797343272569,
-        "end": 1798552872569,
+        "start": 1797437409619,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "last_30_days": {
-        "start": 1795960872569,
-        "end": 1798552872569,
+        "start": 1796055009619,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "last_60_days": {
-        "start": 1793368872569,
-        "end": 1798552872569,
+        "start": 1793463009619,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "last_90_days": {
-        "start": 1790776872569,
-        "end": 1798552872569,
+        "start": 1790871009619,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "last_3_months": {
-        "start": 1790640000000,
-        "end": 1798552872569,
+        "start": 1790726400000,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "last_6_months": {
-        "start": 1782691200000,
-        "end": 1798552872569,
+        "start": 1782777600000,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "last_12_months": {
-        "start": 1766966400000,
-        "end": 1798552872569,
+        "start": 1767052800000,
+        "end": 1798647009619,
         "timezone": "America/Guatemala"
       },
       "this_month": {
@@ -177,35 +177,35 @@
       "summary": {
         "profile_id": "1519600618370362",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 34588
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 35010
+          "date": "2026-12-29",
+          "value": 35013
         },
-        "followers_net_change": 422,
-        "followers_growth_pct": 1.22
+        "followers_net_change": 425,
+        "followers_growth_pct": 1.23
       },
       "posts_summary": {
         "post_count": 412,
         "scanned": 412,
         "truncated": false,
         "totals": {
-          "engagement": 27740,
-          "likes": 15766,
-          "comments": 2667,
+          "engagement": 27752,
+          "likes": 15776,
+          "comments": 2668,
           "shares": 3085
         },
         "averages": {
-          "engagement_per_post": 67.33009708737865,
-          "engagement_rate": 0.19231675831870507
+          "engagement_per_post": 67.35922330097087,
+          "engagement_rate": 0.19238346700074507
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 35010,
+        "followers_end": 35013,
         "by_type": [
           {
             "type": "album",
@@ -216,8 +216,8 @@
           {
             "type": "photo",
             "count": 129,
-            "total_engagement": 11460,
-            "avg_engagement": 88.83720930232558
+            "total_engagement": 11472,
+            "avg_engagement": 88.93023255813954
           },
           {
             "type": "reel",
@@ -4290,12 +4290,23 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 35010,
+          "followers": 35013,
           "posts": 1,
-          "engagement": 55,
-          "likes": 42,
-          "comments": 10,
+          "engagement": 67,
+          "likes": 53,
+          "comments": 11,
           "shares": 3,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 35013,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
           "saves": null,
           "video_views": null
         }
@@ -4313,18 +4324,18 @@
       "summary": {
         "profile_id": "104123281324172",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 15784
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 16034
+          "date": "2026-12-29",
+          "value": 16031
         },
-        "followers_net_change": 250,
-        "followers_growth_pct": 1.58
+        "followers_net_change": 247,
+        "followers_growth_pct": 1.56
       },
       "posts_summary": {
         "post_count": 77,
@@ -8420,7 +8431,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 16034,
+          "followers": 16033,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 16031,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -8443,18 +8465,18 @@
       "summary": {
         "profile_id": "198103440651222",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-06-30",
           "value": 1382
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 1432
+          "date": "2026-12-29",
+          "value": 1431
         },
-        "followers_net_change": 50,
-        "followers_growth_pct": 3.62
+        "followers_net_change": 49,
+        "followers_growth_pct": 3.55
       },
       "posts_summary": {
         "post_count": 7,
@@ -12558,6 +12580,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 1431,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -12573,14 +12606,14 @@
       "summary": {
         "profile_id": "1320337504708165",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 2016
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 2015
         },
         "followers_net_change": -1,
@@ -16670,6 +16703,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 2015,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -16685,14 +16729,14 @@
       "summary": {
         "profile_id": "1406945392657620",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-07-31",
           "value": 10509
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 10883
         },
         "followers_net_change": 374,
@@ -16703,14 +16747,14 @@
         "scanned": 226,
         "truncated": false,
         "totals": {
-          "engagement": 3855,
+          "engagement": 3856,
           "likes": 1491,
           "comments": 307,
           "shares": 118
         },
         "averages": {
-          "engagement_per_post": 17.057522123893804,
-          "engagement_rate": 0.15673547848841132
+          "engagement_per_post": 17.061946902654867,
+          "engagement_rate": 0.1567761362000815
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
         "followers_end": 10883,
@@ -16730,8 +16774,8 @@
           {
             "type": "reel",
             "count": 56,
-            "total_engagement": 765,
-            "avg_engagement": 13.660714285714286
+            "total_engagement": 766,
+            "avg_engagement": 13.678571428571429
           },
           {
             "type": "link",
@@ -20794,6 +20838,17 @@
           "date": "2026-12-28",
           "followers": 10883,
           "posts": 2,
+          "engagement": 1,
+          "likes": 1,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 10883,
+          "posts": 0,
           "engagement": 0,
           "likes": 0,
           "comments": 0,
@@ -20815,18 +20870,18 @@
       "summary": {
         "profile_id": "379514369082757",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 2155
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 2160
+          "date": "2026-12-29",
+          "value": 2162
         },
-        "followers_net_change": 5,
-        "followers_growth_pct": 0.23
+        "followers_net_change": 7,
+        "followers_growth_pct": 0.32
       },
       "posts_summary": {
         "post_count": 0,
@@ -24897,7 +24952,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 2160,
+          "followers": 2161,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 2162,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -24920,59 +24986,59 @@
       "summary": {
         "profile_id": "693436940755997",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 417014
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 434884
+          "date": "2026-12-29",
+          "value": 435228
         },
-        "followers_net_change": 17870,
-        "followers_growth_pct": 4.29
+        "followers_net_change": 18214,
+        "followers_growth_pct": 4.37
       },
       "posts_summary": {
-        "post_count": 737,
-        "scanned": 737,
+        "post_count": 738,
+        "scanned": 738,
         "truncated": false,
         "totals": {
-          "engagement": 1601878,
-          "likes": 1219362,
-          "comments": 89730,
-          "shares": 43332
+          "engagement": 1602372,
+          "likes": 1219703,
+          "comments": 89784,
+          "shares": 43341
         },
         "averages": {
-          "engagement_per_post": 2173.5115332428763,
-          "engagement_rate": 0.49979110136102417
+          "engagement_per_post": 2171.2357723577234,
+          "engagement_rate": 0.498873181954682
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 434884,
+        "followers_end": 435228,
         "by_type": [
           {
             "type": "reel",
             "count": 321,
-            "total_engagement": 1229853,
-            "avg_engagement": 3831.3177570093458
+            "total_engagement": 1229905,
+            "avg_engagement": 3831.479750778816
           },
           {
             "type": "album",
-            "count": 289,
-            "total_engagement": 252024,
-            "avg_engagement": 872.0553633217993
+            "count": 290,
+            "total_engagement": 252210,
+            "avg_engagement": 869.6896551724138
           },
           {
             "type": "photo",
             "count": 94,
-            "total_engagement": 90362,
-            "avg_engagement": 961.2978723404256
+            "total_engagement": 90420,
+            "avg_engagement": 961.9148936170212
           },
           {
             "type": "link",
             "count": 17,
-            "total_engagement": 14027,
-            "avg_engagement": 825.1176470588235
+            "total_engagement": 14225,
+            "avg_engagement": 836.7647058823529
           },
           {
             "type": "video",
@@ -29033,12 +29099,23 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 434884,
+          "followers": 434983,
           "posts": 2,
-          "engagement": 744,
-          "likes": 663,
-          "comments": 58,
-          "shares": 23,
+          "engagement": 1000,
+          "likes": 893,
+          "comments": 81,
+          "shares": 26,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 435228,
+          "posts": 1,
+          "engagement": 186,
+          "likes": 151,
+          "comments": 29,
+          "shares": 6,
           "saves": null,
           "video_views": null
         }
@@ -29056,47 +29133,47 @@
       "summary": {
         "profile_id": "506688672872453",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-07-31",
           "value": 58956
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 60780
+          "date": "2026-12-29",
+          "value": 60782
         },
-        "followers_net_change": 1824,
-        "followers_growth_pct": 3.09
+        "followers_net_change": 1826,
+        "followers_growth_pct": 3.1
       },
       "posts_summary": {
-        "post_count": 555,
-        "scanned": 555,
+        "post_count": 559,
+        "scanned": 559,
         "truncated": false,
         "totals": {
-          "engagement": 21334,
-          "likes": 15211,
+          "engagement": 21345,
+          "likes": 15219,
           "comments": 1433,
-          "shares": 1072
+          "shares": 1074
         },
         "averages": {
-          "engagement_per_post": 38.43963963963964,
-          "engagement_rate": 0.06324389542553412
+          "engagement_per_post": 38.18425760286225,
+          "engagement_rate": 0.06282165378378839
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 60780,
+        "followers_end": 60782,
         "by_type": [
           {
             "type": "photo",
-            "count": 221,
-            "total_engagement": 560,
-            "avg_engagement": 2.5339366515837103
+            "count": 224,
+            "total_engagement": 565,
+            "avg_engagement": 2.5223214285714284
           },
           {
             "type": "album",
-            "count": 179,
-            "total_engagement": 3161,
-            "avg_engagement": 17.65921787709497
+            "count": 180,
+            "total_engagement": 3167,
+            "avg_engagement": 17.594444444444445
           },
           {
             "type": "reel",
@@ -33163,12 +33240,23 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 60780,
+          "followers": 60782,
           "posts": 6,
-          "engagement": 20,
-          "likes": 16,
+          "engagement": 22,
+          "likes": 17,
           "comments": 1,
-          "shares": 3,
+          "shares": 4,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 60782,
+          "posts": 4,
+          "engagement": 9,
+          "likes": 8,
+          "comments": 0,
+          "shares": 1,
           "saves": null,
           "video_views": null
         }
@@ -33186,14 +33274,14 @@
       "summary": {
         "profile_id": "1072931652853157",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 1920
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 1919
         },
         "followers_net_change": -1,
@@ -37276,6 +37364,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 1919,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -37291,41 +37390,41 @@
       "summary": {
         "profile_id": "862230784136061",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 73930
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 75663
+          "date": "2026-12-29",
+          "value": 75672
         },
-        "followers_net_change": 1733,
-        "followers_growth_pct": 2.34
+        "followers_net_change": 1742,
+        "followers_growth_pct": 2.36
       },
       "posts_summary": {
-        "post_count": 841,
-        "scanned": 841,
+        "post_count": 842,
+        "scanned": 842,
         "truncated": false,
         "totals": {
-          "engagement": 105948,
-          "likes": 83457,
-          "comments": 5868,
-          "shares": 5658
+          "engagement": 105995,
+          "likes": 83491,
+          "comments": 5872,
+          "shares": 5659
         },
         "averages": {
-          "engagement_per_post": 125.97859690844233,
-          "engagement_rate": 0.16649960602730837
+          "engagement_per_post": 125.88479809976248,
+          "engagement_rate": 0.16635584905878328
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 75663,
+        "followers_end": 75672,
         "by_type": [
           {
             "type": "photo",
-            "count": 357,
-            "total_engagement": 41086,
-            "avg_engagement": 115.08683473389355
+            "count": 358,
+            "total_engagement": 41133,
+            "avg_engagement": 114.89664804469274
           },
           {
             "type": "album",
@@ -41404,12 +41503,23 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 75663,
+          "followers": 75665,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
           "comments": 0,
           "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 75672,
+          "posts": 1,
+          "engagement": 47,
+          "likes": 42,
+          "comments": 4,
+          "shares": 1,
           "saves": null,
           "video_views": null
         }
@@ -41427,41 +41537,41 @@
       "summary": {
         "profile_id": "269055223437970",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 11110
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 11277
         },
         "followers_net_change": 167,
         "followers_growth_pct": 1.5
       },
       "posts_summary": {
-        "post_count": 75,
-        "scanned": 75,
+        "post_count": 76,
+        "scanned": 76,
         "truncated": false,
         "totals": {
-          "engagement": 6996,
-          "likes": 4065,
-          "comments": 1331,
-          "shares": 476
+          "engagement": 7021,
+          "likes": 4079,
+          "comments": 1332,
+          "shares": 481
         },
         "averages": {
-          "engagement_per_post": 93.28,
-          "engagement_rate": 0.8271703467234194
+          "engagement_per_post": 92.38157894736842,
+          "engagement_rate": 0.8192035022379038
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
         "followers_end": 11277,
         "by_type": [
           {
             "type": "photo",
-            "count": 50,
-            "total_engagement": 4674,
-            "avg_engagement": 93.48
+            "count": 51,
+            "total_engagement": 4699,
+            "avg_engagement": 92.13725490196079
           },
           {
             "type": "album",
@@ -45542,6 +45652,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 11277,
+          "posts": 1,
+          "engagement": 25,
+          "likes": 19,
+          "comments": 1,
+          "shares": 5,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -45557,14 +45678,14 @@
       "summary": {
         "profile_id": "344238689658956",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-09-30",
           "value": 4647
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 4764
         },
         "followers_net_change": 117,
@@ -49666,6 +49787,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 4764,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -49681,14 +49813,14 @@
       "summary": {
         "profile_id": "1376767655696146",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-06-30",
           "value": 1482
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 1535
         },
         "followers_net_change": 53,
@@ -53796,6 +53928,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 1535,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -53811,18 +53954,18 @@
       "summary": {
         "profile_id": "1804620573087963",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 2018
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 2019
+          "date": "2026-12-29",
+          "value": 2020
         },
-        "followers_net_change": 1,
-        "followers_growth_pct": 0.05
+        "followers_net_change": 2,
+        "followers_growth_pct": 0.1
       },
       "posts_summary": {
         "post_count": 0,
@@ -57901,6 +58044,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 2020,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -57916,18 +58070,18 @@
       "summary": {
         "profile_id": "1227950957284190",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 4652
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 4734
+          "date": "2026-12-29",
+          "value": 4738
         },
-        "followers_net_change": 82,
-        "followers_growth_pct": 1.76
+        "followers_net_change": 86,
+        "followers_growth_pct": 1.85
       },
       "posts_summary": {
         "post_count": 1,
@@ -62005,7 +62159,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 4734,
+          "followers": 4737,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 4738,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -62028,18 +62193,18 @@
       "summary": {
         "profile_id": "717879738380059",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 1373
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 1378
+          "date": "2026-12-29",
+          "value": 1381
         },
-        "followers_net_change": 5,
-        "followers_growth_pct": 0.36
+        "followers_net_change": 8,
+        "followers_growth_pct": 0.58
       },
       "posts_summary": {
         "post_count": 0,
@@ -66110,7 +66275,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 1378,
+          "followers": 1380,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 1381,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -66133,14 +66309,14 @@
       "summary": {
         "profile_id": "144270112736132",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 1288
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 1288
         },
         "followers_net_change": 0,
@@ -70223,6 +70399,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 1288,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -70238,18 +70425,18 @@
       "summary": {
         "profile_id": "103970618456827",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 8309
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 8441
+          "date": "2026-12-29",
+          "value": 8443
         },
-        "followers_net_change": 132,
-        "followers_growth_pct": 1.59
+        "followers_net_change": 134,
+        "followers_growth_pct": 1.61
       },
       "posts_summary": {
         "post_count": 36,
@@ -74345,7 +74532,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 8441,
+          "followers": 8442,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 8443,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -74368,18 +74566,18 @@
       "summary": {
         "profile_id": "398085524081904",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-07-31",
           "value": 10497
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 10987
+          "date": "2026-12-29",
+          "value": 10986
         },
-        "followers_net_change": 490,
-        "followers_growth_pct": 4.67
+        "followers_net_change": 489,
+        "followers_growth_pct": 4.66
       },
       "posts_summary": {
         "post_count": 21,
@@ -78477,6 +78675,17 @@
           "shares": 0,
           "saves": null,
           "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 10986,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
         }
       ]
     },
@@ -78492,18 +78701,18 @@
       "summary": {
         "profile_id": "941050385995293",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-12-15",
           "value": 2358
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 2365
+          "date": "2026-12-29",
+          "value": 2364
         },
-        "followers_net_change": 7,
-        "followers_growth_pct": 0.3
+        "followers_net_change": 6,
+        "followers_growth_pct": 0.25
       },
       "posts_summary": {
         "post_count": 1,
@@ -82581,7 +82790,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 2365,
+          "followers": 2364,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": null
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 2364,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -82604,18 +82824,18 @@
       "summary": {
         "profile_id": "anam_guatemala",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 1381
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 1814
+          "date": "2026-12-29",
+          "value": 1810
         },
-        "followers_net_change": 433,
-        "followers_growth_pct": 31.35
+        "followers_net_change": 429,
+        "followers_growth_pct": 31.06
       },
       "posts_summary": {
         "post_count": 151,
@@ -86705,10 +86925,21 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 1814,
+          "followers": 1810,
           "posts": 1,
           "engagement": 3,
           "likes": 3,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 1810,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
           "comments": 0,
           "shares": 0,
           "saves": null,
@@ -86728,14 +86959,14 @@
       "summary": {
         "profile_id": "anggisiero",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 817
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 1065
         },
         "followers_net_change": 248,
@@ -90837,6 +91068,17 @@
           "shares": 0,
           "saves": null,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 1065,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
         }
       ]
     },
@@ -90852,41 +91094,41 @@
       "summary": {
         "profile_id": "muniscp",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 8301
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 11101
+          "date": "2026-12-29",
+          "value": 11096
         },
-        "followers_net_change": 2800,
-        "followers_growth_pct": 33.73
+        "followers_net_change": 2795,
+        "followers_growth_pct": 33.67
       },
       "posts_summary": {
-        "post_count": 395,
-        "scanned": 395,
+        "post_count": 396,
+        "scanned": 396,
         "truncated": false,
         "totals": {
-          "engagement": 27212,
-          "likes": 27076,
+          "engagement": 27232,
+          "likes": 27096,
           "comments": 136,
           "shares": 0
         },
         "averages": {
-          "engagement_per_post": 68.89113924050633,
-          "engagement_rate": 0.6205849855013633
+          "engagement_per_post": 68.76767676767676,
+          "engagement_rate": 0.6197519535659405
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 11101,
+        "followers_end": 11096,
         "by_type": [
           {
             "type": "image",
-            "count": 282,
-            "total_engagement": 15294,
-            "avg_engagement": 54.234042553191486
+            "count": 283,
+            "total_engagement": 15314,
+            "avg_engagement": 54.113074204947
           },
           {
             "type": "carousel_album",
@@ -94953,10 +95195,21 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 11101,
+          "followers": 11099,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 11096,
+          "posts": 1,
+          "engagement": 20,
+          "likes": 20,
           "comments": 0,
           "shares": 0,
           "saves": null,
@@ -94976,41 +95229,41 @@
       "summary": {
         "profile_id": "ppemguate",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 263
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 350
+          "date": "2026-12-29",
+          "value": 351
         },
-        "followers_net_change": 87,
-        "followers_growth_pct": 33.08
+        "followers_net_change": 88,
+        "followers_growth_pct": 33.46
       },
       "posts_summary": {
-        "post_count": 71,
-        "scanned": 71,
+        "post_count": 72,
+        "scanned": 72,
         "truncated": false,
         "totals": {
-          "engagement": 489,
-          "likes": 467,
+          "engagement": 492,
+          "likes": 470,
           "comments": 22,
           "shares": 0
         },
         "averages": {
-          "engagement_per_post": 6.887323943661972,
-          "engagement_rate": 1.967806841046278
+          "engagement_per_post": 6.833333333333333,
+          "engagement_rate": 1.9468186134852798
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 350,
+        "followers_end": 351,
         "by_type": [
           {
             "type": "image",
-            "count": 47,
-            "total_engagement": 242,
-            "avg_engagement": 5.148936170212766
+            "count": 48,
+            "total_engagement": 245,
+            "avg_engagement": 5.104166666666667
           },
           {
             "type": "carousel_album",
@@ -99077,10 +99330,21 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 350,
+          "followers": 351,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 351,
+          "posts": 1,
+          "engagement": 3,
+          "likes": 3,
           "comments": 0,
           "shares": 0,
           "saves": null,
@@ -99100,47 +99364,47 @@
       "summary": {
         "profile_id": "sebastiansiero",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 28900
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 38015
+          "date": "2026-12-29",
+          "value": 38008
         },
-        "followers_net_change": 9115,
-        "followers_growth_pct": 31.54
+        "followers_net_change": 9108,
+        "followers_growth_pct": 31.52
       },
       "posts_summary": {
-        "post_count": 519,
-        "scanned": 519,
+        "post_count": 520,
+        "scanned": 520,
         "truncated": false,
         "totals": {
-          "engagement": 369046,
-          "likes": 347087,
-          "comments": 21959,
+          "engagement": 369197,
+          "likes": 347237,
+          "comments": 21960,
           "shares": 0
         },
         "averages": {
-          "engagement_per_post": 711.0712909441233,
-          "engagement_rate": 1.8705018833200666
+          "engagement_per_post": 709.9942307692307,
+          "engagement_rate": 1.8680126046338423
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 38015,
+        "followers_end": 38008,
         "by_type": [
           {
             "type": "reel",
             "count": 288,
-            "total_engagement": 320717,
-            "avg_engagement": 1113.6006944444443
+            "total_engagement": 320751,
+            "avg_engagement": 1113.71875
           },
           {
             "type": "carousel_album",
-            "count": 184,
-            "total_engagement": 39591,
-            "avg_engagement": 215.16847826086956
+            "count": 185,
+            "total_engagement": 39708,
+            "avg_engagement": 214.63783783783785
           },
           {
             "type": "image",
@@ -103201,12 +103465,23 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 38015,
+          "followers": 38012,
           "posts": 1,
-          "engagement": 111,
-          "likes": 106,
-          "comments": 5,
+          "engagement": 142,
+          "likes": 136,
+          "comments": 6,
           "shares": 3,
+          "saves": null,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 38008,
+          "posts": 1,
+          "engagement": 117,
+          "likes": 117,
+          "comments": 0,
+          "shares": 0,
           "saves": null,
           "video_views": 0
         }
@@ -103224,14 +103499,14 @@
       "summary": {
         "profile_id": "anamguatemala",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 2661
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 3224
         },
         "followers_net_change": 563,
@@ -107321,6 +107596,17 @@
           "shares": 0,
           "saves": 0,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 3224,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
         }
       ]
     },
@@ -107336,18 +107622,18 @@
       "summary": {
         "profile_id": "farandulapolitica",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 6092
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 7543
+          "date": "2026-12-29",
+          "value": 7542
         },
-        "followers_net_change": 1451,
-        "followers_growth_pct": 23.82
+        "followers_net_change": 1450,
+        "followers_growth_pct": 23.8
       },
       "posts_summary": {
         "post_count": 27,
@@ -111425,7 +111711,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 7543,
+          "followers": 7542,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 7542,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -111448,18 +111745,18 @@
       "summary": {
         "profile_id": "ingenierosiero",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-04-30",
           "value": 680
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 831
+          "date": "2026-12-29",
+          "value": 830
         },
-        "followers_net_change": 151,
-        "followers_growth_pct": 22.21
+        "followers_net_change": 150,
+        "followers_growth_pct": 22.06
       },
       "posts_summary": {
         "post_count": 25,
@@ -115537,7 +115834,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 831,
+          "followers": 830,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 830,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -115560,41 +115868,41 @@
       "summary": {
         "profile_id": "infoguate",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 11734
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 14347
+          "date": "2026-12-29",
+          "value": 14348
         },
-        "followers_net_change": 2613,
-        "followers_growth_pct": 22.27
+        "followers_net_change": 2614,
+        "followers_growth_pct": 22.28
       },
       "posts_summary": {
         "post_count": 24,
         "scanned": 24,
         "truncated": false,
         "totals": {
-          "engagement": 6206,
-          "likes": 4356,
-          "comments": 525,
-          "shares": 964
+          "engagement": 6303,
+          "likes": 4405,
+          "comments": 541,
+          "shares": 993
         },
         "averages": {
-          "engagement_per_post": 258.5833333333333,
-          "engagement_rate": 1.8023512464859086
+          "engagement_per_post": 262.625,
+          "engagement_rate": 1.8303944800669083
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 14347,
+        "followers_end": 14348,
         "by_type": [
           {
             "type": "video",
             "count": 24,
-            "total_engagement": 6206,
-            "avg_engagement": 258.5833333333333
+            "total_engagement": 6303,
+            "avg_engagement": 262.625
           }
         ]
       },
@@ -119649,14 +119957,25 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 14347,
+          "followers": 14340,
           "posts": 1,
-          "engagement": 195,
-          "likes": 129,
-          "comments": 11,
-          "shares": 48,
-          "saves": 7,
-          "video_views": 2300
+          "engagement": 292,
+          "likes": 178,
+          "comments": 27,
+          "shares": 77,
+          "saves": 10,
+          "video_views": 3389
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 14348,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
         }
       ]
     },
@@ -119672,18 +119991,18 @@
       "summary": {
         "profile_id": "muniscp",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 7364
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 8868
+          "date": "2026-12-29",
+          "value": 8872
         },
-        "followers_net_change": 1504,
-        "followers_growth_pct": 20.42
+        "followers_net_change": 1508,
+        "followers_growth_pct": 20.48
       },
       "posts_summary": {
         "post_count": 31,
@@ -123761,7 +124080,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 8868,
+          "followers": 8866,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 8872,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -123784,41 +124114,41 @@
       "summary": {
         "profile_id": "mistersiero",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 5368
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 7038
+          "date": "2026-12-29",
+          "value": 7034
         },
-        "followers_net_change": 1670,
-        "followers_growth_pct": 31.11
+        "followers_net_change": 1666,
+        "followers_growth_pct": 31.04
       },
       "posts_summary": {
-        "post_count": 108,
-        "scanned": 108,
+        "post_count": 109,
+        "scanned": 109,
         "truncated": false,
         "totals": {
-          "engagement": 16788,
-          "likes": 14494,
-          "comments": 591,
+          "engagement": 16795,
+          "likes": 14500,
+          "comments": 592,
           "shares": 633
         },
         "averages": {
-          "engagement_per_post": 155.44444444444446,
-          "engagement_rate": 2.2086451327713053
+          "engagement_per_post": 154.08256880733944,
+          "engagement_rate": 2.190539789697746
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 7038,
+        "followers_end": 7034,
         "by_type": [
           {
             "type": "video",
-            "count": 108,
-            "total_engagement": 16788,
-            "avg_engagement": 155.44444444444446
+            "count": 109,
+            "total_engagement": 16795,
+            "avg_engagement": 154.08256880733944
           }
         ]
       },
@@ -127881,6 +128211,17 @@
           "shares": 0,
           "saves": 0,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 7034,
+          "posts": 1,
+          "engagement": 7,
+          "likes": 6,
+          "comments": 1,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 90
         }
       ]
     },
@@ -127896,18 +128237,18 @@
       "summary": {
         "profile_id": "obras.pinula",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-06-30",
           "value": 757
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 845
+          "date": "2026-12-29",
+          "value": 846
         },
-        "followers_net_change": 88,
-        "followers_growth_pct": 11.62
+        "followers_net_change": 89,
+        "followers_growth_pct": 11.76
       },
       "posts_summary": {
         "post_count": 44,
@@ -131985,7 +132326,18 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 845,
+          "followers": 844,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 846,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -132008,14 +132360,14 @@
       "summary": {
         "profile_id": "partidounionistascp",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-09-30",
           "value": 201
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 272
         },
         "followers_net_change": 71,
@@ -136105,6 +136457,17 @@
           "shares": 0,
           "saves": 0,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 272,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
         }
       ]
     },
@@ -136120,17 +136483,17 @@
       "summary": {
         "profile_id": "sebastiansiero",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 147143
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 187311
+          "date": "2026-12-29",
+          "value": 187316
         },
-        "followers_net_change": 40168,
+        "followers_net_change": 40173,
         "followers_growth_pct": 27.3
       },
       "posts_summary": {
@@ -136138,23 +136501,23 @@
         "scanned": 425,
         "truncated": false,
         "totals": {
-          "engagement": 1562121,
-          "likes": 1361462,
-          "comments": 33213,
-          "shares": 93649
+          "engagement": 1562182,
+          "likes": 1361518,
+          "comments": 33214,
+          "shares": 93651
         },
         "averages": {
-          "engagement_per_post": 3675.5788235294117,
-          "engagement_rate": 1.9622866908667465
+          "engagement_per_post": 3675.7223529411763,
+          "engagement_rate": 1.9623109360338553
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 187311,
+        "followers_end": 187316,
         "by_type": [
           {
             "type": "video",
             "count": 425,
-            "total_engagement": 1562121,
-            "avg_engagement": 3675.5788235294117
+            "total_engagement": 1562182,
+            "avg_engagement": 3675.7223529411763
           }
         ]
       },
@@ -140217,6 +140580,17 @@
           "shares": 6,
           "saves": 9,
           "video_views": 1188
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 187316,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": 0,
+          "video_views": 0
         }
       ]
     },
@@ -140232,41 +140606,41 @@
       "summary": {
         "profile_id": "sierolover",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2026-07-31",
           "value": 20985
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 22883
+          "date": "2026-12-29",
+          "value": 22884
         },
-        "followers_net_change": 1898,
-        "followers_growth_pct": 9.04
+        "followers_net_change": 1899,
+        "followers_growth_pct": 9.05
       },
       "posts_summary": {
-        "post_count": 69,
-        "scanned": 69,
+        "post_count": 70,
+        "scanned": 70,
         "truncated": false,
         "totals": {
-          "engagement": 23122,
-          "likes": 19874,
+          "engagement": 23310,
+          "likes": 20039,
           "comments": 0,
-          "shares": 2346
+          "shares": 2365
         },
         "averages": {
-          "engagement_per_post": 335.1014492753623,
-          "engagement_rate": 1.4644122242510262
+          "engagement_per_post": 333,
+          "engagement_rate": 1.455165180912428
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
-        "followers_end": 22883,
+        "followers_end": 22884,
         "by_type": [
           {
             "type": "video",
-            "count": 69,
-            "total_engagement": 23122,
-            "avg_engagement": 335.1014492753623
+            "count": 70,
+            "total_engagement": 23310,
+            "avg_engagement": 333
           }
         ]
       },
@@ -144321,14 +144695,25 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 22883,
+          "followers": 22880,
           "posts": 1,
-          "engagement": 208,
-          "likes": 171,
+          "engagement": 281,
+          "likes": 225,
           "comments": 0,
-          "shares": 26,
-          "saves": 11,
-          "video_views": 3722
+          "shares": 42,
+          "saves": 14,
+          "video_views": 5140
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 22884,
+          "posts": 1,
+          "engagement": 115,
+          "likes": 111,
+          "comments": 0,
+          "shares": 3,
+          "saves": 1,
+          "video_views": 1571
         }
       ]
     },
@@ -144344,41 +144729,41 @@
       "summary": {
         "profile_id": "sierofans",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 4501
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 5954
         },
         "followers_net_change": 1453,
         "followers_growth_pct": 32.28
       },
       "posts_summary": {
-        "post_count": 106,
-        "scanned": 106,
+        "post_count": 107,
+        "scanned": 107,
         "truncated": false,
         "totals": {
-          "engagement": 14712,
-          "likes": 12984,
-          "comments": 468,
-          "shares": 453
+          "engagement": 14749,
+          "likes": 13014,
+          "comments": 469,
+          "shares": 456
         },
         "averages": {
-          "engagement_per_post": 138.79245283018867,
-          "engagement_rate": 2.331079154017277
+          "engagement_per_post": 137.84112149532712,
+          "engagement_rate": 2.315101133613153
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
         "followers_end": 5954,
         "by_type": [
           {
             "type": "video",
-            "count": 106,
-            "total_engagement": 14712,
-            "avg_engagement": 138.79245283018867
+            "count": 107,
+            "total_engagement": 14749,
+            "avg_engagement": 137.84112149532712
           }
         ]
       },
@@ -148433,7 +148818,7 @@
         },
         {
           "date": "2026-12-28",
-          "followers": 5954,
+          "followers": 5952,
           "posts": 0,
           "engagement": 0,
           "likes": 0,
@@ -148441,6 +148826,17 @@
           "shares": 0,
           "saves": 0,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 5954,
+          "posts": 1,
+          "engagement": 37,
+          "likes": 30,
+          "comments": 1,
+          "shares": 3,
+          "saves": 3,
+          "video_views": 555
         }
       ]
     },
@@ -148456,14 +148852,14 @@
       "summary": {
         "profile_id": "4909691359",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 3497
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 4245
         },
         "followers_net_change": 748,
@@ -152559,6 +152955,17 @@
           "shares": 0,
           "saves": null,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 4245,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
         }
       ]
     },
@@ -152574,22 +152981,22 @@
       "summary": {
         "profile_id": "1563162283840532483",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 104
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 40
         },
         "followers_net_change": -64,
         "followers_growth_pct": -61.54
       },
       "posts_summary": {
-        "post_count": 69,
-        "scanned": 69,
+        "post_count": 70,
+        "scanned": 70,
         "truncated": false,
         "totals": {
           "engagement": 16,
@@ -152598,17 +153005,17 @@
           "shares": 0
         },
         "averages": {
-          "engagement_per_post": 0.2318840579710145,
-          "engagement_rate": 0.5797101449275363
+          "engagement_per_post": 0.22857142857142856,
+          "engagement_rate": 0.5714285714285714
         },
         "engagement_rate_method": "avg_engagement_per_post * 100 / followers_at_period_end (Socialinsider app method)",
         "followers_end": 40,
         "by_type": [
           {
             "type": "photo",
-            "count": 58,
+            "count": 59,
             "total_engagement": 16,
-            "avg_engagement": 0.27586206896551724
+            "avg_engagement": 0.2711864406779661
           },
           {
             "type": "video",
@@ -156677,6 +157084,17 @@
           "shares": 0,
           "saves": null,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 40,
+          "posts": 1,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
         }
       ]
     },
@@ -156692,18 +157110,18 @@
       "summary": {
         "profile_id": "143108901",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 9660
         },
         "followers_end": {
-          "date": "2026-12-28",
-          "value": 9892
+          "date": "2026-12-29",
+          "value": 9891
         },
-        "followers_net_change": 232,
-        "followers_growth_pct": 2.4
+        "followers_net_change": 231,
+        "followers_growth_pct": 2.39
       },
       "posts_summary": {
         "post_count": 16,
@@ -160795,6 +161213,17 @@
           "shares": 0,
           "saves": null,
           "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
+          "followers": 9891,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
         }
       ]
     },
@@ -160810,14 +161239,14 @@
       "summary": {
         "profile_id": "4827013193",
         "period_start": "2025-12-25",
-        "period_end": "2026-12-28",
-        "row_count": 369,
+        "period_end": "2026-12-29",
+        "row_count": 370,
         "followers_start": {
           "date": "2025-12-25",
           "value": 6043
         },
         "followers_end": {
-          "date": "2026-12-28",
+          "date": "2026-12-29",
           "value": 7219
         },
         "followers_net_change": 1176,
@@ -164911,6 +165340,17 @@
         },
         {
           "date": "2026-12-28",
+          "followers": 7218,
+          "posts": 0,
+          "engagement": 0,
+          "likes": 0,
+          "comments": 0,
+          "shares": 0,
+          "saves": null,
+          "video_views": 0
+        },
+        {
+          "date": "2026-12-29",
           "followers": 7219,
           "posts": 0,
           "engagement": 0,
@@ -172514,6 +172954,29 @@
       "brand": "Municipalidad Santa Catarina"
     },
     {
+      "uid": "facebook::693436940755997_1782729169876541",
+      "id": "693436940755997_1782729169876541",
+      "profile_key": "facebook::693436940755997",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-28T03:49:09.000Z",
+      "date": "2026-12-27",
+      "type": "reel",
+      "caption": "🚨🚨🚨 ¡No importa el día ni la hora, aquí nadie se queda tirado! Seguimos solucionando.",
+      "engagement": 621,
+      "post_engagement_rate": 0.14268,
+      "likes": 523,
+      "comments": 33,
+      "shares": 0,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/reel/1176180068540043/",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/693436940755997_1782729169876541.jpeg",
+      "hashtags": [],
+      "profile_name": "Sebastian Siero",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/693436940755997.jpeg",
+      "brand": "Oficiales Sebastian Siero"
+    },
+    {
       "uid": "twitter::2103602375718035763",
       "id": "2103602375718035763",
       "profile_key": "twitter::4827013193",
@@ -172813,29 +173276,6 @@
       "profile_name": "Muni Santa Catarina Pinula",
       "profile_pic": "https://imgs.socialinsider.io/instagram/muniscp.jpeg",
       "brand": "Municipalidad Santa Catarina"
-    },
-    {
-      "uid": "facebook::693436940755997_1782729169876541",
-      "id": "693436940755997_1782729169876541",
-      "profile_key": "facebook::693436940755997",
-      "platform": "facebook",
-      "profile_type": "facebook_page",
-      "created_time": "2026-12-28T03:49:09.000Z",
-      "date": "2026-12-27",
-      "type": "reel",
-      "caption": "🚨🚨🚨 ¡No importa el día ni la hora, aquí nadie se queda tirado! Seguimos solucionando.",
-      "engagement": 569,
-      "post_engagement_rate": 0.13084,
-      "likes": 478,
-      "comments": 31,
-      "shares": 0,
-      "video_views": null,
-      "permalink": "https://www.facebook.com/reel/1176180068540043/",
-      "picture": "https://imgs.socialinsider.io/facebook/2026/12/693436940755997_1782729169876541.jpeg",
-      "hashtags": [],
-      "profile_name": "Sebastian Siero",
-      "profile_pic": "https://imgs.socialinsider.io/facebook/693436940755997.jpeg",
-      "brand": "Oficiales Sebastian Siero"
     },
     {
       "uid": "facebook::693436940755997_1767574601391998",
@@ -173298,6 +173738,29 @@
       "brand": "Oficiales Sebastian Siero"
     },
     {
+      "uid": "facebook::693436940755997_1783546259794832",
+      "id": "693436940755997_1783546259794832",
+      "profile_key": "facebook::693436940755997",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-28T21:57:47.000Z",
+      "date": "2026-12-28",
+      "type": "link",
+      "caption": "Acá andamos supervisando que hayan quedado bien y estén funcionando los nuevos tótems de seguridad que estamos instalando por todo el munici…",
+      "engagement": 517,
+      "post_engagement_rate": 0.11879,
+      "likes": 403,
+      "comments": 50,
+      "shares": 6,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1752847802864678/posts/1783546259794832",
+      "picture": "",
+      "hashtags": [],
+      "profile_name": "Sebastian Siero",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/693436940755997.jpeg",
+      "brand": "Oficiales Sebastian Siero"
+    },
+    {
       "uid": "facebook::103970618456827_1466500228864170",
       "id": "103970618456827_1466500228864170",
       "profile_key": "facebook::103970618456827",
@@ -173411,6 +173874,29 @@
       "profile_name": "farandulapolitica",
       "profile_pic": "https://imgs.socialinsider.io/tiktok/farandulapolitica.jpeg",
       "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "tiktok::7724207524504669441",
+      "id": "7724207524504669441",
+      "profile_key": "tiktok::sebastiansiero",
+      "platform": "tiktok",
+      "profile_type": "tiktok_profile",
+      "created_time": "2026-12-28T04:30:19.000Z",
+      "date": "2026-12-27",
+      "type": "video",
+      "caption": "🚨🚨🚨 ¡No importa el día ni la hora, aquí nadie se queda tirado! Seguimos solucionando. #fyp #fypシ゚viral #emergencia #seguridad #viral ",
+      "engagement": 502,
+      "post_engagement_rate": 0.268,
+      "likes": 470,
+      "comments": 7,
+      "shares": 8,
+      "video_views": 8134,
+      "permalink": "http://tiktok.com/@sebastiansiero/video/7724207524504669441",
+      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/sebastiansiero_7724207524504669441.jpeg",
+      "hashtags": [],
+      "profile_name": "sebastiansiero",
+      "profile_pic": "https://imgs.socialinsider.io/tiktok/sebastiansiero.jpeg",
+      "brand": "Oficiales Sebastian Siero"
     },
     {
       "uid": "facebook::862230784136061_1372676908228310",
@@ -173595,6 +174081,29 @@
       "profile_name": "Muni Santa Catarina Pinula",
       "profile_pic": "https://imgs.socialinsider.io/instagram/muniscp.jpeg",
       "brand": "Municipalidad Santa Catarina"
+    },
+    {
+      "uid": "facebook::693436940755997_1783475259801932",
+      "id": "693436940755997_1783475259801932",
+      "profile_key": "facebook::693436940755997",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-28T19:57:26.000Z",
+      "date": "2026-12-28",
+      "type": "photo",
+      "caption": "Todo el equipo municipal lamenta el fallecimiento de Steven Escobar, quien formaba parte de nuestro equipo de Catastro. Que Dios llene de fo…",
+      "engagement": 483,
+      "post_engagement_rate": 0.11098,
+      "likes": 249,
+      "comments": 31,
+      "shares": 20,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1752847802864678/posts/1783475259801932",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/693436940755997_1783475259801932.jpeg",
+      "hashtags": [],
+      "profile_name": "Sebastian Siero",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/693436940755997.jpeg",
+      "brand": "Oficiales Sebastian Siero"
     },
     {
       "uid": "facebook::693436940755997_1761849068631218",
@@ -174015,29 +174524,6 @@
       "brand": "Municipalidad Santa Catarina"
     },
     {
-      "uid": "tiktok::7724207524504669441",
-      "id": "7724207524504669441",
-      "profile_key": "tiktok::sebastiansiero",
-      "platform": "tiktok",
-      "profile_type": "tiktok_profile",
-      "created_time": "2026-12-28T04:30:19.000Z",
-      "date": "2026-12-27",
-      "type": "video",
-      "caption": "🚨🚨🚨 ¡No importa el día ni la hora, aquí nadie se queda tirado! Seguimos solucionando. #fyp #fypシ゚viral #emergencia #seguridad #viral ",
-      "engagement": 441,
-      "post_engagement_rate": 0.23544,
-      "likes": 414,
-      "comments": 6,
-      "shares": 6,
-      "video_views": 7008,
-      "permalink": "http://tiktok.com/@sebastiansiero/video/7724207524504669441",
-      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/sebastiansiero_7724207524504669441.jpeg",
-      "hashtags": [],
-      "profile_name": "sebastiansiero",
-      "profile_pic": "https://imgs.socialinsider.io/tiktok/sebastiansiero.jpeg",
-      "brand": "Oficiales Sebastian Siero"
-    },
-    {
       "uid": "facebook::862230784136061_1602650585230940",
       "id": "862230784136061_1602650585230940",
       "profile_key": "facebook::862230784136061",
@@ -174107,29 +174593,6 @@
       "profile_name": "Municipalidad de Santa Catarina Pinula",
       "profile_pic": "https://imgs.socialinsider.io/facebook/862230784136061.jpeg",
       "brand": "Municipalidad Santa Catarina"
-    },
-    {
-      "uid": "facebook::693436940755997_1783475259801932",
-      "id": "693436940755997_1783475259801932",
-      "profile_key": "facebook::693436940755997",
-      "platform": "facebook",
-      "profile_type": "facebook_page",
-      "created_time": "2026-12-28T19:57:26.000Z",
-      "date": "2026-12-28",
-      "type": "photo",
-      "caption": "Todo el equipo municipal lamenta el fallecimiento de Steven Escobar, quien formaba parte de nuestro equipo de Catastro. Que Dios llene de fo…",
-      "engagement": 425,
-      "post_engagement_rate": 0.09773,
-      "likes": 213,
-      "comments": 30,
-      "shares": 19,
-      "video_views": null,
-      "permalink": "https://www.facebook.com/1752847802864678/posts/1783475259801932",
-      "picture": "https://imgs.socialinsider.io/facebook/2026/12/693436940755997_1783475259801932.jpeg",
-      "hashtags": [],
-      "profile_name": "Sebastian Siero",
-      "profile_pic": "https://imgs.socialinsider.io/facebook/693436940755997.jpeg",
-      "brand": "Oficiales Sebastian Siero"
     },
     {
       "uid": "tiktok::7717440888909171989",
@@ -175890,29 +176353,6 @@
       "brand": "Fandoms"
     },
     {
-      "uid": "facebook::693436940755997_1783546259794832",
-      "id": "693436940755997_1783546259794832",
-      "profile_key": "facebook::693436940755997",
-      "platform": "facebook",
-      "profile_type": "facebook_page",
-      "created_time": "2026-12-28T21:57:47.000Z",
-      "date": "2026-12-28",
-      "type": "link",
-      "caption": "Acá andamos supervisando que hayan quedado bien y estén funcionando los nuevos tótems de seguridad que estamos instalando por todo el munici…",
-      "engagement": 319,
-      "post_engagement_rate": 0.07335,
-      "likes": 253,
-      "comments": 28,
-      "shares": 4,
-      "video_views": null,
-      "permalink": "https://www.facebook.com/1752847802864678/posts/1783546259794832",
-      "picture": "",
-      "hashtags": [],
-      "profile_name": "Sebastian Siero",
-      "profile_pic": "https://imgs.socialinsider.io/facebook/693436940755997.jpeg",
-      "brand": "Oficiales Sebastian Siero"
-    },
-    {
       "uid": "facebook::104123281324172_1850514833059395",
       "id": "104123281324172_1850514833059395",
       "profile_key": "facebook::104123281324172",
@@ -176375,6 +176815,29 @@
       "brand": "Oficiales Sebastian Siero"
     },
     {
+      "uid": "tiktok::7724419175216614663",
+      "id": "7724419175216614663",
+      "profile_key": "tiktok::infoguate",
+      "platform": "tiktok",
+      "profile_type": "tiktok_profile",
+      "created_time": "2026-12-28T18:11:51.000Z",
+      "date": "2026-12-28",
+      "type": "video",
+      "caption": "Karla la hija de Sofia Hernandez, busca llevar el narcotrafico a Quetzaltenango, no permitamos que eso suceda. #Guatemala #Congreso #Noticia…",
+      "engagement": 292,
+      "post_engagement_rate": 2.03513,
+      "likes": 178,
+      "comments": 27,
+      "shares": 77,
+      "video_views": 3389,
+      "permalink": "http://tiktok.com/@infoguate/video/7724419175216614663",
+      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/infoguate_7724419175216614663.jpeg",
+      "hashtags": [],
+      "profile_name": "infoguate",
+      "profile_pic": "https://imgs.socialinsider.io/tiktok/infoguate.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
       "uid": "facebook::862230784136061_1320555870107081",
       "id": "862230784136061_1320555870107081",
       "profile_key": "facebook::862230784136061",
@@ -176676,6 +177139,29 @@
       "profile_name": "sebastiansiero",
       "profile_pic": "https://imgs.socialinsider.io/tiktok/sebastiansiero.jpeg",
       "brand": "Oficiales Sebastian Siero"
+    },
+    {
+      "uid": "tiktok::7724416003374877959",
+      "id": "7724416003374877959",
+      "profile_key": "tiktok::sierolover",
+      "platform": "tiktok",
+      "profile_type": "tiktok_profile",
+      "created_time": "2026-12-28T17:59:34.000Z",
+      "date": "2026-12-28",
+      "type": "video",
+      "caption": "Cuando el canchito me giña, yo inmediatamente 🥰🥰.  #fypppppppppppppppppppppppppppppppppppppppppppp #fypagee #fypシ゚viral#fypシ゚viral🖤video …",
+      "engagement": 281,
+      "post_engagement_rate": 1.22793,
+      "likes": 225,
+      "comments": 0,
+      "shares": 42,
+      "video_views": 5140,
+      "permalink": "http://tiktok.com/@sierolover/video/7724416003374877959",
+      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/sierolover_7724416003374877959.jpeg",
+      "hashtags": [],
+      "profile_name": "sierolover",
+      "profile_pic": "https://imgs.socialinsider.io/tiktok/sierolover.jpeg",
+      "brand": "Fandoms"
     },
     {
       "uid": "instagram::17984663289042417",
@@ -178900,29 +179386,6 @@
       "brand": "Oficiales Sebastian Siero"
     },
     {
-      "uid": "tiktok::7724416003374877959",
-      "id": "7724416003374877959",
-      "profile_key": "tiktok::sierolover",
-      "platform": "tiktok",
-      "profile_type": "tiktok_profile",
-      "created_time": "2026-12-28T17:59:34.000Z",
-      "date": "2026-12-28",
-      "type": "video",
-      "caption": "Cuando el canchito me giña, yo inmediatamente 🥰🥰.  #fypppppppppppppppppppppppppppppppppppppppppppp #fypagee #fypシ゚viral#fypシ゚viral🖤video …",
-      "engagement": 208,
-      "post_engagement_rate": 0.90897,
-      "likes": 171,
-      "comments": 0,
-      "shares": 26,
-      "video_views": 3722,
-      "permalink": "http://tiktok.com/@sierolover/video/7724416003374877959",
-      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/sierolover_7724416003374877959.jpeg",
-      "hashtags": [],
-      "profile_name": "sierolover",
-      "profile_pic": "https://imgs.socialinsider.io/tiktok/sierolover.jpeg",
-      "brand": "Fandoms"
-    },
-    {
       "uid": "facebook::1519600618370362_1545239744315003",
       "id": "1519600618370362_1545239744315003",
       "profile_key": "facebook::1519600618370362",
@@ -179456,29 +179919,6 @@
       "brand": "Municipalidad Santa Catarina"
     },
     {
-      "uid": "tiktok::7724419175216614663",
-      "id": "7724419175216614663",
-      "profile_key": "tiktok::infoguate",
-      "platform": "tiktok",
-      "profile_type": "tiktok_profile",
-      "created_time": "2026-12-28T18:11:51.000Z",
-      "date": "2026-12-28",
-      "type": "video",
-      "caption": "Karla la hija de Sofia Hernandez, busca llevar el narcotrafico a Quetzaltenango, no permitamos que eso suceda. #Guatemala #Congreso #Noticia…",
-      "engagement": 195,
-      "post_engagement_rate": 1.35917,
-      "likes": 129,
-      "comments": 11,
-      "shares": 48,
-      "video_views": 2300,
-      "permalink": "http://tiktok.com/@infoguate/video/7724419175216614663",
-      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/infoguate_7724419175216614663.jpeg",
-      "hashtags": [],
-      "profile_name": "infoguate",
-      "profile_pic": "https://imgs.socialinsider.io/tiktok/infoguate.jpeg",
-      "brand": "Medios Nacionales"
-    },
-    {
       "uid": "facebook::103970618456827_1532809362233256",
       "id": "103970618456827_1532809362233256",
       "profile_key": "facebook::103970618456827",
@@ -179780,6 +180220,29 @@
       "profile_name": "sierolover",
       "profile_pic": "https://imgs.socialinsider.io/tiktok/sierolover.jpeg",
       "brand": "Fandoms"
+    },
+    {
+      "uid": "facebook::693436940755997_1784668349682623",
+      "id": "693436940755997_1784668349682623",
+      "profile_key": "facebook::693436940755997",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-30T00:25:05.000Z",
+      "date": "2026-12-29",
+      "type": "album",
+      "caption": "Nuestro equipo continúa con la instalación de tótems de seguridad por todo el municipio, todos equipados con cámaras de reconocimiento facia…",
+      "engagement": 186,
+      "post_engagement_rate": 0.04274,
+      "likes": 110,
+      "comments": 29,
+      "shares": 6,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1752847802864678/posts/1784668349682623",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/693436940755997_1784668349682623.jpeg",
+      "hashtags": [],
+      "profile_name": "Sebastian Siero",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/693436940755997.jpeg",
+      "brand": "Oficiales Sebastian Siero"
     },
     {
       "uid": "facebook::862230784136061_1582089143953751",
@@ -182267,6 +182730,29 @@
       "brand": "Oficiales Sebastian Siero"
     },
     {
+      "uid": "instagram::18662367541040947",
+      "id": "18662367541040947",
+      "profile_key": "instagram::sebastiansiero",
+      "platform": "instagram",
+      "profile_type": "instagram_profile",
+      "created_time": "2026-12-28T22:51:07.000Z",
+      "date": "2026-12-28",
+      "type": "reel",
+      "caption": "Acá andamos supervisando que hayan quedado bien y estén funcionando los nuevos tótems de seguridad que estamos instalando por todo el munici…",
+      "engagement": 142,
+      "post_engagement_rate": 0.37360555672490003,
+      "likes": 136,
+      "comments": 6,
+      "shares": null,
+      "video_views": null,
+      "permalink": "https://www.instagram.com/reel/DhgnNiKy6oV/",
+      "picture": "https://scontent-fra5-1.cdninstagram.com/v/t51.82787-15/980837293_18180604972455938_2777982940657290572_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=vvxzbHT8wAMQ7kNvwHF7WLs&_nc_oc=AdrX2LfMa_s0Ov7oevl-pZLEFB-ElC-pE9SjC5mzOT8BtAMKJ8YZQn4iLbQvXDVSKac&_nc_zt=23&_nc_ht=scontent-fra5-1.cdninstagram.com&edm=AJ-jyNUEAAAA&_nc_gid=dyTg0sqpm4Cz9ze1qhYZ4g&_nc_tpa=Q5bMBQIEG_DrTyw4FGHpd4lRlLlKC4H65M8bTqcarbvKEVtJxO-4s-YWbA_R8q7WDbZCDhQF2RrXwoJC&_nc_ct=FQQlBhUKLDwVChUOAAAA&oh=00_AQbHyI2zv1w7VpDMf1EsLtJmnf5zil1XrrFot2uYh_VyGQ&oe=6B3AD36C",
+      "hashtags": [],
+      "profile_name": "Sebastian Siero",
+      "profile_pic": "https://imgs.socialinsider.io/instagram/sebastiansiero.jpeg",
+      "brand": "Oficiales Sebastian Siero"
+    },
+    {
       "uid": "tiktok::7719654543331446022",
       "id": "7719654543331446022",
       "profile_key": "tiktok::partidounionistascp",
@@ -183905,6 +184391,29 @@
       "brand": "PPEMGuate"
     },
     {
+      "uid": "instagram::18294106738290749",
+      "id": "18294106738290749",
+      "profile_key": "instagram::sebastiansiero",
+      "platform": "instagram",
+      "profile_type": "instagram_profile",
+      "created_time": "2026-12-30T00:37:44.000Z",
+      "date": "2026-12-29",
+      "type": "carousel_album",
+      "caption": "Nuestro equipo continúa con la instalación de tótems de seguridad por todo el municipio, todos equipados con cámaras de reconocimiento facia…",
+      "engagement": 117,
+      "post_engagement_rate": 0.30782993054093877,
+      "likes": 117,
+      "comments": 0,
+      "shares": null,
+      "video_views": null,
+      "permalink": "https://www.instagram.com/p/DhjYchHGUNE/",
+      "picture": "https://scontent-fra5-1.cdninstagram.com/v/t51.82787-15/983003720_18180695032455938_800342947466555428_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=cS0JyuHyRGsQ7kNvwFHBlLM&_nc_oc=AdrpP8rrr0kj6Bv1nYNoT3N-0K97BZHjNwJZHRPUdvSvV1CmE2S78svWLjg4fvLBsJ4&_nc_zt=23&_nc_ht=scontent-fra5-1.cdninstagram.com&edm=AJ-jyNUEAAAA&_nc_gid=dyTg0sqpm4Cz9ze1qhYZ4g&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQZ1bCaPgkcgk3-bl8KBu-OXL3b0uwYzmNRGTeUPKQgPow&oe=6B3AD61C",
+      "hashtags": [],
+      "profile_name": "Sebastian Siero",
+      "profile_pic": "https://imgs.socialinsider.io/instagram/sebastiansiero.jpeg",
+      "brand": "Oficiales Sebastian Siero"
+    },
+    {
       "uid": "facebook::344238689658956_1427240972920915",
       "id": "344238689658956_1427240972920915",
       "profile_key": "facebook::344238689658956",
@@ -184184,6 +184693,29 @@
       "profile_name": "Sebastian Siero",
       "profile_pic": "https://imgs.socialinsider.io/instagram/sebastiansiero.jpeg",
       "brand": "Oficiales Sebastian Siero"
+    },
+    {
+      "uid": "tiktok::7724824719400209672",
+      "id": "7724824719400209672",
+      "profile_key": "tiktok::sierolover",
+      "platform": "tiktok",
+      "profile_type": "tiktok_profile",
+      "created_time": "2026-12-29T23:00:00.000Z",
+      "date": "2026-12-29",
+      "type": "video",
+      "caption": "Es un bombon suculento. #fypppppppppppppppppppppppppppppppppppppppppppp #fypagee #fypシ゚viral#fypシ゚viral🖤video #viral",
+      "engagement": 115,
+      "post_engagement_rate": 0.50253,
+      "likes": 111,
+      "comments": 0,
+      "shares": 3,
+      "video_views": 1571,
+      "permalink": "http://tiktok.com/@sierolover/video/7724824719400209672",
+      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/sierolover_7724824719400209672.jpeg",
+      "hashtags": [],
+      "profile_name": "sierolover",
+      "profile_pic": "https://imgs.socialinsider.io/tiktok/sierolover.jpeg",
+      "brand": "Fandoms"
     },
     {
       "uid": "facebook::506688672872453_1788930336575952",
@@ -184535,29 +185067,6 @@
       "profile_name": "Muni Santa Catarina Pinula",
       "profile_pic": "https://imgs.socialinsider.io/instagram/muniscp.jpeg",
       "brand": "Municipalidad Santa Catarina"
-    },
-    {
-      "uid": "instagram::18662367541040947",
-      "id": "18662367541040947",
-      "profile_key": "instagram::sebastiansiero",
-      "platform": "instagram",
-      "profile_type": "instagram_profile",
-      "created_time": "2026-12-28T22:51:07.000Z",
-      "date": "2026-12-28",
-      "type": "reel",
-      "caption": "Acá andamos supervisando que hayan quedado bien y estén funcionando los nuevos tótems de seguridad que estamos instalando por todo el munici…",
-      "engagement": 111,
-      "post_engagement_rate": 0.29199000394581087,
-      "likes": 106,
-      "comments": 5,
-      "shares": null,
-      "video_views": null,
-      "permalink": "https://www.instagram.com/reel/DhgnNiKy6oV/",
-      "picture": "https://scontent-fra5-1.cdninstagram.com/v/t51.82787-15/980837293_18180604972455938_2777982940657290572_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=vvxzbHT8wAMQ7kNvwHF7WLs&_nc_oc=AdrX2LfMa_s0Ov7oevl-pZLEFB-ElC-pE9SjC5mzOT8BtAMKJ8YZQn4iLbQvXDVSKac&_nc_zt=23&_nc_ht=scontent-fra5-1.cdninstagram.com&edm=AJ-jyNUEAAAA&_nc_gid=mXGdAl-N3ZEcB_s9_myh9g&_nc_tpa=Q5bMBQLPn331VoU5fFmuJYOv03QEx8bcchs2r-LbHYWVdewZWyUyfRu_I0oU1HaKlFDA7nn-B8X9D0GA&_nc_ct=FQQlBhUKLDwVChUOAAAA&oh=00_AQZ18iTSbzpYLqelUi-nkyjbC7kjQTCQIbu4wR0vyIjYSA&oe=6B3981EC",
-      "hashtags": [],
-      "profile_name": "Sebastian Siero",
-      "profile_pic": "https://imgs.socialinsider.io/instagram/sebastiansiero.jpeg",
-      "brand": "Oficiales Sebastian Siero"
     },
     {
       "uid": "facebook::104123281324172_1931021101675434",
@@ -185549,6 +186058,29 @@
       "brand": "Medios Nacionales"
     },
     {
+      "uid": "instagram::18361091446255650",
+      "id": "18361091446255650",
+      "profile_key": "instagram::sebastiansiero",
+      "platform": "instagram",
+      "profile_type": "instagram_profile",
+      "created_time": "2026-12-28T04:33:46.000Z",
+      "date": "2026-12-27",
+      "type": "reel",
+      "caption": "🚨🚨🚨 ¡No importa el día ni la hora, aquí nadie se queda tirado! Seguimos solucionando.",
+      "engagement": 95,
+      "post_engagement_rate": 0.24994737949905282,
+      "likes": 94,
+      "comments": 1,
+      "shares": null,
+      "video_views": null,
+      "permalink": "https://www.instagram.com/reel/DhepyROxTsk/",
+      "picture": "https://scontent-fra5-1.cdninstagram.com/v/t51.82787-15/984686191_18180533614455938_2202147591616487328_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=aqKNhU45_D4Q7kNvwHSGp6T&_nc_oc=AdozIKAHGpLiVfCny-kJFx4rUwSrSnaS8WaecSoNY4QHEuzVRAAn5GxheDAd-Q6CeAs&_nc_zt=23&_nc_ht=scontent-fra5-1.cdninstagram.com&edm=AJ-jyNUEAAAA&_nc_gid=dyTg0sqpm4Cz9ze1qhYZ4g&_nc_tpa=Q5bMBQKaK-elkvFKBXw4QMoJ8nhKUwsWTd1DQykok0oOItwZw23BmRuJPtobyoHpnMzlTXJ8ByGtLfyJ&_nc_ct=FQQlBhUKLDwVChUOAAAA&oh=00_AQbYyo5YNRCbrzIZ8x2uOD9GmjzAXXSC69MAkVbc7oUZfQ&oe=6B3AA41F",
+      "hashtags": [],
+      "profile_name": "Sebastian Siero",
+      "profile_pic": "https://imgs.socialinsider.io/instagram/sebastiansiero.jpeg",
+      "brand": "Oficiales Sebastian Siero"
+    },
+    {
       "uid": "facebook::269055223437970_1353373786904072",
       "id": "269055223437970_1353373786904072",
       "profile_key": "facebook::269055223437970",
@@ -185740,29 +186272,6 @@
       "profile_name": "Muni Santa Catarina Pinula",
       "profile_pic": "https://imgs.socialinsider.io/instagram/muniscp.jpeg",
       "brand": "Municipalidad Santa Catarina"
-    },
-    {
-      "uid": "instagram::18361091446255650",
-      "id": "18361091446255650",
-      "profile_key": "instagram::sebastiansiero",
-      "platform": "instagram",
-      "profile_type": "instagram_profile",
-      "created_time": "2026-12-28T04:33:46.000Z",
-      "date": "2026-12-27",
-      "type": "reel",
-      "caption": "🚨🚨🚨 ¡No importa el día ni la hora, aquí nadie se queda tirado! Seguimos solucionando.",
-      "engagement": 92,
-      "post_engagement_rate": 0.24200973300013154,
-      "likes": 91,
-      "comments": 1,
-      "shares": null,
-      "video_views": null,
-      "permalink": "https://www.instagram.com/reel/DhepyROxTsk/",
-      "picture": "https://scontent-fra5-1.cdninstagram.com/v/t51.82787-15/984686191_18180533614455938_2202147591616487328_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=xvyNlfaY4S4Q7kNvwHU6Eny&_nc_oc=AdpVEd9fPIxFcs6f0COpRVzPdSxmMDTsucHxapHGwGJek11CzEsuN8WllrL3SgQVv0w&_nc_zt=23&_nc_ht=scontent-fra5-1.cdninstagram.com&edm=AJ-jyNUEAAAA&_nc_gid=mXGdAl-N3ZEcB_s9_myh9g&_nc_tpa=Q5bMBQLoDHOhrr5iSJRTPBAkwM2_aVEO_P2bIpllpHgv0MZtEIaBhQfQJLti7hC6dNSOAewzFtIWgRrZ&_nc_ct=FQQlBhUKLDwVChUOAAAA&oh=00_AQa_Dh-HN0sLZYObL7oz_TvSloRFDBwMiEiS94eMxKKWtw&oe=6B39529F",
-      "hashtags": [],
-      "profile_name": "Sebastian Siero",
-      "profile_pic": "https://imgs.socialinsider.io/instagram/sebastiansiero.jpeg",
-      "brand": "Oficiales Sebastian Siero"
     },
     {
       "uid": "facebook::506688672872453_1779840790818240",
@@ -187937,6 +188446,29 @@
       "brand": "Fandoms"
     },
     {
+      "uid": "facebook::1519600618370362_1630308735808103",
+      "id": "1519600618370362_1630308735808103",
+      "profile_key": "facebook::1519600618370362",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-28T16:00:21.000Z",
+      "date": "2026-12-28",
+      "type": "photo",
+      "caption": "Nuestro equipo técnico, brindo acompañamiento al alcalde y Concejo Municipal de Cunén, Quiché, durante sus gestiones ante la Contraloría Gen…",
+      "engagement": 67,
+      "post_engagement_rate": 0.19136,
+      "likes": 49,
+      "comments": 11,
+      "shares": 3,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1599158498923127/posts/1630308735808103",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/1519600618370362_1630308735808103.jpeg",
+      "hashtags": [],
+      "profile_name": "ANAM Guatemala",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/1519600618370362.jpeg",
+      "brand": "ANAM Guatemala"
+    },
+    {
       "uid": "facebook::269055223437970_1251876500387135",
       "id": "269055223437970_1251876500387135",
       "profile_key": "facebook::269055223437970",
@@ -188801,29 +189333,6 @@
       "brand": "Anggi De Siero"
     },
     {
-      "uid": "facebook::1519600618370362_1630308735808103",
-      "id": "1519600618370362_1630308735808103",
-      "profile_key": "facebook::1519600618370362",
-      "platform": "facebook",
-      "profile_type": "facebook_page",
-      "created_time": "2026-12-28T16:00:21.000Z",
-      "date": "2026-12-28",
-      "type": "photo",
-      "caption": "Nuestro equipo técnico, brindo acompañamiento al alcalde y Concejo Municipal de Cunén, Quiché, durante sus gestiones ante la Contraloría Gen…",
-      "engagement": 55,
-      "post_engagement_rate": 0.1571,
-      "likes": 39,
-      "comments": 10,
-      "shares": 3,
-      "video_views": null,
-      "permalink": "https://www.facebook.com/1599158498923127/posts/1630308735808103",
-      "picture": "https://imgs.socialinsider.io/facebook/2026/12/1519600618370362_1630308735808103.jpeg",
-      "hashtags": [],
-      "profile_name": "ANAM Guatemala",
-      "profile_pic": "https://imgs.socialinsider.io/facebook/1519600618370362.jpeg",
-      "brand": "ANAM Guatemala"
-    },
-    {
       "uid": "tiktok::7662464673245105416",
       "id": "7662464673245105416",
       "profile_key": "tiktok::infoguate",
@@ -189482,6 +189991,29 @@
       "profile_name": "Sebastian Siero",
       "profile_pic": "https://imgs.socialinsider.io/twitter/4827013193.jpeg",
       "brand": "Oficiales Sebastian Siero"
+    },
+    {
+      "uid": "facebook::862230784136061_1626159942880004",
+      "id": "862230784136061_1626159942880004",
+      "profile_key": "facebook::862230784136061",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-29T19:19:38.000Z",
+      "date": "2026-12-29",
+      "type": "photo",
+      "caption": "🚧🚰Atención vecinos 🚧\nDel lunes 04 al domingo 10 de enero de 2027 se realizarán trabajos de mantenimiento preventivo en el Pozo Mecánico 8…",
+      "engagement": 47,
+      "post_engagement_rate": 0.06211,
+      "likes": 34,
+      "comments": 4,
+      "shares": 1,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1593211856174813/posts/1626159942880004",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/862230784136061_1626159942880004.jpeg",
+      "hashtags": [],
+      "profile_name": "Municipalidad de Santa Catarina Pinula",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/862230784136061.jpeg",
+      "brand": "Municipalidad Santa Catarina"
     },
     {
       "uid": "tiktok::7612736054554152199",
@@ -190550,6 +191082,29 @@
       "profile_name": "Impacto",
       "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
       "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "tiktok::7724779946945580295",
+      "id": "7724779946945580295",
+      "profile_key": "tiktok::sierofans",
+      "platform": "tiktok",
+      "profile_type": "tiktok_profile",
+      "created_time": "2026-12-29T17:31:32.000Z",
+      "date": "2026-12-29",
+      "type": "video",
+      "caption": "Uno siempre vuelve, donde fue feliz. #fyp #fypage #fyppppppppppppppppppppppp #viral #fypシ  ",
+      "engagement": 37,
+      "post_engagement_rate": 0.62143,
+      "likes": 30,
+      "comments": 1,
+      "shares": 3,
+      "video_views": 555,
+      "permalink": "http://tiktok.com/@sierofans/video/7724779946945580295",
+      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/sierofans_7724779946945580295.jpeg",
+      "hashtags": [],
+      "profile_name": "sierofans",
+      "profile_pic": "https://imgs.socialinsider.io/tiktok/sierofans.jpeg",
+      "brand": "Fandoms"
     },
     {
       "uid": "tiktok::7702545363168742674",
@@ -191731,6 +192286,35 @@
       "brand": "Medios Nacionales"
     },
     {
+      "uid": "facebook::269055223437970_1502737698634346",
+      "id": "269055223437970_1502737698634346",
+      "profile_key": "facebook::269055223437970",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-29T14:04:47.000Z",
+      "date": "2026-12-29",
+      "type": "photo",
+      "caption": "#IMPORTANTE ⌚🎄 | A nuestros pensionados y público en general les compartimos el calendario de los días que permanecerán cerradas todas las …",
+      "engagement": 25,
+      "post_engagement_rate": 0.22169,
+      "likes": 14,
+      "comments": 1,
+      "shares": 5,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1489374533303996/posts/1502737698634346",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/269055223437970_1502737698634346.jpeg",
+      "hashtags": [
+        "importante",
+        "ppem",
+        "añonuevo2027",
+        "guatemala",
+        "trámitesgratuitos"
+      ],
+      "profile_name": "Plan de Prestaciones del Empleado Municipal",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/269055223437970.jpeg",
+      "brand": "PPEMGuate"
+    },
+    {
       "uid": "facebook::344238689658956_1413230364321976",
       "id": "344238689658956_1413230364321976",
       "profile_key": "facebook::344238689658956",
@@ -192564,6 +193148,29 @@
       "profile_name": "sierofans",
       "profile_pic": "https://imgs.socialinsider.io/tiktok/sierofans.jpeg",
       "brand": "Fandoms"
+    },
+    {
+      "uid": "instagram::17902987488684151",
+      "id": "17902987488684151",
+      "profile_key": "instagram::muniscp",
+      "platform": "instagram",
+      "profile_type": "instagram_profile",
+      "created_time": "2026-12-29T19:19:40.000Z",
+      "date": "2026-12-29",
+      "type": "image",
+      "caption": "🚧🚰Atención vecinos 🚧\nDel lunes 04 al domingo 10 de enero de 2027 se realizarán trabajos de mantenimiento preventivo en el Pozo Mecánico 8…",
+      "engagement": 20,
+      "post_engagement_rate": 0.18021265092809513,
+      "likes": 20,
+      "comments": 0,
+      "shares": null,
+      "video_views": null,
+      "permalink": "https://www.instagram.com/p/Dhi0C5kIAPH/",
+      "picture": "https://imgs.socialinsider.io/instagram/2026/12/29/muniscp_17902987488684151.jpeg",
+      "hashtags": [],
+      "profile_name": "Muni Santa Catarina Pinula",
+      "profile_pic": "https://imgs.socialinsider.io/instagram/muniscp.jpeg",
+      "brand": "Municipalidad Santa Catarina"
     },
     {
       "uid": "facebook::344238689658956_1409475928030753",
@@ -195950,6 +196557,29 @@
       "brand": "Fandoms"
     },
     {
+      "uid": "facebook::506688672872453_1850956403706678",
+      "id": "506688672872453_1850956403706678",
+      "profile_key": "facebook::506688672872453",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-29T01:52:22.000Z",
+      "date": "2026-12-28",
+      "type": "album",
+      "caption": "ATAQUE ARMADO EN RESTAURANTE DE LA ZONA 9 DEJA AL MENOS CUATRO PERSONAS HERIDAS\n\nUn ataque armado registrado en el interior de un restaurant…",
+      "engagement": 9,
+      "post_engagement_rate": 0.01481,
+      "likes": 7,
+      "comments": 0,
+      "shares": 2,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1815834657218853/posts/1850956403706678",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/506688672872453_1850956403706678.jpeg",
+      "hashtags": [],
+      "profile_name": "Impacto",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
       "uid": "facebook::1406945392657620_1611003071045948",
       "id": "1406945392657620_1611003071045948",
       "profile_key": "facebook::1406945392657620",
@@ -196558,29 +197188,6 @@
       "video_views": null,
       "permalink": "https://www.facebook.com/reel/2409232976543546/",
       "picture": "https://imgs.socialinsider.io/facebook/2026/12/506688672872453_1825357512933234.jpeg",
-      "hashtags": [],
-      "profile_name": "Impacto",
-      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
-      "brand": "Medios Nacionales"
-    },
-    {
-      "uid": "facebook::506688672872453_1850956403706678",
-      "id": "506688672872453_1850956403706678",
-      "profile_key": "facebook::506688672872453",
-      "platform": "facebook",
-      "profile_type": "facebook_page",
-      "created_time": "2026-12-29T01:52:22.000Z",
-      "date": "2026-12-28",
-      "type": "album",
-      "caption": "ATAQUE ARMADO EN RESTAURANTE DE LA ZONA 9 DEJA AL MENOS CUATRO PERSONAS HERIDAS\n\nUn ataque armado registrado en el interior de un restaurant…",
-      "engagement": 8,
-      "post_engagement_rate": 0.01316,
-      "likes": 7,
-      "comments": 0,
-      "shares": 1,
-      "video_views": null,
-      "permalink": "https://www.facebook.com/1815834657218853/posts/1850956403706678",
-      "picture": "https://imgs.socialinsider.io/facebook/2026/12/506688672872453_1850956403706678.jpeg",
       "hashtags": [],
       "profile_name": "Impacto",
       "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
@@ -197252,6 +197859,52 @@
       "profile_name": "Impacto",
       "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
       "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "facebook::506688672872453_1850685903733728",
+      "id": "506688672872453_1850685903733728",
+      "profile_key": "facebook::506688672872453",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-28T19:16:05.000Z",
+      "date": "2026-12-28",
+      "type": "album",
+      "caption": "CAPTURAN A DOS INTEGRANTES DEL COMITÉ EJECUTIVO INTERINO DEL COMITÉ OLÍMPICO GUATEMALTECO\n\nDos integrantes del Comité Ejecutivo interino del…",
+      "engagement": 7,
+      "post_engagement_rate": 0.01152,
+      "likes": 5,
+      "comments": 1,
+      "shares": 1,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1815834657218853/posts/1850685903733728",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/506688672872453_1850685903733728.jpeg",
+      "hashtags": [],
+      "profile_name": "Impacto",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "tiktok::7724781543842958600",
+      "id": "7724781543842958600",
+      "profile_key": "tiktok::mistersiero",
+      "platform": "tiktok",
+      "profile_type": "tiktok_profile",
+      "created_time": "2026-12-29T17:37:51.000Z",
+      "date": "2026-12-29",
+      "type": "video",
+      "caption": "2026, vamos por más fans del canchito 🫶🏻. #TheYearonTikTok #viral #foryou #video #fypシ ",
+      "engagement": 7,
+      "post_engagement_rate": 0.09953,
+      "likes": 6,
+      "comments": 1,
+      "shares": 0,
+      "video_views": 90,
+      "permalink": "http://tiktok.com/@mistersiero/video/7724781543842958600",
+      "picture": "https://imgs.socialinsider.io/tiktok/2026/12/mistersiero_7724781543842958600.jpeg",
+      "hashtags": [],
+      "profile_name": "mistersiero",
+      "profile_pic": "https://imgs.socialinsider.io/tiktok/mistersiero.jpeg",
+      "brand": "Fandoms"
     },
     {
       "uid": "facebook::1406945392657620_1632959508850304",
@@ -198081,29 +198734,6 @@
       "brand": "Medios Nacionales"
     },
     {
-      "uid": "facebook::506688672872453_1850685903733728",
-      "id": "506688672872453_1850685903733728",
-      "profile_key": "facebook::506688672872453",
-      "platform": "facebook",
-      "profile_type": "facebook_page",
-      "created_time": "2026-12-28T19:16:05.000Z",
-      "date": "2026-12-28",
-      "type": "album",
-      "caption": "CAPTURAN A DOS INTEGRANTES DEL COMITÉ EJECUTIVO INTERINO DEL COMITÉ OLÍMPICO GUATEMALTECO\n\nDos integrantes del Comité Ejecutivo interino del…",
-      "engagement": 6,
-      "post_engagement_rate": 0.00987,
-      "likes": 4,
-      "comments": 1,
-      "shares": 1,
-      "video_views": null,
-      "permalink": "https://www.facebook.com/1815834657218853/posts/1850685903733728",
-      "picture": "https://imgs.socialinsider.io/facebook/2026/12/506688672872453_1850685903733728.jpeg",
-      "hashtags": [],
-      "profile_name": "Impacto",
-      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
-      "brand": "Medios Nacionales"
-    },
-    {
       "uid": "facebook::1406945392657620_1625032259643029",
       "id": "1406945392657620_1625032259643029",
       "profile_key": "facebook::1406945392657620",
@@ -198706,7 +199336,7 @@
       "shares": 1,
       "video_views": null,
       "permalink": "https://www.facebook.com/reel/2416654172492845/",
-      "picture": "https://scontent-fra5-1.xx.fbcdn.net/v/t15.5256-10/981974153_1174532075311154_2271098363770768049_n.jpg?_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=5fad0e&_nc_ohc=2ZKLJ6W_dZEQ7kNvwE_u-fB&_nc_oc=AdpQAW5ZQWCSPM9vISRMoxl3uTMn8F2gF3gv_Lm4GN4DUPntkw3rmymwRUyySQyiYKo&_nc_zt=23&_nc_ht=scontent-fra5-1.xx&edm=AKIiGfEEAAAA&_nc_gid=VwdARg7ccGaBxfoo3fYxjA&_nc_tpa=Q5bMBQJtKrHBWpOThoNwG4QyArHkC49wBxcZ-bfEaC4E2KGMO-Mq3csM6VJTYxfgKGkY4-dmrRqdNGxg&oh=00_AQY-kxEWdHB76QgeBn6ad_aznKyp-sflz6E4Cp9oQTmhZw&oe=6B397394",
+      "picture": "https://scontent-fra5-1.xx.fbcdn.net/v/t15.5256-10/981974153_1174532075311154_2271098363770768049_n.jpg?_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=5fad0e&_nc_ohc=2ZKLJ6W_dZEQ7kNvwE_u-fB&_nc_oc=AdpQAW5ZQWCSPM9vISRMoxl3uTMn8F2gF3gv_Lm4GN4DUPntkw3rmymwRUyySQyiYKo&_nc_zt=23&_nc_ht=scontent-fra5-1.xx&edm=AKIiGfEEAAAA&_nc_gid=TBK_YmAxYjGJMuRXZ61TIw&_nc_tpa=Q5bMBQLzPVLPFG7K2WqF5pc6pDcRN9RI6ij2c5OAP72hzweaPA9tlkRy5Z6xcTng2zNyZoyLew--5KlT&oh=00_AQbos9hgjKNMkpzBRKjPAxoC4wz4_gp5Afg5LwDY11NdcA&oe=6B3AC514",
       "hashtags": [],
       "profile_name": "Impacto",
       "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
@@ -199378,6 +200008,29 @@
       "brand": "PPEMGuate"
     },
     {
+      "uid": "facebook::506688672872453_1851742406961411",
+      "id": "506688672872453_1851742406961411",
+      "profile_key": "facebook::506688672872453",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-29T16:12:41.000Z",
+      "date": "2026-12-29",
+      "type": "album",
+      "caption": "ATACAN A BALAZOS A FISCALES DEL MINISTERIO PÚBLICO EN SUCHITEPÉQUEZ\n\nUn grupo de fiscales del Ministerio Público (MP) fue víctima de un ataq…",
+      "engagement": 4,
+      "post_engagement_rate": 0.00658,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1815834657218853/posts/1851742406961411",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/506688672872453_1851742406961411.jpeg",
+      "hashtags": [],
+      "profile_name": "Impacto",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
       "uid": "facebook::1406945392657620_1630593202420268",
       "id": "1406945392657620_1630593202420268",
       "profile_key": "facebook::1406945392657620",
@@ -199967,7 +200620,7 @@
       "type": "image",
       "caption": "Nuestro equipo técnico, brindo acompañamiento al alcalde y Concejo Municipal de Cunén, Quiché, durante sus gestiones ante la Contraloría Gen…",
       "engagement": 3,
-      "post_engagement_rate": 0.16538037486218302,
+      "post_engagement_rate": 0.16574585635359115,
       "likes": 3,
       "comments": 0,
       "shares": null,
@@ -199978,6 +200631,58 @@
       "profile_name": "ANAM",
       "profile_pic": "https://imgs.socialinsider.io/instagram/anam_guatemala.jpeg",
       "brand": "ANAM Guatemala"
+    },
+    {
+      "uid": "facebook::506688672872453_1852116633590655",
+      "id": "506688672872453_1852116633590655",
+      "profile_key": "facebook::506688672872453",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-29T23:41:43.000Z",
+      "date": "2026-12-29",
+      "type": "photo",
+      "caption": "MP SOLICITA RETIRO DE ANTEJUICIO CONTRA EL JUEZ FREDY ORELLANA\n\nEl Ministerio Público (MP) presentó una solicitud de antejuicio contra el ju…",
+      "engagement": 3,
+      "post_engagement_rate": 0.00494,
+      "likes": 2,
+      "comments": 0,
+      "shares": 1,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1815834657218853/posts/1852116633590655",
+      "picture": "https://scontent-fra5-1.xx.fbcdn.net/v/t39.30808-6/981867001_1852116580257327_687375075779037852_n.jpg?stp=dst-jpg_p720x720_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=0kdF3Ci3u98Q7kNvwHDrYha&_nc_oc=AdrbKeRk1U0YHkA5i5XWT_aKptSbqjQnqiENwl1366uYRcYIo2Y4hU6RsPaZYKPpgGo&_nc_zt=23&_nc_ht=scontent-fra5-1.xx&edm=AKIiGfEEAAAA&_nc_gid=TBK_YmAxYjGJMuRXZ61TIw&_nc_tpa=Q5bMBQJIzF_rK3oYreQC-FZg6lhV_V1eHL5xAb0Z2Bnl6XYrhm8jBUfyFYAZ2e5pOSVLDeRjR3NN13PD&oh=00_AQYgKJizpqE9xzhOMPdT4nYoIDPa-Fkol638QIdCP3bF_A&oe=6B3AD148",
+      "hashtags": [],
+      "profile_name": "Impacto",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "instagram::18158147983528769",
+      "id": "18158147983528769",
+      "profile_key": "instagram::ppemguate",
+      "platform": "instagram",
+      "profile_type": "instagram_profile",
+      "created_time": "2026-12-29T14:04:50.000Z",
+      "date": "2026-12-29",
+      "type": "image",
+      "caption": "#IMPORTANTE ⌚🎄 | A nuestros pensionados y público en general les compartimos el calendario de los días que permanecerán cerradas todas las …",
+      "engagement": 3,
+      "post_engagement_rate": 0.8547008547008548,
+      "likes": 3,
+      "comments": 0,
+      "shares": null,
+      "video_views": null,
+      "permalink": "https://www.instagram.com/p/DhiQA-roCvP/",
+      "picture": "https://imgs.socialinsider.io/instagram/2026/12/29/ppemguate_18158147983528769.jpeg",
+      "hashtags": [
+        "importante",
+        "ppem",
+        "añonuevo2027",
+        "guatemala",
+        "trámitesgratuitos"
+      ],
+      "profile_name": "Plan de Prestaciones del Empleado Municipal",
+      "profile_pic": "https://imgs.socialinsider.io/instagram/ppemguate.jpeg",
+      "brand": "PPEMGuate"
     },
     {
       "uid": "facebook::398085524081904_1990361718320904",
@@ -201348,6 +202053,75 @@
       "video_views": null,
       "permalink": "https://www.facebook.com/1815834657218853/posts/1850548547080797",
       "picture": "https://imgs.socialinsider.io/facebook/2026/12/506688672872453_1850548547080797.jpeg",
+      "hashtags": [],
+      "profile_name": "Impacto",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "facebook::1406945392657620_1646659724146949",
+      "id": "1406945392657620_1646659724146949",
+      "profile_key": "facebook::1406945392657620",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-28T17:08:26.000Z",
+      "date": "2026-12-28",
+      "type": "reel",
+      "caption": "VIDEO : CÁMARA CAPTA FUERTE CHOQUE ENTRE MOTOCICLETAS QUE DEJA TRES HERIDOS EN SAN JUAN SACATEPÉQUEZ\n\nUn aparatoso accidente de tránsito que…",
+      "engagement": 1,
+      "post_engagement_rate": 0.00919,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/reel/2444878122950794/",
+      "picture": "https://imgs.socialinsider.io/facebook/2026/12/1406945392657620_1646659724146949.jpeg",
+      "hashtags": [],
+      "profile_name": "El Santarroseño",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/1406945392657620.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "facebook::506688672872453_1852062366929415",
+      "id": "506688672872453_1852062366929415",
+      "profile_key": "facebook::506688672872453",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-29T22:40:47.000Z",
+      "date": "2026-12-29",
+      "type": "photo",
+      "caption": "MÁS DE 930 MIL VEHÍCULOS AÚN NO HAN PAGADO EL IMPUESTO DE CIRCULACIÓN\n\nLa Superintendencia de Administración Tributaria (SAT) informó que, h…",
+      "engagement": 1,
+      "post_engagement_rate": 0.00165,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1815834657218853/posts/1852062366929415",
+      "picture": "https://scontent-fra5-1.xx.fbcdn.net/v/t39.30808-6/981467381_1852062323596086_2869565407931034605_n.jpg?stp=dst-jpg_p720x720_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=Lv_pMI9mc9EQ7kNvwFywiBb&_nc_oc=Adopze1MMltXEF2OVD4oRl27NW7QknDq2SmBBgKwJVQ3Qfvcdie6AwS-CcuXfOk6p74&_nc_zt=23&_nc_ht=scontent-fra5-1.xx&edm=AKIiGfEEAAAA&_nc_gid=Jhv009C8sqDy1yvnusYMtA&_nc_tpa=Q5bMBQJnghf4eInS4B6qeUd3ZPH7Lzm6C_ZHhW20RSjhPUXnKIZJvNFofq1552VIyfVqKqlJ5B-LvSOQ&oh=00_AQZeSjJcpX2C3-rdMG-e5Zdp3VNoYdzM88KmLqJ2zPy3LA&oe=6B3A6387",
+      "hashtags": [],
+      "profile_name": "Impacto",
+      "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
+      "brand": "Medios Nacionales"
+    },
+    {
+      "uid": "facebook::506688672872453_1852001656935486",
+      "id": "506688672872453_1852001656935486",
+      "profile_key": "facebook::506688672872453",
+      "platform": "facebook",
+      "profile_type": "facebook_page",
+      "created_time": "2026-12-29T21:27:24.000Z",
+      "date": "2026-12-29",
+      "type": "photo",
+      "caption": "TSE DEFINIRÁ POR SORTEO LA POSICIÓN DE LOS PARTIDOS POLÍTICOS EN LAS PAPELETAS ELECTORALES\n\nEl Tribunal Supremo Electoral (TSE) anunció una …",
+      "engagement": 1,
+      "post_engagement_rate": 0.00165,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "video_views": null,
+      "permalink": "https://www.facebook.com/1815834657218853/posts/1852001656935486",
+      "picture": "https://scontent-fra3-2.xx.fbcdn.net/v/t39.30808-6/983272331_1852001613602157_6014852980457098970_n.jpg?stp=dst-jpg_p720x720_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=EeNTL68gQXMQ7kNvwFpG0OE&_nc_oc=Adq0GgslHUcSCGM2QRjUagHxiE8BwR4osSdXxfdJmTlCf48HINXNsTKVeEeOzowQ7PI&_nc_zt=23&_nc_ht=scontent-fra3-2.xx&edm=AKIiGfEEAAAA&_nc_gid=Jhv009C8sqDy1yvnusYMtA&_nc_tpa=Q5bMBQIn8humIaDeakDMLUGa1yJOjAMsERCJv7ayTNIYYmh2YuQnNk-68OTvtjvu69AR0Le2Kfwdf9av&oh=00_AQY7KoD5p7wn4kcm5IPFAG4w7EcATLhrK0aM3qjQA1adQw&oe=6B3A3A05",
       "hashtags": [],
       "profile_name": "Impacto",
       "profile_pic": "https://imgs.socialinsider.io/facebook/506688672872453.jpeg",
@@ -203867,29 +204641,6 @@
       "brand": "Medios Nacionales"
     },
     {
-      "uid": "facebook::1406945392657620_1646659724146949",
-      "id": "1406945392657620_1646659724146949",
-      "profile_key": "facebook::1406945392657620",
-      "platform": "facebook",
-      "profile_type": "facebook_page",
-      "created_time": "2026-12-28T17:08:26.000Z",
-      "date": "2026-12-28",
-      "type": "reel",
-      "caption": "VIDEO : CÁMARA CAPTA FUERTE CHOQUE ENTRE MOTOCICLETAS QUE DEJA TRES HERIDOS EN SAN JUAN SACATEPÉQUEZ\n\nUn aparatoso accidente de tránsito que…",
-      "engagement": 0,
-      "post_engagement_rate": 0,
-      "likes": 0,
-      "comments": 0,
-      "shares": 0,
-      "video_views": null,
-      "permalink": "https://www.facebook.com/reel/2444878122950794/",
-      "picture": "https://imgs.socialinsider.io/facebook/2026/12/1406945392657620_1646659724146949.jpeg",
-      "hashtags": [],
-      "profile_name": "El Santarroseño",
-      "profile_pic": "https://imgs.socialinsider.io/facebook/1406945392657620.jpeg",
-      "brand": "Medios Nacionales"
-    },
-    {
       "uid": "facebook::506688672872453_1850848230384162",
       "id": "506688672872453_1850848230384162",
       "profile_key": "facebook::506688672872453",
@@ -203961,6 +204712,35 @@
       "profile_name": "Petén Maya",
       "profile_pic": "https://imgs.socialinsider.io/facebook/1376767655696146.jpeg",
       "brand": "Medios Regionales"
+    },
+    {
+      "uid": "twitter::2137912857719357533",
+      "id": "2137912857719357533",
+      "profile_key": "twitter::1563162283840532483",
+      "platform": "twitter",
+      "profile_type": "twitter_profile",
+      "created_time": "2026-12-29T14:05:20.000Z",
+      "date": "2026-12-29",
+      "type": "photo",
+      "caption": "#IMPORTANTE ⌚🎄 | A nuestros pensionados y público en general les compartimos el calendario de los días que permanecerán cerradas todas las …",
+      "engagement": 0,
+      "post_engagement_rate": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "video_views": null,
+      "permalink": "https://www.twitter.com/ppemguate/status/2137912857719357533",
+      "picture": "https://imgs.socialinsider.io/twitter/2026/12/1563162283840532483_2137912857719357533.jpeg",
+      "hashtags": [
+        "IMPORTANTE",
+        "PPEM",
+        "AñoNuevo2027",
+        "Guatemala",
+        "TrámitesGratuitos"
+      ],
+      "profile_name": "Plan de Prestaciones del Empleado Municipal",
+      "profile_pic": "https://imgs.socialinsider.io/twitter/1563162283840532483.jpeg",
+      "brand": "PPEMGuate"
     }
   ]
 }
