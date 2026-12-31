@@ -48,7 +48,7 @@ check('Closed period ends at last closed GT day and compares non-overlapping pre
   for (const periodDays of [7, 30, 90]) {
     const a = computeAnalytics(snapshot, { periodDays });
     assert.equal(a.dayCount, periodDays);
-    assert.equal(a.endDate, '2026-12-29');
+    assert.equal(a.endDate, '2026-12-30');
     assert.equal(a.hasComparableHistory, true);
     assert.ok(a.prevEndDate < a.startDate, `Previous end ${a.prevEndDate} must precede ${a.startDate}`);
   }
@@ -69,7 +69,7 @@ check('30d arithmetic identities: sum(brands) == total, unrounded shares sum 100
   assert.ok(a30.kpis.totalPosts > 0 && a30.kpis.totalEngagement > 0);
 });
 
-check('Siero 30d internal split sums 100%, TikTok has 46 posts and zero out-of-window contamination', () => {
+check('Siero 30d internal split sums 100%, TikTok has 45 posts and zero out-of-window contamination', () => {
   const siero = computeAnalytics(snapshot, {
     periodDays: 30,
     selectedBrands: ['Oficiales Sebastian Siero'],
@@ -83,7 +83,7 @@ check('Siero 30d internal split sums 100%, TikTok has 46 posts and zero out-of-w
 
   const tiktok = siero.channelRows.find((c) => c.platform === 'tiktok');
   assert.ok(tiktok);
-  assert.equal(tiktok.window.posts, 46);
+  assert.equal(tiktok.window.posts, 45);
 
   const sieroTikTokPosts = computeAnalytics(snapshot, {
     periodDays: 30,
@@ -92,7 +92,7 @@ check('Siero 30d internal split sums 100%, TikTok has 46 posts and zero out-of-w
   }).filteredPosts;
   assert.ok(sieroTikTokPosts.length > 0);
   for (const p of sieroTikTokPosts) {
-    assert.ok(p.date >= '2026-11-30' && p.date <= '2026-12-29', `Out-of-range post date ${p.date}`);
+    assert.ok(p.date >= '2026-12-01' && p.date <= '2026-12-30', `Out-of-range post date ${p.date}`);
   }
 });
 
@@ -129,7 +129,7 @@ check('Sin Siero ni Municipalidad dual denominators and Medios Regionales 30d + 
     selectedBrands: ['Medios Regionales'],
   });
   assert.equal(reg.channelRows.length, 11);
-  assert.equal(reg.kpis.totalPosts, 8);
+  assert.equal(reg.kpis.totalPosts, 27);
   assert.equal(reg.kpis.totalEngagement, 79);
 
   const regEmpty = computeAnalytics(snapshot, {
@@ -272,9 +272,9 @@ check('BRUM AI grounded context & deterministic answers respect filters, univers
     activeTab: 'trends',
     periodDays: 30,
   });
-  assert.equal(ctx30.universe_kpis.total_engagement, 336680);
-  assert.equal(ctx30.universe_kpis.total_posts, 595);
-  assert.equal(ctx30.sample_metrics.sample_posts_count, 495);
+  assert.equal(ctx30.universe_kpis.total_engagement, 333309);
+  assert.equal(ctx30.universe_kpis.total_posts, 607);
+  assert.equal(ctx30.sample_metrics.sample_posts_count, 510);
   assert.equal(ctx30.active_view.siero_excluded, false);
   assert.equal(ctx30.capabilities_and_limits.reach, false);
   assert.equal(ctx30.capabilities_and_limits.impressions, false);
@@ -286,14 +286,14 @@ check('BRUM AI grounded context & deterministic answers respect filters, univers
 
   const realtimeAns = answerWithDeterministicEngine('¿Esto se actualiza en tiempo real?', ctx30);
   assert.equal(realtimeAns.title, 'Modo de actualización de datos');
-  assert.ok(realtimeAns.sections[0].text.includes('2026-12-29'));
+  assert.ok(realtimeAns.sections[0].text.includes('2026-12-30'));
 
   const paidAns = answerWithDeterministicEngine('¿Cuánto invertimos en pauta y sentimiento?', ctx30);
   const allDeterministicStr = JSON.stringify([reachAns, realtimeAns, paidAns]);
   assert.equal(/socialinsider|brand24|apify|octoparse/i.test(allDeterministicStr), false);
 
   const sieroAns = answerWithDeterministicEngine('¿Qué cambia cuando excluimos a Sebastián Siero?', ctx30);
-  assert.ok(sieroAns.sections.some((s) => (s.items || []).some((i) => i.includes('66.515'))));
+  assert.ok(sieroAns.sections.some((s) => (s.items || []).some((i) => i.includes('64.806'))));
 
   const withoutSieroBrands = a30.allBrandStats.map((b) => b.name).filter((n) => n !== SIERO_BRAND_KEY);
   const exAnalytics = computeAnalytics(snapshot, { periodDays: 30, selectedBrands: withoutSieroBrands });
@@ -305,9 +305,9 @@ check('BRUM AI grounded context & deterministic answers respect filters, univers
     selectedBrands: withoutSieroBrands,
   });
   assert.equal(ctxNoSiero.active_view.siero_excluded, true);
-  assert.equal(ctxNoSiero.universe_kpis.total_engagement, 66515);
+  assert.equal(ctxNoSiero.universe_kpis.total_engagement, 64806);
   const summaryNoSiero = answerWithDeterministicEngine('Resumen ejecutivo', ctxNoSiero);
-  assert.ok(summaryNoSiero.sections[0].text.includes('66.515'));
+  assert.ok(summaryNoSiero.sections[0].text.includes('64.806'));
   assert.ok(summaryNoSiero.scopeNote.includes('Sin Sebastián Siero'));
 
   const suggTrends = getSuggestedQuestions('trends', ctx30);
